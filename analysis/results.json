@@ -1,0 +1,210 @@
+{
+  "pulled": "2026-12-12",
+  "source": "https://app.grantmaking.ai/api/v1/grants (public grants only, CC BY-SA)",
+  "grantsListed": 3119,
+  "grantsWithAmountAndDate": 3063,
+  "excludedUniversitiesAndCatchAll": {
+    "grants": 210,
+    "recipients": 79
+  },
+  "grantsUsed": 2853,
+  "recipients": 945,
+  "grantsDatedToYearOnly": 198,
+  "renewals": {
+    "n": 659,
+    "median": 1.0,
+    "shareHalfToDouble": 0.45
+  },
+  "followOns": {
+    "n": 1313,
+    "p50": 0.06,
+    "p75": 0.6,
+    "p90": 2.0,
+    "p95": 3.95
+  },
+  "grantsOver1MByRatio": {
+    "0-1x": 55,
+    "1-2x": 28,
+    "2-4x": 26,
+    "4-8x": 17,
+    "8-16x": 6,
+    "16x-up": 5
+  },
+  "scalingGrants": {
+    "definition": "at least $1,000,000 and at least 4x the recipient's largest earlier grant",
+    "n": 28,
+    "newFunder": 9,
+    "coefficientGiving": 23,
+    "list": "scaling-grants.tsv"
+  },
+  "sensitivity": [
+    {
+      "floor": 250000,
+      "cutoff": 2,
+      "n": 83,
+      "newFunder": 21,
+      "coefficientGiving": 58
+    },
+    {
+      "floor": 250000,
+      "cutoff": 3,
+      "n": 60,
+      "newFunder": 18,
+      "coefficientGiving": 44
+    },
+    {
+      "floor": 250000,
+      "cutoff": 4,
+      "n": 41,
+      "newFunder": 15,
+      "coefficientGiving": 31
+    },
+    {
+      "floor": 250000,
+      "cutoff": 5,
+      "n": 33,
+      "newFunder": 12,
+      "coefficientGiving": 24
+    },
+    {
+      "floor": 250000,
+      "cutoff": 8,
+      "n": 16,
+      "newFunder": 6,
+      "coefficientGiving": 11
+    },
+    {
+      "floor": 250000,
+      "cutoff": 10,
+      "n": 14,
+      "newFunder": 5,
+      "coefficientGiving": 10
+    },
+    {
+      "floor": 500000,
+      "cutoff": 2,
+      "n": 69,
+      "newFunder": 17,
+      "coefficientGiving": 52
+    },
+    {
+      "floor": 500000,
+      "cutoff": 3,
+      "n": 52,
+      "newFunder": 15,
+      "coefficientGiving": 40
+    },
+    {
+      "floor": 500000,
+      "cutoff": 4,
+      "n": 36,
+      "newFunder": 13,
+      "coefficientGiving": 28
+    },
+    {
+      "floor": 500000,
+      "cutoff": 5,
+      "n": 28,
+      "newFunder": 10,
+      "coefficientGiving": 21
+    },
+    {
+      "floor": 500000,
+      "cutoff": 8,
+      "n": 14,
+      "newFunder": 5,
+      "coefficientGiving": 11
+    },
+    {
+      "floor": 500000,
+      "cutoff": 10,
+      "n": 12,
+      "newFunder": 4,
+      "coefficientGiving": 10
+    },
+    {
+      "floor": 1000000,
+      "cutoff": 2,
+      "n": 54,
+      "newFunder": 11,
+      "coefficientGiving": 42
+    },
+    {
+      "floor": 1000000,
+      "cutoff": 3,
+      "n": 42,
+      "newFunder": 10,
+      "coefficientGiving": 33
+    },
+    {
+      "floor": 1000000,
+      "cutoff": 4,
+      "n": 28,
+      "newFunder": 9,
+      "coefficientGiving": 23
+    },
+    {
+      "floor": 1000000,
+      "cutoff": 5,
+      "n": 20,
+      "newFunder": 6,
+      "coefficientGiving": 16
+    },
+    {
+      "floor": 1000000,
+      "cutoff": 8,
+      "n": 11,
+      "newFunder": 4,
+      "coefficientGiving": 9
+    },
+    {
+      "floor": 1000000,
+      "cutoff": 10,
+      "n": 9,
+      "newFunder": 3,
+      "coefficientGiving": 8
+    },
+    {
+      "floor": 2000000,
+      "cutoff": 2,
+      "n": 36,
+      "newFunder": 8,
+      "coefficientGiving": 33
+    },
+    {
+      "floor": 2000000,
+      "cutoff": 3,
+      "n": 30,
+      "newFunder": 8,
+      "coefficientGiving": 27
+    },
+    {
+      "floor": 2000000,
+      "cutoff": 4,
+      "n": 22,
+      "newFunder": 8,
+      "coefficientGiving": 20
+    },
+    {
+      "floor": 2000000,
+      "cutoff": 5,
+      "n": 14,
+      "newFunder": 5,
+      "coefficientGiving": 13
+    },
+    {
+      "floor": 2000000,
+      "cutoff": 8,
+      "n": 8,
+      "newFunder": 3,
+      "coefficientGiving": 7
+    },
+    {
+      "floor": 2000000,
+      "cutoff": 10,
+      "n": 7,
+      "newFunder": 2,
+      "coefficientGiving": 7
+    }
+  ]
+}
