@@ -7,3 +7,4 @@ A small PHP script that lets the GitHub page ask Claude questions without puttin
 - The script only accepts requests from https://melipie.github.io, uses fixed instructions, keeps answers short, and allows 30 questions per visitor and 400 in total per day. Visitors are counted by a daily hash, never stored as an address.
 - Set a monthly spend limit for the key in the Anthropic console.
 - Check it: https://melissapierce.com/scaling-guide/ should show `{"ok":true}`.
+- `private.htaccess` goes in `scaling-guide-private/` as `.htaccess`, so the web can never read that folder even if it is ever exposed.
