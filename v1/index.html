@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scaling Profile (version 1)</title>
+<meta name="claude:search" content="A prototype tool for comparing scaling grant requests from AI safety organisations. Funders rank fictional organisations on six weighted factors, read a one-page profile with readiness ratings and a capacity check, and follow quarterly progress during a grant. Clean white layout with teal accents, a step-by-step form beside a live profile, and adjustable assumptions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1719);--ink:light-dark(#1a1817,#e9f0f1);--mute:light-dark(#56615f,#9db0b4);--line:light-dark(#dbe4e5,#283b3e);--soft:light-dark(#f2f7f7,#14232a);--ac:light-dark(#0d7680,#5cc3cc);--on:light-dark(#ffffff,#062024);--ok:light-dark(#0b6870,#6fd0d8);--okb:light-dark(#e1f2f3,#113338);--mid:light-dark(#8a5000,#f2b45c);--midb:light-dark(#fbeedb,#3a2a12);--bad:light-dark(#990f3d,#ff8aa8);--badb:light-dark(#f9e1e8,#3d1522)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+a{color:var(--ac)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.01em}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;white-space:nowrap;font-weight:600;font-size:15px}
+nav a[aria-current=page]{background:var(--ac);color:var(--on)}
+.banner{background:var(--ac);color:var(--on);padding:9px max(4vw,16px);font-weight:600;font-size:15px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,16px) 48px}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.05;font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:21px;line-height:1.2;margin:0 0 10px;font-weight:800}
+h3{font-size:17px;line-height:1.3;margin:0;font-weight:700}
+.lede{font-size:18px;max-width:68ch;margin:0 0 18px}
+.small{font-size:14px;color:var(--mute);margin:0}
+.hint{font-size:14px;color:var(--mute);margin:0 0 12px}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.p{background:var(--ac);color:var(--on);border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled){border-color:var(--ac)}
+:is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+.f{display:grid;gap:4px;font-size:14px;font-weight:600;align-content:start}
+.f em{font-style:normal;font-weight:400;color:var(--mute)}
+.f.w{grid-column:1/-1}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px;align-items:end}
+.c{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.c input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--ac)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:0 12px;margin:0 0 8px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;margin:0 0 12px;background:var(--soft)}
+.ih{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.ih button{min-height:40px;padding:4px 12px;font-size:14px}
+.sh{margin:22px 0 10px}
+.tools,.tbb,.nav2,.rowa{display:flex;flex-wrap:wrap;gap:8px}
+.nav2{justify-content:space-between;margin-top:18px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px;align-items:start}
+.side{position:sticky;top:76px;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.wt{display:grid;gap:2px;font-size:14px;font-weight:600}
+.wt span{display:flex;justify-content:space-between}
+input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--ac)}
+.skip{display:none}
+@media(max-width:960px){.skip{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;color:var(--ink)}}
+.rows{display:grid;gap:14px}
+.org{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:12px}
+.oh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.oh h3{font-size:20px}
+.rk{font-weight:800;color:var(--mute);font-size:18px}
+.tot{margin-left:auto;font-size:40px;font-weight:800;line-height:1;color:var(--ac);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar.big{height:12px}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.facs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px}
+@media(max-width:560px){.facs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fac{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;font-size:14px;align-items:baseline}
+.fac .bar{grid-column:1/-1;height:6px}
+.fac b{font-variant-numeric:tabular-nums}
+.fac b.na{font-weight:500;color:var(--mute);font-size:13px;grid-column:1/-1}
+.sent{margin:0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--badb);color:var(--bad)}
+.tag{font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+details>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.notes .fg{margin-top:6px}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:start}
+.tb{display:grid;gap:10px;margin:0 0 14px}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{flex:none;white-space:nowrap;font-size:14px;padding:6px 12px}
+.steps button[aria-current=step]{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.prog{height:6px;background:var(--soft);border-radius:99px;margin:8px 0 18px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ac)}
+.paste{border:1px dashed var(--line);border-radius:12px;padding:0 14px 12px;margin:0 0 16px}
+.live{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:18px;overscroll-behavior:contain}
+.live section{border-top:1px solid var(--line);padding:14px 0 4px}
+.live section h3{margin:0 0 8px}
+.lx{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0 12px}
+.lx .f{flex:1 1 160px}
+.kv{margin:0 0 8px}
+.kv b{font-weight:600}
+.bd{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.bd.ready{background:var(--okb);color:var(--ok)}
+.bd.partly{background:var(--midb);color:var(--mid)}
+.bd.not{background:var(--badb);color:var(--bad)}
+.bd.done{background:var(--ac);color:var(--on)}
+.bd.funded{background:var(--midb);color:var(--mid);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.area{display:grid;grid-template-columns:minmax(0,9em) auto minmax(0,1fr);gap:4px 12px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.area:last-child{border-bottom:0}
+@media(max-width:520px){.area{grid-template-columns:minmax(0,1fr) auto}.area p{grid-column:1/-1}}
+.area p{margin:0}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;margin:0 0 8px}
+.hb .bar{grid-column:1/-1;height:10px}
+.hb.tight .bar i{background:var(--bad)}
+ul.pl{margin:0 0 8px;padding-left:20px}
+ul.pl li{margin:0 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+.q{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:0 0 24px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:0 0 24px}
+.fig{border-left:4px solid var(--ac);padding:4px 0 4px 12px}
+.fig b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.btn.p{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.hero{background:var(--soft);border-bottom:1px solid var(--line)}
+.hg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.hg h1{font-size:clamp(32px,4.6vw,50px)}
+.mini{display:grid;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;color:var(--ink)}
+.mini .mr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;font-size:15px}
+.mini .mr b{font-size:22px;color:var(--ac);font-variant-numeric:tabular-nums}
+.mini .bar{grid-column:1/-1}
+.how{list-style:none;counter-reset:h;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.how li{counter-increment:h;border-top:4px solid var(--ac);padding-top:12px}
+.how li::before{content:counter(h);display:block;font-size:30px;font-weight:800;color:var(--ac);line-height:1.1;margin-bottom:4px}
+.home section{padding:28px 0 8px;max-width:1000px}
+.home p{max-width:68ch}
+@media(max-width:860px){.hg{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px;background:var(--bg)}
+.seg span{padding:0 8px 0 10px;font-size:14px;color:var(--mute);font-weight:600}
+.seg button{border:0;border-radius:999px;min-height:44px;padding:6px 16px}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+.ftop{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:0 0 18px}
+.ftop .f{min-width:220px}
+.fview{max-width:920px;border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.fview>h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 4px}
+section.hid h3{color:var(--mute)}
+.rank{font-size:17px;font-weight:600;margin:8px 0 12px}
+.fview section{border-top:1px solid var(--line);padding:14px 0 4px}
+.fview section h3{margin:0 0 8px}
+.fview details.notes{margin-bottom:8px}
+:root[data-side=org]{--ac:light-dark(#4338ca,#a5b4fc);--on:light-dark(#ffffff,#14123a);--soft:light-dark(#f4f4fc,#1a1b34)}
+:root[data-side=funder] .top{background:#0f2a2e;border-bottom-color:#0f2a2e}
+:root[data-side=funder] .top .brand,:root[data-side=funder] nav a{color:#e8f3f4!important}
+:root[data-side=funder] nav a[aria-current=page]{background:#5cc3cc;color:#062024!important}
+:root[data-side=funder] .banner{background:#163a3f;color:#e8f3f4}
+:root[data-side=org] .banner{background:var(--soft);color:var(--ink);border-bottom:1px solid var(--line)}
+.sidetag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px}
+.sidetag[hidden]{display:none}
+:root[data-side=funder] .sidetag{background:#5cc3cc;color:#062024}
+:root[data-side=org] .sidetag{background:var(--ac);color:var(--on)}
+.apphead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:end;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--soft);margin:0 0 14px}
+.apphead h1{font-size:clamp(26px,3.4vw,36px);margin:2px 0}
+.ahs{min-width:220px;display:grid;gap:6px;justify-items:start}
+.ahs .bar{width:220px}
+.pill{font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--line);color:var(--ink)}
+.pill.sub{background:var(--ac);color:var(--on)}
+.tabs2{display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs2 button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
+.tabs2 button[aria-pressed=true]{border-bottom-color:var(--ac);color:var(--ac)}
+.portal{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+.secnav{display:grid;gap:2px;position:sticky;top:76px}
+.secnav button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:8px 10px;border-radius:10px;font-weight:500}
+.secnav button[aria-current=step]{background:var(--soft);font-weight:700}
+.secnav em{font-style:normal;color:var(--mute);font-size:13px;margin-left:auto}
+.secnav details{margin-top:12px;font-size:14px}
+.secnav details .tbb{margin-top:6px}
+.ck{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);font-size:13px;font-weight:700;line-height:1}
+.ck.y{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.ck.n{border-color:var(--bad);color:var(--bad)}
+.instr{background:var(--soft);border-left:4px solid var(--ac);padding:10px 14px;border-radius:8px;margin:0 0 16px;font-size:15px}
+ul.chk{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:8px}
+ul.chk li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+ul.chk li button{min-height:36px;padding:4px 12px;font-size:14px}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.review{position:sticky;top:76px;border-radius:14px;padding:18px;background:#0f2a2e;color:#e8f3f4;display:grid;gap:10px}
+.review h2{color:#fff}
+.review .small,.review .f em{color:#a9c7cb}
+.review .bar{background:#24464b}.review .bar i{background:#5cc3cc}
+.review .fac{font-size:14px}
+.review button{background:transparent;color:#e8f3f4;border-color:#3b6066}
+.review button[aria-pressed=true]{background:#5cc3cc;color:#062024;border-color:#5cc3cc}
+.review input{background:#163a3f;color:#e8f3f4;border-color:#3b6066}
+.review .chip{background:#3d1522;color:#ff9fb8}
+.dec{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--okb);color:var(--ok)}
+@media(max-width:960px){.portal,.rv{grid-template-columns:minmax(0,1fr)}.secnav{position:static;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.review{position:static}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;max-width:min(90vw,520px);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+#sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#sheet.on{display:flex}
+#sheet>div{background:var(--bg);border-radius:14px;padding:18px;width:min(640px,100%);display:grid;gap:10px}
+#sheet textarea{min-height:260px;font-size:14px}
+@media(max-width:960px){.cmp,.pg{grid-template-columns:minmax(0,1fr)}.side{position:static}.live{position:static;max-height:none}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media print{.top,.banner,.formcol,.noprint,.side,.tools,.rowa,.lx,details.notes{display:none!important}.pg,.cmp{display:block}.live{position:static;max-height:none;overflow:visible;border:0;padding:0}.org{break-inside:avoid}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home" style="color:var(--ink);text-decoration:none">Scaling Profile</a><span class="sidetag" id="sidetag" hidden></span>
+  <nav aria-label="Views">
+    <a href="#home" data-v="home">Home</a>
+    <a href="#compare" data-v="compare">Compare</a>
+    <a href="#profile" data-v="profile">Profile</a>
+    <a href="#track" data-v="track">Track growth</a>
+    <a href="#assumptions" data-v="assumptions">Assumptions</a>
+    <a href="../">Version 2</a>
+  </nav>
+</header>
+<div style="background:#fff4d6;color:#3d2e00;padding:8px 16px;font-size:14px;text-align:center">Version 1, kept as it was on 12 December 2026. <a href="../" style="color:inherit;font-weight:600">See version 2</a></div>
+<div class="banner">Self-reported data. A grantmaker decides.</div>
+<main id="app"><div class="wrap"><p>Loading the profiles…</p></div></main>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h"><div><h2 id="sheet-h">Copy this text</h2><p class="small">Copying is blocked in this view. Select the text and copy it yourself.</p><textarea id="sheet-t" readonly></textarea><div class="tools"><button class="p" data-a="closesheet">Close</button></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return Number.isFinite(n)?n:0};
+const sum=a=>a.reduce((x,y)=>x+num(y),0);
+const r0=x=>Math.round(x);
+const fm=n=>{n=num(n);if(!n)return '$0';if(Math.abs(n)>=1)return '$'+(Math.round(n*10)/10)+'M';return '$'+Math.round(n*1000)+'k'};
+const fx=v=>String(Number(v.toPrecision(2)));
+const list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1];
+const uid=()=>'g'+Math.random().toString(36).slice(2,8);
+
+const VIEWS=['home','compare','profile','track','assumptions'];
+const SEC=[['strategy','Strategy summary'],['output','Projected output'],['track','Track record'],['req','Goals and requirements'],['scen','Scenarios and willingness to change'],['ready','Readiness to grow'],['budget','Budget and grant terms']];
+const SECN=Object.fromEntries(SEC);
+const TYPES=['evaluations','research papers or methods','policy engagement','training or field-building','tools or infrastructure','other'];
+const FACT=[
+ ['output','Output per $1M','Output promised per $1 million, compared only with goals of the same type and unit in other profiles. The median scores 50. An organisation’s score averages its comparable goals, weighted by cost.'],
+ ['track','Track record','Share of earlier promises delivered. With no earlier results, an organisation gets a neutral 50, shown as “none yet”.'],
+ ['evidence','Evidence','Share of projects requested by an outside party or supported by earlier results.'],
+ ['adapt','Response to change','Up to 60 points for the share of the plan that can change (full marks at 80%), 20 for naming the signals it watches, and 20 for naming who decides.'],
+ ['ready','Readiness to grow','Areas marked ready. An area the grant terms would fix counts as half.'],
+ ['budget','Budget coherence','Share of the request tied to a goal, growth support, or the hiring role.']];
+const FN=Object.fromEntries(FACT.map(f=>[f[0],f[1]]));
+const AREAS=[['leadership','Leadership'],['management','Management'],['ways','Written ways of working'],['systems','Systems'],['hiring','Hiring']];
+const SYS=[['payroll','Payroll'],['finance','Finance'],['compliance','Compliance'],['legal','Legal entity or fiscal sponsor'],['data','Data security']];
+const WAYS=[['roles','Role descriptions'],['sow','Statements of work'],['onboarding','Onboarding guides'],['workflows','Written workflows']];
+const STEPS=['Context','Goals and output','Track record','What the goals require','Scenarios','Readiness to grow','Budget','Sharing'];
+const EV=[['outside','Requested by an outside party'],['results','Supported by earlier results'],['own','Own assessment so far']];
+const EVN=Object.fromEntries(EV);
+const STN={ready:'Ready',partly:'Partly ready',not:'Not ready',funded:'Partly ready, funded by the grant terms'};
+const TASKST=[['manual','Manual'],['ai','Automated or AI-assisted'],['could','Could be automated']];
+const MST=[['on track','On track'],['behind','Behind'],['done','Done']];
+const allSecs=()=>Object.fromEntries(SEC.map(s=>[s[0],true]));
+const someSecs=k=>Object.fromEntries(SEC.map(s=>[s[0],k.includes(s[0])]));
+
+function examples(){return [
+{id:'lab',name:'Example Research Lab',people:18,focus:'Alignment research',months:36,inCompare:true,funderType:'existing',
+ problem:'We develop alignment methods for frontier models and train researchers to use them.',
+ changed:'Models now complete multi-day agentic tasks, so oversight methods built for short tasks no longer hold.',
+ funding:[{funder:'Funder A',amount:1.8,year:2024},{funder:'Funder C',amount:1.2,year:2025},{funder:'Individual donors',amount:0.4,year:2025}],
+ goals:[{id:'l1',desc:'10 papers or methods',type:'research papers or methods',qty:10,unit:'papers',deadline:'2029-12-31',cost:15,milestone:'3 papers published',mqty:3,user:'Alignment teams at frontier labs test the methods on their models',link:''},
+        {id:'l2',desc:'Train 50 fellows',type:'training or field-building',qty:50,unit:'fellows trained',deadline:'2029-12-31',cost:5,milestone:'15 fellows trained',mqty:15,user:'Graduates join safety teams at labs and nonprofits',link:''}],
+ whyLarger:'Both agendas need a second team to run experiments in parallel.',
+ success:'Methods tested by at least two lab safety teams; 40 of 50 trainees in safety roles a year later.',
+ track:[],
+ projects:[{name:'Agenda team A',goal:'l1',people:5,skills:'ML research, interpretability',resources:'Compute, about $1M a year',evidence:'results',spin:false},
+           {name:'Agenda team B',goal:'l1',people:5,skills:'ML research, evaluations',resources:'Compute, about $0.8M a year',evidence:'results',spin:false},
+           {name:'Fellowship',goal:'l2',people:3,skills:'Teaching, programme management',resources:'Office space',evidence:'own',spin:true}],
+ scenarios:[{dev:'Much faster capability progress',resp:'Move agenda team B to near-term control work',signal:'Large jumps on agentic benchmarks in a new frontier release'},
+            {dev:'Losing access to frontier models',resp:'Shift experiments to open-weight models',signal:'Access agreements not renewed'},
+            {dev:'New regulation requiring evaluations',resp:'Speed up the fellowship to train evaluators',signal:'Draft rules published'}],
+ decider:'Research director',redirect:85,leaderResearch:70,
+ managers:[{name:'Research director',reports:5,room:1},{name:'Operations lead',reports:3,room:1}],
+ ways:{roles:true,sow:false,onboarding:false,workflows:false},
+ systems:{payroll:true,finance:true,compliance:true,legal:true,data:false},breaks:{compliance:true},
+ culture:'Weekly all-hands; concerns go to the operations lead. Most staff came from two university labs.',
+ hiring:{tried:8,filled:4,weeks:16,stages:5,owner:'Leader',trials:true},
+ tasks:[{task:'Literature reviews',share:10,status:'ai'},{task:'Grant reporting',share:5,status:'could'}],
+ aiPolicy:'Staff may use approved AI tools for code and drafts; no unpublished results in public tools.',
+ budget:{years:[7,7.5,7.5],staff:14.5,compute:3.5,ops:2,growth:1.2,hiring:0.8,other:0,otherNote:''},
+ funders:[{name:'Funder A',secs:allSecs()},{name:'Funder B',secs:someSecs(['strategy','output','track','req'])}],
+ pasted:{},updates:[]},
+{id:'ea',name:'Example Evals Org A',people:12,focus:'Evaluations',months:24,inCompare:true,funderType:'existing',
+ problem:'We run dangerous-capability evaluations for frontier labs before release and publish the methods.',
+ changed:'Two more labs now release frontier models, and one government has proposed mandatory pre-release testing.',
+ funding:[{funder:'Funder A',amount:1.1,year:2024},{funder:'Funder C',amount:0.9,year:2025},{funder:'Evaluation contracts with labs',amount:0.5,year:2025}],
+ goals:[{id:'a1',desc:'Evaluations for 4 frontier labs',type:'evaluations',qty:4,unit:'lab evaluations',deadline:'2028-12-31',cost:6,milestone:'2 lab evaluations',mqty:2,user:'Lab safety teams set deployment safeguards',link:'https://example.org/letters'},
+        {id:'a2',desc:'2 open evaluation methods',type:'research papers or methods',qty:2,unit:'papers',deadline:'2028-12-31',cost:2.5,milestone:'1 method published',mqty:1,user:'Other evaluators reuse the methods',link:''}],
+ whyLarger:'Labs ask for more evaluations than the current team can run in a year.',
+ success:'Four labs evaluated before release; both methods reused by at least one other evaluator.',
+ track:[{funder:'Funder A',goal:'Lab evaluations',projected:3,delivered:2,reason:'One lab delayed model access by five months'}],
+ projects:[{name:'Lab evaluations',goal:'a1',people:4,skills:'Evaluation engineering, red teaming',resources:'Compute, secure access',evidence:'outside',spin:false},
+           {name:'Methods',goal:'a2',people:2,skills:'Research engineering',resources:'Compute',evidence:'results',spin:false}],
+ scenarios:[{dev:'Evaluation rules become mandatory',resp:'Offer evaluations to regulators as well as labs',signal:'Regulator consultation opens'},
+            {dev:'Labs build evaluations in-house',resp:'Shift to auditing lab evaluations',signal:'Two or more labs publish in-house results'}],
+ decider:'Director',redirect:30,leaderResearch:40,
+ managers:[{name:'Director',reports:3,room:1},{name:'Evaluations lead',reports:4,room:1},{name:'Methods lead',reports:2,room:1}],
+ ways:{roles:true,sow:true,onboarding:true,workflows:true},
+ systems:{payroll:true,finance:true,compliance:true,legal:true,data:true},breaks:{},
+ culture:'Decisions in a weekly leads meeting; anonymous concerns form reviewed by the director.',
+ hiring:{tried:5,filled:4,weeks:10,stages:4,owner:'Dedicated recruiter',trials:true},
+ tasks:[{task:'Running evaluation suites',share:20,status:'ai'},{task:'Report formatting',share:5,status:'could'}],
+ aiPolicy:'AI tools allowed for code and analysis; lab data stays on approved systems.',
+ budget:{years:[5,5],staff:6,compute:1.5,ops:1,growth:1,hiring:0.5,other:0,otherNote:''},
+ funders:[{name:'Funder A',secs:allSecs()},{name:'Funder B',secs:allSecs()}],
+ pasted:{},
+ updates:[{q:'Quarter 1',ms:{a1:{st:'on track',note:'First lab evaluation delivered'},a2:{st:'on track',note:'Draft method in review'}},rd:{leadership:'ready',management:'ready',ways:'ready',systems:'ready',hiring:'ready'},sup:[{type:'Recruiting search',provider:'Example recruiting firm',amount:0.04}],scen:'',change:''},
+          {q:'Quarter 2',ms:{a1:{st:'behind',note:'Second lab moved its release; evaluation slips one quarter'},a2:{st:'done',note:'Method published'}},rd:{leadership:'ready',management:'partly',ways:'ready',systems:'ready',hiring:'ready'},sup:[{type:'Management coaching',provider:'Example coach',amount:0.03},{type:'Consultant days',provider:'Example growth consultant',amount:0.02}],scen:'0',change:'One evaluation slot moved to a regulator request.'}]},
+{id:'eb',name:'Example Evals Org B',people:8,focus:'Evaluations',months:24,inCompare:true,funderType:'new',
+ problem:'We evaluate frontier models for dangerous capabilities.',
+ changed:'More labs release frontier models each year.',
+ funding:[{funder:'Funder D',amount:0.8,year:2025},{funder:'Manifund regrantors',amount:0.15,year:2025}],
+ goals:[{id:'b1',desc:'8 lab evaluations',type:'evaluations',qty:8,unit:'lab evaluations',deadline:'2028-12-31',cost:5,milestone:'1 lab evaluation',mqty:1,user:'Labs decide whether to release models',link:''},
+        {id:'b2',desc:'1 open method',type:'research papers or methods',qty:1,unit:'papers',deadline:'2028-12-31',cost:1.5,milestone:'Method drafted',mqty:0,user:'Other evaluators',link:''}],
+ whyLarger:'We want to cover every frontier lab.',success:'Evaluations delivered.',
+ track:[{funder:'Funder D',goal:'Lab evaluations',projected:2,delivered:1,reason:'The second lab declined access'}],
+ projects:[{name:'Lab evaluations',goal:'b1',people:4,skills:'Evaluation engineering',resources:'Compute',evidence:'own',spin:false},
+           {name:'Method',goal:'b2',people:2,skills:'Research',resources:'Compute',evidence:'own',spin:false}],
+ scenarios:[{dev:'Labs stop sharing pre-release access',resp:'Evaluate released models only',signal:''}],
+ decider:'',redirect:20,leaderResearch:60,
+ managers:[{name:'Director',reports:6,room:0}],
+ ways:{roles:false,sow:false,onboarding:false,workflows:false},
+ systems:{payroll:true,finance:true,compliance:false,legal:false,data:false},breaks:{},
+ culture:'Small team; decisions made by the director.',
+ hiring:{tried:4,filled:1,weeks:24,stages:6,owner:'Leader',trials:false},
+ tasks:[{task:'Running evaluation suites',share:25,status:'manual'}],
+ aiPolicy:'No written policy yet.',
+ budget:{years:[4,4],staff:4.5,compute:1.5,ops:0.5,growth:1,hiring:0,other:0.5,otherNote:''},
+ funders:[{name:'Funder B',secs:allSecs()}],
+ pasted:{},updates:[]},
+{id:'pi',name:'Example Policy Institute',people:14,focus:'Policy engagement',months:36,inCompare:true,funderType:'existing',
+ problem:'We brief officials on AI risk so that new rules include testing and incident reporting.',
+ changed:'Six countries have opened consultations on frontier AI rules since our last grant.',
+ funding:[{funder:'Funder A',amount:1.5,year:2023},{funder:'Funder C',amount:0.6,year:2024}],
+ goals:[{id:'p1',desc:'Briefings for officials in 6 countries',type:'policy engagement',qty:6,unit:'countries briefed',deadline:'2029-12-31',cost:10,milestone:'2 countries briefed',mqty:2,user:'Officials draft AI rules using the briefings',link:'https://example.org/requests'},
+        {id:'p2',desc:'3 public reports',type:'policy engagement',qty:3,unit:'reports',deadline:'2029-12-31',cost:2.5,milestone:'1 report',mqty:1,user:'Policy staff cite the findings in consultations',link:''}],
+ whyLarger:'Each country needs a staff member who follows its process full time.',
+ success:'Testing or incident reporting included in rules drafted in at least three countries.',
+ track:[],
+ projects:[{name:'Country briefings',goal:'p1',people:8,skills:'Policy, languages',resources:'Travel',evidence:'outside',spin:false},
+           {name:'Reports',goal:'p2',people:3,skills:'Research, writing',resources:'Editing',evidence:'results',spin:false}],
+ scenarios:[{dev:'A major AI incident',resp:'Brief officials on incident response first',signal:'Incident reports from labs or regulators'},
+            {dev:'Rules stall in two target countries',resp:'Move briefings to countries with active processes',signal:'Bills withdrawn or delayed'}],
+ decider:'Director',redirect:50,leaderResearch:30,
+ managers:[{name:'Director',reports:4,room:2},{name:'Research lead',reports:4,room:2},{name:'Outreach lead',reports:3,room:2}],
+ ways:{roles:true,sow:true,onboarding:true,workflows:true},
+ systems:{payroll:true,finance:true,compliance:true,legal:true,data:true},breaks:{},
+ culture:'Decisions documented in writing; monthly open forum for concerns.',
+ hiring:{tried:6,filled:5,weeks:9,stages:3,owner:'Dedicated recruiter',trials:true},
+ tasks:[{task:'Monitoring consultations',share:15,status:'ai'},{task:'Translation',share:10,status:'could'}],
+ aiPolicy:'AI tools allowed for monitoring and translation; briefings reviewed by staff.',
+ budget:{years:[4.6,5,5],staff:10.5,compute:0.2,ops:1.8,growth:1.5,hiring:0.6,other:0,otherNote:''},
+ funders:[{name:'Funder A',secs:allSecs()},{name:'Funder C',secs:allSecs()}],
+ pasted:{},updates:[]},
+{id:'fb',name:'Example Fellowship Programme',people:10,focus:'Field-building',months:36,inCompare:true,funderType:'existing',
+ problem:'We run three-month research fellowships that move strong researchers from other fields into AI safety roles.',
+ changed:'Labs and AI security institutes now hire evaluators and control researchers in numbers they did not two years ago.',
+ funding:[{funder:'Funder A',amount:2.1,year:2024},{funder:'Funder C',amount:0.7,year:2025}],
+ goals:[{id:'f1',desc:'240 fellows complete the programme',type:'training or field-building',qty:240,unit:'fellows trained',deadline:'2029-12-31',cost:11,milestone:'70 fellows trained',mqty:70,user:'Fellows join safety teams at labs, institutes, and nonprofits',link:'https://example.org/placements'},
+        {id:'f2',desc:'Mentor network of 60 senior researchers',type:'training or field-building',qty:60,unit:'mentors',deadline:'2029-12-31',cost:3,milestone:'25 mentors active',mqty:25,user:'Mentors supervise fellows’ projects',link:''}],
+ whyLarger:'Qualified applicants outnumber our places about four to one.',
+ success:'80% of fellows in safety roles a year after the programme.',
+ track:[{funder:'Funder A',goal:'Fellows trained',projected:60,delivered:58,reason:'Two fellows left mid-cohort for lab jobs'}],
+ projects:[{name:'Fellowship cohorts',goal:'f1',people:6,skills:'Programme management, research mentoring',resources:'Office space, compute credits',evidence:'outside',spin:false},
+           {name:'Mentor programme',goal:'f2',people:2,skills:'Community management',resources:'Mentor stipends',evidence:'results',spin:false}],
+ scenarios:[{dev:'Much faster capability progress',resp:'Shorten cohorts and focus on evaluations and control',signal:'Labs ask for different skills in their hiring calls'},
+            {dev:'Labs cut hiring of junior researchers',resp:'Place more fellows at institutes and policy bodies',signal:'Placement rate below 60% for one cohort'}],
+ decider:'Programme director',redirect:35,leaderResearch:15,
+ managers:[{name:'Programme director',reports:4,room:2},{name:'Operations lead',reports:3,room:2},{name:'Research lead',reports:2,room:2}],
+ ways:{roles:true,sow:true,onboarding:true,workflows:true},
+ systems:{payroll:true,finance:true,compliance:true,legal:true,data:true},breaks:{},
+ culture:'Weekly team review; anonymous feedback after every cohort.',
+ hiring:{tried:7,filled:6,weeks:8,stages:3,owner:'Operations lead',trials:true},
+ tasks:[{task:'Screening applications',share:15,status:'ai'},{task:'Scheduling mentors',share:5,status:'could'}],
+ aiPolicy:'AI tools help sort applications; a person reads every one.',
+ budget:{years:[4.5,5.5,6],staff:8.5,compute:0.8,ops:4.7,growth:1.5,hiring:0.5,other:0,otherNote:''},
+ funders:[{name:'Funder A',secs:allSecs()},{name:'Funder B',secs:allSecs()}],
+ pasted:{},updates:[]},
+{id:'io',name:'Example Safety Tools Org',people:6,focus:'Tools and infrastructure',months:24,inCompare:true,funderType:'existing',
+ problem:'We run a shared compute and tooling platform so small safety teams can experiment on large open-weight models.',
+ changed:'Open-weight models now trail closed ones by months, so more teams could do useful safety work if they had compute.',
+ funding:[{funder:'Funder B',amount:0.6,year:2025}],
+ goals:[{id:'t1',desc:'Platform used by 40 research teams',type:'tools or infrastructure',qty:40,unit:'teams supported',deadline:'2028-12-31',cost:6.2,milestone:'15 teams supported',mqty:15,user:'Small safety teams run interpretability and evaluation experiments',link:''}],
+ whyLarger:'55 teams are on the waitlist and we can support 12.',
+ success:'40 teams active; 10 published results that used the platform.',
+ track:[{funder:'Funder B',goal:'Teams supported',projected:10,delivered:12,reason:'Two teams shared one allocation'}],
+ projects:[{name:'Platform engineering',goal:'t1',people:4,skills:'Infrastructure engineering, security',resources:'GPU contracts',evidence:'results',spin:false},
+           {name:'User support',goal:'t1',people:2,skills:'Research engineering',resources:'Documentation',evidence:'own',spin:false}],
+ scenarios:[{dev:'Compute prices fall sharply',resp:'Support more teams on the same budget',signal:'GPU-hour prices drop 30% in a year'},
+            {dev:'A frontier lab opens its own access programme for researchers',resp:'Focus on teams that programme leaves out',signal:'Access programme announced'}],
+ decider:'Founder',redirect:60,leaderResearch:30,
+ managers:[{name:'Founder',reports:5,room:1}],
+ ways:{roles:true,sow:false,onboarding:false,workflows:false},
+ systems:{payroll:true,finance:true,compliance:false,legal:true,data:true},breaks:{finance:true},
+ culture:'The founder makes most decisions; daily stand-up.',
+ hiring:{tried:3,filled:2,weeks:20,stages:5,owner:'Founder',trials:true},
+ tasks:[{task:'Setting up compute for teams',share:25,status:'could'},{task:'Support tickets',share:15,status:'ai'}],
+ aiPolicy:'AI tools used for code and support drafts; users’ data stays on our systems.',
+ budget:{years:[3,4],staff:2.6,compute:3,ops:0.6,growth:0.5,hiring:0.3,other:0,otherNote:''},
+ funders:[{name:'Funder B',secs:allSecs()}],
+ pasted:{},updates:[]}
+]}
+
+function blankOrg(){return {id:uid(),status:'draft',name:'New organisation',people:'',focus:'',months:24,inCompare:false,funderType:'existing',problem:'',changed:'',funding:[],
+ goals:[{id:uid(),desc:'',type:'evaluations',qty:'',unit:'',deadline:'',cost:'',milestone:'',mqty:'',user:'',link:''}],whyLarger:'',success:'',track:[],
+ projects:[{name:'',goal:'',people:'',skills:'',resources:'',evidence:'own',spin:false}],scenarios:[{dev:'',resp:'',signal:''}],decider:'',redirect:'',leaderResearch:'',
+ managers:[{name:'',reports:'',room:''}],ways:{},systems:{},breaks:{},culture:'',hiring:{tried:'',filled:'',weeks:'',stages:'',owner:'',trials:false},tasks:[],aiPolicy:'',
+ budget:{years:['',''],staff:'',compute:'',ops:'',growth:'',hiring:'',other:'',otherNote:''},funders:[{name:'Funder A',secs:allSecs()}],pasted:{},updates:[]}}
+const BLANK={funding:()=>({funder:'',amount:'',year:''}),goals:()=>({id:uid(),desc:'',type:'evaluations',qty:'',unit:'',deadline:'',cost:'',milestone:'',mqty:'',user:'',link:''}),
+ track:()=>({funder:'',goal:'',projected:'',delivered:'',reason:''}),projects:()=>({name:'',goal:'',people:'',skills:'',resources:'',evidence:'own',spin:false}),
+ scenarios:()=>({dev:'',resp:'',signal:''}),managers:()=>({name:'',reports:'',room:''}),tasks:()=>({task:'',share:'',status:'manual'}),
+ years:()=>'',funders:()=>({name:'',secs:allSecs()}),sup:()=>({type:'',provider:'',amount:''})};
+
+function fresh(){return {v:1,orgs:examples(),sel:'lab',step:1,view:'home',mode:'org',as:'',
+ weights:{output:1,track:1,evidence:1,adapt:1,ready:1,budget:1},
+ rules:{leaderMax:50,mgmtShare:50,hireWeeks:12,hireStages:4,staffThreshold:10,growthShare:10,minMonths:24,flagMult:2,redirectFlag:80,neutral:50,
+  bench:[{unit:'lab evaluations',v:0.6},{unit:'papers',v:0.6},{unit:'fellows trained',v:20},{unit:'mentors',v:25},{unit:'teams supported',v:8},{unit:'countries briefed',v:1.2},{unit:'reports',v:2}]},
+ notes:{ea:{size:'$8M',length:'24 months',concern:'Second lab evaluation slipped last cycle',justify:'Signed requests from two more labs'}}}}
+
+const KEY='scaling-profile-v1';
+let S,DL=null,armed='',armT;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const stored=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
+const cur=()=>S.orgs.find(o=>o.id===S.sel)||S.orgs[0];
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setP(o,p,v){const ks=p.split('.'),last=ks.pop();const t=ks.reduce((a,k)=>(a[k]==null&&(a[k]={}),a[k]),o);t[last]=v}
+const canPrint=!window.claude;
+
+// calculations
+const need=o=>sum(o.projects.map(p=>p.people));
+const room=o=>sum(o.managers.map(m=>m.room));
+const goalCost=o=>sum(o.goals.map(g=>g.cost));
+const total=o=>sum(o.budget.years);
+const linked=o=>goalCost(o)+num(o.budget.growth)+num(o.budget.hiring);
+const catSum=o=>{const b=o.budget;return num(b.staff)+num(b.compute)+num(b.ops)+num(b.growth)+num(b.hiring)+num(b.other)};
+const bench=u=>{const b=S.rules.bench.find(x=>String(x.unit).trim().toLowerCase()===u);return b?num(b.v):0};
+
+function areas(o){
+ const R=S.rules,b=o.budget,g=num(b.growth)>0,h=num(b.hiring)>0,r={};
+ const lr=num(o.leaderResearch);
+ r.leadership=lr<=R.leaderMax?['ready',`${lr}% of time on research.`]:['partly',`${lr}% of time on research (limit ${R.leaderMax}%).`];
+ const nd=need(o),rm=room(o);
+ r.management=nd===0?['ready','No new hires planned.']:rm>=nd*R.mgmtShare/100?['ready',`Room for ${rm} more; projects need ${nd}.`]:rm>0?['partly',`Room for ${rm} more; projects need ${nd}.`]:['not',`No room; projects need ${nd}.`];
+ const w=o.ways||{};
+ r.ways=w.roles&&w.workflows?['ready','Role descriptions and workflows.']:(w.roles||w.workflows)?['partly',w.roles?'Role descriptions only.':'Workflows only.']:['not','None. New hires depend on the founder to learn the work.'];
+ const miss=SYS.filter(([k])=>!(o.systems||{})[k]).map(s=>s[1].toLowerCase()),brk=SYS.filter(([k])=>(o.breaks||{})[k]).map(s=>s[1].toLowerCase());
+ r.systems=miss.length>=2?['not',`Missing: ${list(miss)}.`]:(miss.length||brk.length)?['partly',[miss.length?`Missing: ${list(miss)}.`:'',brk.length?`Breaks at 2× size: ${list(brk)}.`:''].join(' ').trim()]:['ready','All in place.'];
+ const hi=o.hiring||{},own=String(hi.owner||'').trim();
+ r.hiring=!own||/^(no|none)/i.test(own)?['not','Nobody owns hiring.']:num(hi.weeks)<=R.hireWeeks&&num(hi.stages)<=R.hireStages?['ready',`${num(hi.weeks)} weeks, ${num(hi.stages)} stages.`]:['partly',`${num(hi.weeks)} weeks, ${num(hi.stages)} stages (limit ${R.hireWeeks} weeks, ${R.hireStages} stages).`];
+ const cover={management:g?'Grant covers management coaching.':'',ways:g?'Grant covers writing workflows down.':'',hiring:h?'Grant covers a hiring role.':g?'Grant covers recruiting help.':''};
+ for(const k in cover)if(cover[k]&&r[k][0]!=='ready')r[k]=['funded',`${r[k][1]} ${cover[k]}`];
+ return r}
+
+function capacity(o){const nd=need(o),rm=room(o),fl=num((o.hiring||{}).filled);
+ const t=rm<fl?'managers’ time':rm>fl?'hiring speed':'managers’ time and hiring speed';
+ return {nd,rm,fl,text:`Bottleneck: ${t}.`}}
+
+function terms(o){const R=S.rules,t=total(o),wk=num((o.hiring||{}).weeks),nd=need(o),out=[];
+ out.push(`Time to hire: ${R.hireWeeks} weeks or less${wk?` (now ${wk})`:''}.`);
+ out.push(`Hiring role: ${num(o.people)>=R.staffThreshold?'full-time':'part-time'}${num(o.budget.hiring)?` (requested ${fm(o.budget.hiring)})`:' (none requested)'}.`);
+ out.push(`Growth support: ${R.growthShare}%, ${fm(t*R.growthShare/100)} (requested ${fm(o.budget.growth)}).`);
+ if(nd>0)out.push(`Grant length: at least ${R.minMonths} months (requested ${num(o.months)}${num(o.months)<R.minMonths?', too short':''}).`);
+ return out}
+
+function groups(orgs){const g={};
+ for(const o of orgs)for(const x of o.goals){const c=num(x.cost),q=num(x.qty),u=String(x.unit||'').trim().toLowerCase();if(!c||!q||!u)continue;(g[x.type+'|'+u]=g[x.type+'|'+u]||[]).push({o:o.id,g:x.id,v:q/c})}
+ const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+ const gs={};
+ for(const k in g){const arr=g[k],n=new Set(arr.map(x=>x.o)).size,m=med(arr.map(x=>x.v));for(const x of arr)gs[x.o+'/'+x.g]={v:x.v,med:m,n,score:n>=2?Math.min(100,50*x.v/m):null}}
+ return gs}
+
+function evalOrg(o,gs){
+ const R=S.rules,f={},flags=[];
+ let ws=0,cs=0;
+ for(const g of o.goals){const x=gs[o.id+'/'+g.id];if(x&&x.score!=null){ws+=x.score*num(g.cost);cs+=num(g.cost)}}
+ f.output=cs?ws/cs:null;
+ for(const g of o.goals){const c=num(g.cost),q=num(g.qty),u=String(g.unit||'').trim().toLowerCase();if(!c||!q||!u)continue;const v=q/c,b=bench(u),x=gs[o.id+'/'+g.id];
+  if(b&&v>R.flagMult*b)flags.push({k:'out',t:`${fx(v)} ${u} per $1M: ${(v/b).toFixed(1)}× benchmark`});
+  else if(!b&&x&&x.n>=3&&v>R.flagMult*x.med)flags.push({k:'out',t:`${fx(v)} ${u} per $1M: over ${R.flagMult}× median`})}
+ const tr=o.track.filter(t=>num(t.projected)>0);
+ f.trackNone=!tr.length;
+ f.track=tr.length?100*tr.reduce((a,t)=>a+Math.min(1,num(t.delivered)/num(t.projected)),0)/tr.length:num(R.neutral);
+ f.evidence=o.projects.length?100*o.projects.filter(p=>p.evidence!=='own').length/o.projects.length:0;
+ const sc=o.scenarios.filter(s=>String(s.dev||'').trim());
+ f.adapt=Math.min(num(o.redirect),80)/80*60+(sc.length&&sc.every(s=>String(s.signal||'').trim())?20:0)+(String(o.decider||'').trim()?20:0);
+ if(num(o.redirect)>R.redirectFlag)flags.push({k:'adapt',t:`${num(o.redirect)}% of plan redirectable (flag above ${R.redirectFlag}%)`});
+ const A=areas(o);
+ f.ready=100*AREAS.reduce((a,[k])=>a+(A[k][0]==='ready'?1:A[k][0]==='funded'?0.5:0),0)/AREAS.length;
+ if(!(o.ways||{}).roles&&!(o.ways||{}).workflows)flags.push({k:'ready',t:'New hires depend on the founder to learn the work'});
+ const t=total(o),l=linked(o);
+ f.budget=t?Math.min(100,100*l/t):0;
+ if(t-l>0.0001)flags.push({k:'budget',t:`${fm(t-l)} (${r0(100*(t-l)/t)}%) not tied to a goal or grant term`});
+ if(l-t>0.0001)flags.push({k:'budget',t:`Goals and terms ${fm(l)}; request ${fm(t)}`});
+ if(Math.abs(catSum(o)-t)>0.0001)flags.push({k:'budget',t:`Categories ${fm(catSum(o))}; request ${fm(t)}`});
+ let a=0,w=0;for(const [k] of FACT){const v=f[k],wt=num(S.weights[k]);if(v==null)continue;a+=wt*v;w+=wt}
+ return {f,flags,total:w?a/w:0,A}}
+
+const inSet=()=>S.orgs.filter(o=>o.inCompare);
+function scores(orgs){const gs=groups(orgs),m={};for(const o of orgs)m[o.id]=evalOrg(o,gs);return m}
+function scoreOne(o){const set=inSet();return scores(set.includes(o)?set:[...set,o])[o.id]}
+const meta=o=>`${num(o.people)} people · asks ${fm(total(o))} over ${num(o.months)} months · ${o.track.some(t=>num(t.projected)>0)?(o.funderType==='new'?'new to this funder, with earlier results elsewhere':'earlier results recorded'):o.funderType==='new'?'first application to this funder':'no track record yet'}`;
+function sentence(s){const v=FACT.filter(([k])=>s.f[k]!=null&&!(k==='track'&&s.f.trackNone)).map(([k,l])=>[l,r0(s.f[k])]).sort((a,b)=>b[1]-a[1]);
+ if(v.length<2)return '';const ph=l=>({'Output per $1M':'output per $1M','Budget coherence':'budget coherence'}[l]||l.toLowerCase());return `Strongest: ${ph(v[0][0])} (${v[0][1]}). Weakest: ${ph(v[v.length-1][0])} (${v[v.length-1][1]}).`}
+function finding(sorted,sc){if(!sorted.length)return 'No profiles in the comparison yet.';
+ const t=sorted[0];let s=`${esc(t.name)} ranks first (${r0(sc[t.id].total)}).`;
+ const top=sorted.find(o=>sc[o.id].flags.some(f=>f.k==='out'));
+ if(top)s+=` ${esc(top.name)}’s output promise is flagged.`;
+ return s}
+
+// form helpers
+const fid=p=>'f-'+p.replace(/[^a-z0-9]+/gi,'-');
+function F(o,p,label,x={}){const v=getP(o,p),id=fid(p),t=x.t||'text',cls='f'+(x.w?' w':'');
+ if(t==='chk')return `<label class="c" for="${id}"><input type="checkbox" id="${id}" data-p="${p}"${v?' checked':''}><span>${label}</span></label>`;
+ const lab=`<span>${label}${x.u?` <em>${x.u}</em>`:''}</span>`;
+ if(t==='area')return `<label class="f w" for="${id}">${lab}<textarea id="${id}" data-p="${p}" placeholder="${esc(x.ph||'')}">${esc(v)}</textarea></label>`;
+ if(t==='sel')return `<label class="${cls}" for="${id}">${lab}<select id="${id}" data-p="${p}">${x.o.map(([a,b])=>`<option value="${esc(a)}"${String(v??'')===String(a)?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
+ return `<label class="${cls}" for="${id}">${lab}<input id="${id}" data-p="${p}" type="${t}"${t==='number'?' inputmode="decimal" step="any"':''} value="${esc(v)}" placeholder="${esc(x.ph||'')}"></label>`}
+function rep(o,path,tpl,add,title,body){const arr=getP(o,path)||[];
+ return arr.map((it,i)=>`<div class="item"><div class="ih"><b>${esc(title(it,i))}</b><button type="button" data-a="del" data-l="${path}" data-i="${i}">Remove</button></div><div class="fg">${body(it,i,`${path}.${i}`)}</div></div>`).join('')+`<button type="button" data-a="add" data-l="${path}" data-t="${tpl}">${add}</button>`}
+
+function stepHTML(o,n){
+ const gopts=[['','Choose a goal'],...o.goals.map(g=>[g.id,g.desc||'Untitled goal'])];
+ const paste=`<details class="paste"><summary>Paste from an existing application</summary>${F(o,'pasted.s'+n,'Text from an earlier application',{t:'area',ph:'Paste text from another application.'})}</details>`;
+ let h='';
+ if(n===1)h=`<h2>Context</h2>${paste}<div class="fg">${F(o,'name','Organisation name',{w:1})}${F(o,'people','Staff today',{t:'number',u:'people'})}${F(o,'focus','Main area of work')}${F(o,'months','Grant length requested',{t:'number',u:'months'})}${F(o,'funderType','This application goes to',{t:'sel',o:[['existing','An existing funder'],['new','A new funder']]})}${F(o,'problem','Problem and theory of change',{t:'area',ph:'Up to three sentences'})}${F(o,'changed','What has changed in AI since the last grant',{t:'area'})}</div>
+ <h3 class="sh">Funding history</h3>${rep(o,'funding','funding','Add a grant',(it,i)=>`Grant ${i+1}`,(it,i,p)=>F(o,p+'.funder','Funder')+F(o,p+'.amount','Amount',{t:'number',u:'$M'})+F(o,p+'.year','Year',{t:'number'}))}`;
+ if(n===2)h=`<h2>Growth goals and projected output</h2>${paste}<p class="hint">Next two to three years.</p>${rep(o,'goals','goals','Add a goal',(it,i)=>`Goal ${i+1}`,(it,i,p)=>F(o,p+'.desc','Output',{w:1,ph:'For example: evaluations for 4 frontier labs'})+F(o,p+'.type','Output type',{t:'sel',o:TYPES.map(t=>[t,t[0].toUpperCase()+t.slice(1)])})+F(o,p+'.qty','How much',{t:'number'})+F(o,p+'.unit','Unit',{ph:'lab evaluations'})+F(o,p+'.deadline','By when',{t:'date'})+F(o,p+'.cost','Cost',{t:'number',u:'$M'})+F(o,p+'.milestone','12-month milestone')+F(o,p+'.mqty','Milestone amount',{t:'number'})+F(o,p+'.user','Who uses the output and what they do differently',{w:1})+F(o,p+'.link','Evidence link (optional)',{t:'url',w:1,ph:'https://'}))}
+ <div class="fg" style="margin-top:14px">${F(o,'whyLarger','Why these goals need a larger organisation, not more time with the current team',{t:'area'})}${F(o,'success','How you and your funder will know you succeeded',{t:'area'})}</div>`;
+ if(n===3)h=`<h2>Track record against earlier projections</h2>${paste}<p class="hint">Earlier grants from any funder.</p>${rep(o,'track','track','Add a line',(it,i)=>`Line ${i+1}`,(it,i,p)=>F(o,p+'.funder','Funder')+F(o,p+'.goal','Goal')+F(o,p+'.projected','Projected',{t:'number'})+F(o,p+'.delivered','Delivered',{t:'number'})+F(o,p+'.reason','Why the difference',{w:1}))}`;
+ if(n===4)h=`<h2>What the goals require</h2>${paste}${rep(o,'projects','projects','Add a project',(it,i)=>`Project ${i+1}`,(it,i,p)=>F(o,p+'.name','Project')+F(o,p+'.goal','Goal it serves',{t:'sel',o:gopts})+F(o,p+'.people','New people to hire',{t:'number'})+F(o,p+'.skills','Skills')+F(o,p+'.resources','Other resources, such as compute')+F(o,p+'.evidence','What shows it is needed',{t:'sel',o:EV})+F(o,p+'.spin','Could run outside the organisation as a spin-off',{t:'chk'}))}`;
+ if(n===5)h=`<h2>Scenarios and willingness to change</h2>${paste}<p class="hint">Two or three.</p>${rep(o,'scenarios','scenarios','Add a scenario',(it,i)=>`Scenario ${i+1}`,(it,i,p)=>F(o,p+'.dev','Development',{w:1})+F(o,p+'.resp','What you would stop, start, or speed up',{w:1})+F(o,p+'.signal','Signal you watch for',{w:1}))}
+ <div class="fg" style="margin-top:14px">${F(o,'decider','Who decides to change course')}${F(o,'redirect','Share of the plan that can be redirected within a few months',{t:'number',u:'%'})}</div>`;
+ if(n===6)h=`<h2>Readiness to grow</h2>${paste}<div class="fg">${F(o,'leaderResearch','Leader’s time on research',{t:'number',u:'%'})}</div>
+ <h3 class="sh">Managers</h3>${rep(o,'managers','managers','Add a manager',(it,i)=>it.name||`Manager ${i+1}`,(it,i,p)=>F(o,p+'.name','Role')+F(o,p+'.reports','Direct reports now',{t:'number'})+F(o,p+'.room','More they could take on',{t:'number'}))}
+ <h3 class="sh">Written ways of working</h3><div class="cg">${WAYS.map(([k,l])=>F(o,'ways.'+k,l,{t:'chk'})).join('')}</div>
+ <h3 class="sh">Systems in place</h3><div class="cg">${SYS.map(([k,l])=>F(o,'systems.'+k,l,{t:'chk'})).join('')}</div>
+ <h3 class="sh">Would break at twice the size</h3><div class="cg">${SYS.map(([k,l])=>F(o,'breaks.'+k,l,{t:'chk'})).join('')}</div>
+ <div class="fg">${F(o,'culture','Culture: how decisions are made, how staff raise concerns, how newcomers find their way in',{t:'area'})}</div>
+ <h3 class="sh">Hiring in the last 12 months</h3><div class="fg">${F(o,'hiring.tried','Roles tried',{t:'number'})}${F(o,'hiring.filled','Roles filled',{t:'number'})}${F(o,'hiring.weeks','Weeks from posting to contract',{t:'number'})}${F(o,'hiring.stages','Selection stages',{t:'number'})}${F(o,'hiring.owner','Who runs hiring',{ph:'Leave empty if nobody'})}${F(o,'hiring.trials','Probation periods or paid trial projects',{t:'chk'})}</div>
+ <h3 class="sh">People and automation</h3>${rep(o,'tasks','tasks','Add a task',(it,i)=>it.task||`Task ${i+1}`,(it,i,p)=>F(o,p+'.task','Recurring task')+F(o,p+'.share','Share of staff time',{t:'number',u:'%'})+F(o,p+'.status','Status',{t:'sel',o:TASKST}))}
+ <div class="fg" style="margin-top:14px">${F(o,'aiPolicy','Policy on AI tools, and why',{t:'area'})}</div>`;
+ if(n===7)h=`<h2>Budget</h2>${paste}<p class="hint">Goal costs from step 2: ${fm(goalCost(o))}.</p>
+ <h3 class="sh">Total requested by year</h3>${rep(o,'budget.years','years','Add a year',(it,i)=>`Year ${i+1}`,(it,i,p)=>F(o,p,'Amount',{t:'number',u:'$M'}))}
+ <h3 class="sh">Split by category</h3><div class="fg">${F(o,'budget.staff','Staff',{t:'number',u:'$M'})}${F(o,'budget.compute','Compute',{t:'number',u:'$M'})}${F(o,'budget.ops','Operations',{t:'number',u:'$M'})}${F(o,'budget.growth','Growth support',{t:'number',u:'$M'})}${F(o,'budget.hiring','Hiring role',{t:'number',u:'$M'})}${F(o,'budget.other','Other',{t:'number',u:'$M'})}${F(o,'budget.otherNote','What “other” is for',{w:1})}</div>`;
+ if(n===8)h=`<h2>Sharing</h2>${paste}<p class="hint">Exports for a funder include only its ticked sections.</p>${rep(o,'funders','funders','Add a funder',(it,i)=>it.name||`Funder ${i+1}`,(it,i,p)=>F(o,p+'.name','Funder',{w:1})+`<div class="cg f w">${SEC.map(([k,l])=>F(o,p+'.secs.'+k,l,{t:'chk'})).join('')}</div>`)}`;
+ return h}
+
+// profile panel
+const badge=s=>`<span class="bd ${s}">${STN[s]}</span>`;
+const tag=t=>`<span class="tag">${t}</span>`;
+function hbar(label,v,max,cls=''){const w=max?Math.max(2,100*v/max):0;return `<div class="hb ${cls}"><span>${label}</span><b>${v}</b><div class="bar"><i style="width:${w}%"></i></div></div>`}
+const FLAGSEC={out:'output',adapt:'scen',ready:'ready',budget:'budget'};
+const curFunder=o=>{const a=S.as??'';return a!==''&&o.funders[+a]?o.funders[+a]:null};
+const viewerSecs=o=>{const f=curFunder(o);return f&&f.secs?f.secs:allSecs()};
+const viewerName=o=>{const f=curFunder(o);return f?(f.name||`Funder ${+S.as+1}`):''};
+function rankLine(o){if(!o.inCompare)return 'Not in the comparison.';const set=inSet(),sc=scores(set),sorted=[...set].sort((a,b)=>sc[b.id].total-sc[a.id].total);return `Ranks ${sorted.findIndex(x=>x.id===o.id)+1} of ${sorted.length} in the comparison, with ${r0(sc[o.id].total)} out of 100.`}
+function liveHTML(o,mode){
+ const s=scoreOne(o),A=s.A,cap=capacity(o),t=total(o),secs=viewerSecs(o),vn=viewerName(o),fv=mode==='funder';
+ const sec=(k,n,title,body)=>secs[k]?`<section><h3>${n}. ${title}</h3>${body}</section>`:`<section class="hid"><h3>${n}. ${title}</h3><p class="small">Not shared with ${esc(vn)}.</p></section>`;
+ const flags=s.flags.filter(f=>secs[FLAGSEC[f.k]]);
+ const fOpts=[...(fv?[]:[['','Everything you entered']]),...o.funders.map((f,i)=>[String(i),f.name||`Funder ${i+1}`])];
+ const n=S.notes[o.id]||{},note=(k,l)=>`<label class="f" for="n-${esc(o.id)}-${k}"><span>${l}</span><input id="n-${esc(o.id)}-${k}" data-n="${esc(o.id)}.${k}" value="${esc(n[k])}"></label>`;
+ const own=o.projects.filter(p=>p.evidence==='own').length;
+ const autoC=o.tasks.filter(x=>x.status==='could').length,autoA=o.tasks.filter(x=>x.status==='ai').length;
+ const maxB=Math.max(t,linked(o));
+ return `${fv?'':`<div class="lx noprint"><label class="f" for="asFunder"><span>What a funder sees</span><select id="asFunder">${fOpts.map(([a,b])=>`<option value="${esc(a)}"${(S.as??'')===a?' selected':''}>${esc(b)}</option>`).join('')}</select></label></div>`}
+ <h2>${esc(o.name||'Untitled')}</h2><p class="small">${esc(meta(o))}${vn?` · shared with ${esc(vn)}`:''}</p>
+ <div class="lx noprint"><button data-a="csv">Export data (CSV)</button><button data-a="copy">Copy summary</button>${canPrint?'<button data-a="print">Download profile (PDF)</button>':''}</div>
+ ${flags.length?`<div class="chips" style="margin-bottom:12px">${flags.map(f=>`<span class="chip">${esc(f.t)}</span>`).join('')}</div>`:''}
+ ${sec('strategy',1,'Strategy summary',`
+  <p class="kv">${esc(o.problem)||'<span class="small">No problem statement yet.</span>'}</p>
+  <p class="kv"><b>Changed in AI since the last grant:</b> ${esc(o.changed)||'–'}</p>
+  <p class="kv"><b>Funding history:</b> ${o.funding.length?esc(o.funding.map(f=>`${f.funder} ${fm(f.amount)} (${f.year})`).join('; ')):'none yet'}. Application to ${o.funderType==='new'?'a new':'an existing'} funder.</p>`)}
+ ${sec('output',2,'Projected output',`<div class="scroll"><table class="stack"><thead><tr><th>Goal</th><th>Type</th><th>Amount</th><th>By</th><th>Cost</th><th>Cost per unit</th><th>12-month milestone</th></tr></thead><tbody>
+  ${o.goals.map(g=>`<tr><td>${esc(g.desc)} ${g.link?'':tag('self-reported')}</td><td>${esc(g.type)}</td><td>${esc(g.qty)} ${esc(g.unit)}</td><td>${esc(g.deadline)}</td><td>${fm(g.cost)}</td><td>${num(g.qty)?fm(num(g.cost)/num(g.qty)):'–'}</td><td>${esc(g.milestone)}</td></tr>`).join('')}</tbody></table></div>
+  ${o.goals.filter(g=>g.user).map(g=>`<p class="small">${esc(g.desc)}: ${esc(g.user)}.</p>`).join('')}`)}
+ ${sec('track',3,'Track record',`${o.track.filter(x=>num(x.projected)>0).length?o.track.filter(x=>num(x.projected)>0).map(x=>{const p=r0(100*Math.min(1,num(x.delivered)/num(x.projected)));return `<div class="hb"><span>${x.funder?`${esc(x.funder)} grant, `:''}${esc(x.goal)}: ${num(x.delivered)} of ${num(x.projected)} delivered${x.reason?`. ${esc(x.reason)}`:''}</span><b>${p}%</b><div class="bar"><i style="width:${p}%"></i></div></div>`}).join(''):'<p class="kv">None yet (scored 50).</p>'}`)}
+ ${sec('req',4,'Goals and requirements',`<ul class="pl">${o.projects.map(p=>{const g=o.goals.find(x=>x.id===p.goal);return `<li><b>${esc(p.name||'Untitled')}</b>, for ${esc(g?g.desc:'no goal chosen')}: ${num(p.people)} new people. <span class="bd ${p.evidence==='own'?'partly':'ready'}">${esc(EVN[p.evidence]||'')}</span>${p.evidence==='own'?' '+tag('self-reported'):''}</li>`}).join('')}</ul>
+  <p class="kv">${own?`${own} of ${o.projects.length} projects: own assessment only.`:'All projects have outside evidence or earlier results.'}</p>`)}
+ ${sec('scen',5,'Scenarios and willingness to change',`<ul class="pl">${o.scenarios.filter(x=>x.dev).map(x=>`<li><b>${esc(x.dev)}:</b> ${esc(x.resp)||'no response named'}. ${x.signal?`Signal: ${esc(x.signal)}.`:'No signal named.'}</li>`).join('')}</ul>
+  <p class="kv">${o.decider?`${esc(o.decider)} decides.`:'No named decision-maker.'} ${num(o.redirect)}% of the plan can be redirected within a few months.</p>`)}
+ ${sec('ready',6,`Readiness to grow ${tag('assumption')}`,`
+  ${AREAS.map(([k,l])=>`<div class="area"><b>${l}</b>${badge(A[k][0])}<p>${esc(A[k][1])}</p></div>`).join('')}
+  <p class="kv" style="margin-top:8px"><b>Culture</b> (not scored): ${esc(o.culture)||'–'}</p>
+  <h3 style="margin-top:14px">Capacity</h3>
+  ${hbar('New people the projects need',cap.nd,Math.max(cap.nd,cap.rm,cap.fl))}${hbar('More people current managers can take on',cap.rm,Math.max(cap.nd,cap.rm,cap.fl),cap.rm<=cap.fl?'tight':'')}${hbar('Roles filled in the last 12 months',cap.fl,Math.max(cap.nd,cap.rm,cap.fl),cap.fl<=cap.rm?'tight':'')}
+  <p class="kv"><b>${esc(cap.text)}</b></p>
+  <p class="kv"><b>Automation:</b> ${o.tasks.length?esc(o.tasks.map(x=>`${x.task} (${num(x.share)}% of staff time, ${TASKST.find(s=>s[0]===x.status)?.[1].toLowerCase()})`).join('; ')):'no tasks listed'}.</p><p class="kv"><b>AI policy:</b> ${esc(o.aiPolicy)||'none given'}</p>`)}
+ ${sec('budget',7,'Budget and grant terms',`
+  ${hbar('Total request',fm(t),1)}<div style="display:none"></div>
+  ${[['Goal costs',goalCost(o)],['Growth support',num(o.budget.growth)],['Hiring role',num(o.budget.hiring)],['Not tied to any of these',Math.max(0,t-linked(o))]].map(([l,v])=>`<div class="hb ${l.startsWith('Not tied')&&v>0?'tight':''}"><span>${l}</span><b>${fm(v)}${t?` · ${r0(100*v/t)}%`:''}</b><div class="bar"><i style="width:${maxB?100*v/maxB:0}%"></i></div></div>`).join('')}
+  <p class="kv"><b>By category:</b> ${[['staff','Staff'],['compute','Compute'],['ops','Operations'],['growth','Growth support'],['hiring','Hiring role'],['other','Other']].filter(([k])=>num(o.budget[k])).map(([k,l])=>`${l} ${fm(o.budget[k])}`).join(', ')||'not split yet'}.${o.budget.otherNote?` Other: ${esc(o.budget.otherNote)}.`:''}</p>
+  <h3 style="margin-top:12px">Suggested grant terms ${tag('assumption')}</h3><ul class="pl">${terms(o).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)}`}
+
+// home view
+function viewHome(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a,b)=>sc[b.id].total-sc[a.id].total);
+ const flagged=sorted.find(o=>sc[o.id].flags.some(f=>f.k==='out'));
+ return `<div class="hero"><div class="wrap hg"><div>
+ <h1>Which AI safety organisations are ready for a much bigger grant?</h1>
+ <p class="lede">Scaling Profile is a short, standard plan. An organisation fills it in before it asks a funder for a scaling grant: about ten times its last grant. Funders use it to compare requests side by side and to follow progress after the money arrives.</p>
+ <div class="tools"><a class="btn p" href="#compare">See the comparison</a><a class="btn" href="#profile">Open a profile</a></div></div>
+ <a class="mini" href="#compare" aria-label="Preview of the comparison"><h2 style="margin:0">Comparison</h2>
+ ${sorted.map(o=>`<div class="mr"><span>${esc(o.name)}</span><b>${r0(sc[o.id].total)}</b><div class="bar"><i style="width:${r0(sc[o.id].total)}%"></i></div></div>`).join('')}
+ ${flagged?`<div class="chips"><span class="chip">${esc(flagged.name)}: output promise flagged</span></div>`:''}</a>
+ </div></div>
+ <div class="wrap home">
+ <section><h2>Big grants depend on who the funder knows</h2>
+ <p>Money for AI safety is growing fast. Coefficient Giving expects to give more than $1 billion this year, and says staff time is what holds it back (<a href="https://coefficientgiving.org/?p=40627">Coefficient Giving</a>).</p>
+ <p>Today a funder decides a big grant mostly by talking with people it already knows. That works for a few familiar organisations. It works badly for new funders, new staff, and organisations nobody knows well yet. Each funder also hears a different version of the plan, so requests are hard to compare.</p></section>
+ <section><h2>How it works</h2><ol class="how">
+ <li>The organisation fills in one profile, in about a day. It covers its goals, what it will deliver, what it needs to grow, and its budget.</li>
+ <li>It shares the profile with the funders it picks and chooses which parts each one sees.</li>
+ <li>Funders compare organisations on six scores and decide how much each score counts. Promises that look too good get flagged.</li>
+ <li>During the grant, the organisation updates its progress every three months. When it asks for money again, the funder can see whether it did what it said.</li></ol></section>
+ <section><h2>What it can’t do</h2>
+ <p>Organisations write their own profiles, so every score starts as a claim. Checking promises against results makes the claims more reliable over time. The tool doesn’t judge whether research is good. A grantmaker makes every decision.</p></section>
+ <section><p class="small">A prototype by Juliane Frömmter and Melissa Pierce for Mangrove’s Grantmaking 50x hackathon (Track B). The six organisations in it are made up, with numbers sized like real ones.</p></section>
+ </div>`}
+
+// compare
+function listHTML(sorted,sc){return sorted.map((o,i)=>{const s=sc[o.id],n=S.notes[o.id]||{};
+ const fs=FACT.map(([k,l,d])=>{const v=s.f[k],na=v==null,lab=k==='track'&&s.f.trackNone?'none yet':na?'not comparable':r0(v);return `<div class="fac" title="${esc(d)}"><span>${l}</span><b class="${typeof lab==='string'?'na':''}">${lab}</b><div class="bar"><i style="width:${na?0:r0(v)}%"></i></div></div>`}).join('');
+ const note=(k,l)=>`<label class="f" for="n-${esc(o.id)}-${k}"><span>${l}</span><input id="n-${esc(o.id)}-${k}" data-n="${esc(o.id)}.${k}" value="${esc(n[k])}"></label>`;
+ return `<article class="org"><div class="oh"><span class="rk">${i+1}</span><h3>${esc(o.name)}</h3>${(S.dec||{})[o.id]?`<span class="dec">${DECN[S.dec[o.id]]}</span>`:''}<strong class="tot">${r0(s.total)}</strong><p class="small" style="flex-basis:100%">${esc(meta(o))}</p></div>
+ <div class="bar big"><i style="width:${r0(s.total)}%"></i></div><div class="facs">${fs}</div>
+ <p class="sent">${sentence(s)}</p>${FACT.some(([k])=>s.f[k]==null)?`<p class="small">${FACT.filter(([k])=>s.f[k]==null).map(f=>f[1]).join(' and ')} not comparable, so left out of this total.</p>`:''}${s.flags.length?`<div class="chips">${s.flags.map(f=>`<span class="chip">${esc(f.t)}</span>`).join('')}</div>`:''}
+ <details class="notes"${n.size||n.concern?' open':''}><summary>Funder notes</summary><div class="fg">${note('size','Planned grant size')}${note('length','Planned grant length')}${note('concern','Main concern')}${note('justify','What would justify a larger grant')}</div></details>
+ <div class="rowa"><button data-a="open" data-id="${esc(o.id)}">Open profile</button></div></article>`}).join('')}
+function viewCompare(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a,b)=>sc[b.id].total-sc[a.id].total);
+ return `<div class="wrap"><div class="cmp"><div>
+ <h1>Compare scaling grant requests</h1><p class="lede" id="finding">${finding(sorted,sc)}</p>
+ <div class="tools noprint" style="margin-bottom:16px"><a class="skip" href="#wh" data-a="toweights">Adjust weights</a><button data-a="ccopy">Copy comparison</button><button data-a="ccsv">Export data (CSV)</button>${canPrint?'<button data-a="print">Download comparison (PDF)</button>':''}</div>
+ <div id="list" class="rows">${listHTML(sorted,sc)}</div>
+ <p class="small" style="margin-top:16px">Fictional organisations. Their numbers are invented but sized like real ones; see <a href="#assumptions">Assumptions</a>.</p></div>
+ <aside class="side noprint" aria-labelledby="wh"><h2 id="wh">Weights</h2>
+ ${FACT.map(([k,l])=>`<label class="wt" for="w-${k}"><span>${l} <b id="wv-${k}">${num(S.weights[k])}</b></span><input type="range" id="w-${k}" data-w="${k}" min="0" max="5" step="1" value="${num(S.weights[k])}"></label>`).join('')}
+ <button data-a="eqw">Equal weights</button><a href="#assumptions" class="small">Thresholds and benchmarks</a></aside></div></div>`}
+function paintList(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a,b)=>sc[b.id].total-sc[a.id].total);$('#list').innerHTML=listHTML(sorted,sc);$('#finding').innerHTML=finding(sorted,sc)}
+
+// profile view
+function viewProfile(){const o=cur(),fv=S.mode==='funder';
+ const seg=`<div class="seg" role="group" aria-label="View as"><span>View as</span><button data-a="mode" data-m="org" aria-pressed="${!fv}">Organisation</button><button data-a="mode" data-m="funder" aria-pressed="${fv}">Funder</button></div>`;
+ const pick=`<label class="f" for="orgsel"><span>Profile</span><select id="orgsel">${S.orgs.map(x=>`<option value="${esc(x.id)}"${x.id===o.id?' selected':''}>${esc(x.name||'Untitled')}</option>`).join('')}</select></label>`;
+ if(fv){if(!curFunder(o)&&o.funders.length)S.as='0';
+  const fp=o.funders.length?`<label class="f" for="asFunder"><span>You are</span><select id="asFunder">${o.funders.map((f,i)=>`<option value="${i}"${String(S.as)===String(i)?' selected':''}>${esc(f.name||`Funder ${i+1}`)}</option>`).join('')}</select></label>`:'';
+  const set=inSet(),sc=set.includes(o)?scores(set)[o.id]:scoreOne(o),n=S.notes[o.id]||{},d=(S.dec||{})[o.id]||'';
+  const note=(k,l)=>`<label class="f" for="n-${esc(o.id)}-${k}"><span>${l}</span><input id="n-${esc(o.id)}-${k}" data-n="${esc(o.id)}.${k}" value="${esc(n[k])}"></label>`;
+  const facs=FACT.map(([k,l])=>{const v=sc.f[k],na=v==null||(k==='track'&&sc.f.trackNone);return `<div class="fac"><span>${l}</span><b>${v==null?'n/a':k==='track'&&sc.f.trackNone?'none yet':r0(v)}</b><div class="bar"><i style="width:${na?0:r0(v)}%"></i></div></div>`}).join('');
+  return `<div class="wrap"><div class="ftop">${seg}${pick}${fp}</div><div class="rv"><div class="fview" id="live">${liveHTML(o,'funder')}</div>
+  <aside class="review" aria-label="Your review"><h2>Your review</h2><p class="small">${esc(rankLine(o))}</p>${facs}
+  <div class="tbb">${DEC.map(([k,l])=>`<button data-a="dec" data-d="${k}" aria-pressed="${d===k}">${l}</button>`).join('')}</div>
+  ${note('size','Planned grant size')}${note('length','Planned grant length')}${note('concern','Main concern')}${note('justify','What would justify a larger grant')}
+  <p class="small">Only you see your notes and decisions.</p></aside></div></div>`}
+ const c=completion(o),done=c.filter(Boolean).length,st=statusOf(o),tab=S.otab||'edit';
+ const head=`<div class="apphead"><div><p class="small">Scaling grant application</p><h1>${esc(o.name||'Untitled')}</h1><p class="small">To ${esc(list(o.funders.map(f=>f.name).filter(Boolean))||'no funder yet')}</p></div>
+  <div class="ahs"><span class="pill ${st==='submitted'?'sub':''}">${st==='submitted'?`Submitted ${esc(o.submitted||'1 Dec 2026')} · under review`:'Draft'}</span><span class="small">${done} of 8 sections complete</span><div class="bar"><i style="width:${done/8*100}%"></i></div></div></div>
+  <div class="tabs2"><button data-a="otab" data-t="edit" aria-pressed="${tab==='edit'}">Edit application</button><button data-a="otab" data-t="preview" aria-pressed="${tab==='preview'}">Preview what funders see</button></div>`;
+ if(tab==='preview')return `<div class="wrap"><div class="ftop">${seg}${pick}</div>${head}<div class="fview" id="live">${liveHTML(o,'org')}</div></div>`;
+ const nav=`<nav class="secnav" aria-label="Application sections">${STEPS.map((x,i)=>`<button data-a="step" data-n="${i+1}"${S.step===i+1?' aria-current="step"':''}><span class="ck ${c[i]?'y':''}">${c[i]?'✓':i+1}</span>${x}${i===2?'<em>optional</em>':''}</button>`).join('')}
+  <button data-a="step" data-n="9"${S.step===9?' aria-current="step"':''}><span class="ck ${c.every(Boolean)?'y':''}">${c.every(Boolean)?'✓':'9'}</span>Review and submit</button>
+  <details><summary>Demo controls</summary><div class="tbb"><button data-a="tog">${o.inCompare?'Remove from comparison':'Add to comparison'}</button><button data-a="new">New profile</button><button data-a="examples">Load examples</button><button data-a="reset">Reset</button><button data-a="delorg">Delete profile</button></div></details></nav>`;
+ return `<div class="wrap"><div class="ftop">${seg}${pick}</div>${head}<div class="portal">${nav}<div class="formcol">
+ ${S.step<9?`<div class="instr">${esc(INSTR[S.step-1])}</div><form id="form" novalidate>${stepHTML(o,S.step)}</form>`:reviewHTML(o)}
+ <div class="nav2"><button data-a="prev"${S.step===1?' disabled':''}>Back</button>${S.step<9?`<button class="p" data-a="next">Save and continue</button>`:''}</div>
+ </div></div></div>`}
+
+// applicant portal helpers
+const INSTR=['Tell funders what you work on and what has changed in AI since your last grant. A new funder reads this first.',
+ 'List each goal for the next two to three years: what you will produce, how much, by when, and what it costs. This is what the funder pays for.',
+ 'Show what you promised in earlier grants, from any funder, and what you delivered. A new funder can’t see this anywhere else. Skip it only if this is your first grant.',
+ 'List the projects your goals need, the new people to hire for each, and what shows each project is needed.',
+ 'Name two or three developments in AI that would change your plan, and what you would do about each.',
+ 'Funders look at whether you can absorb more money: your managers’ room for new people, how fast you hire, and your systems.',
+ 'Give the total by year and split it by category. Goal costs, growth support, and the hiring role should add up to the total.',
+ 'Choose which sections each funder may see. You can change this after you submit.'];
+function completion(o){const g=o.goals||[],pr=o.projects||[];return [
+ !!(o.name&&o.problem&&num(o.months)>0),
+ g.length>0&&g.every(x=>x.desc&&num(x.qty)>0&&x.unit&&num(x.cost)>0),
+ (o.track||[]).every(t=>t.goal&&num(t.projected)>0),
+ pr.length>0&&pr.every(x=>x.name&&x.goal&&String(x.people??'')!==''),
+ (o.scenarios||[]).some(x=>x.dev&&x.resp)&&String(o.redirect??'')!=='',
+ String(o.leaderResearch??'')!==''&&(o.managers||[]).length>0&&String((o.hiring||{}).weeks??'')!=='',
+ total(o)>0&&Math.abs(catSum(o)-total(o))<0.0001,
+ (o.funders||[]).some(f=>f.name)]}
+const statusOf=o=>o.status||(o.inCompare?'submitted':'draft');
+const DEC=[['question','Ask a question'],['shortlist','Shortlist'],['decline','Decline']];
+const DECN={question:'Question sent',shortlist:'Shortlisted',decline:'Declined'};
+function reviewHTML(o){const c=completion(o),ok=c.every(Boolean),names=o.funders.map(f=>f.name).filter(Boolean);
+ return `<h2>Review and submit</h2><ul class="chk">${STEPS.map((st,i)=>`<li><span class="ck ${c[i]?'y':'n'}">${c[i]?'✓':'!'}</span>${i+1}. ${st}${c[i]?'':` <button data-a="step" data-n="${i+1}">Finish this section</button>`}</li>`).join('')}</ul>
+ <h3 class="sh">Who sees what</h3><ul class="pl">${o.funders.map(f=>`<li><b>${esc(f.name||'Unnamed funder')}</b>: ${esc(SEC.filter(([k])=>f.secs&&f.secs[k]).map(x=>x[1].toLowerCase()).join(', ')||'nothing yet')}</li>`).join('')}</ul>
+ ${statusOf(o)==='submitted'?`<p class="kv"><b>Submitted ${esc(o.submitted||'1 Dec 2026')}.</b> Funders see the sections you chose. You can keep updating the profile.</p>`:`<button class="p" data-a="submit"${ok&&names.length?'':' disabled'}>Submit to ${esc(list(names)||'your funders')}</button>${ok?'':'<p class="hint" style="margin-top:8px">Finish the sections marked ! first.</p>'}`}`}
+
+// track view
+function viewTrack(){const o=cur();
+ const pick=`<label class="f" for="orgsel" style="max-width:420px;margin-bottom:18px"><span>Organisation</span><select id="orgsel">${S.orgs.map(x=>`<option value="${esc(x.id)}"${x.id===o.id?' selected':''}>${esc(x.name||'Untitled')}${x.updates&&x.updates.length?` (${x.updates.length} updates)`:''}</option>`).join('')}</select></label>`;
+ const head=S.mode==='funder'?`<h1>Track growth during the grant</h1><p class="lede">Quarterly updates from the organisation. At renewal, milestone results become the track record.</p>`:`<h1>Report progress</h1><p class="lede">Each quarter, update your milestones, readiness, and the growth support you used.</p>`;
+ if(!o.updates||!o.updates.length)return `<div class="wrap">${head}${pick}<p>No updates yet.</p><button class="p" data-a="addupd">Start quarterly updates</button></div>`;
+ return `<div class="wrap">${head}${pick}<div id="tsum">${trackSum(o)}</div>
+ <h2>Latest update: ${esc(o.updates[o.updates.length-1].q)}</h2><form id="tform" novalidate>${trackForm(o)}</form>
+ <div class="tools" style="margin-top:14px"><button class="p" data-a="addupd">Add next quarter</button></div></div>`}
+function trackSum(o){const U=o.updates,L=U[U.length-1],A=areas(o);
+ const used=sum(U.flatMap(u=>u.sup.map(x=>x.amount))),share=num(o.budget.growth);
+ const cnt=st=>o.goals.filter(g=>(L.ms[g.id]||{}).st===st).length;
+ return `<div class="figs"><div class="fig"><b>${cnt('done')} done · ${cnt('on track')} on track</b>12-month milestones</div><div class="fig"><b>${cnt('behind')} behind</b>milestones slipping</div><div class="fig"><b>${fm(used)} of ${fm(share)}</b>growth support used (${share?r0(100*used/share):0}%)</div></div>
+ <div class="tl">${U.map((u,i)=>`<div class="q"><h3>${esc(u.q)}</h3>
+  ${o.goals.map(g=>{const m=u.ms[g.id]||{};const st=m.st||'on track';return `<div class="area" style="grid-template-columns:minmax(0,1fr) auto"><b>${esc(g.desc)}</b><span class="bd ${st==='behind'?'not':st==='done'?'done':'ready'}">${esc(MST.find(x=>x[0]===st)?.[1]||st)}</span><p style="grid-column:1/-1">${esc(m.note)}</p></div>`}).join('')}
+  <p class="kv"><b>Readiness:</b> ${AREAS.map(([k,l])=>{const p=i?U[i-1].rd[k]:(A[k][0]==='funded'?'partly':A[k][0]);const c=u.rd[k];return c&&c!==p?`${l.toLowerCase()} ${STN[p]?.toLowerCase()||p} → ${STN[c]?.toLowerCase()||c}`:''}).filter(Boolean).join('; ')||'no change'}.</p>
+  <p class="kv"><b>Growth support:</b> ${u.sup.length?esc(u.sup.map(x=>`${x.type} by ${x.provider}, ${fm(x.amount)}`).join('; ')):'none this quarter'}.</p>
+  ${u.change?`<p class="kv"><b>Change of course${u.scen!==''&&o.scenarios[+u.scen]?` (scenario: ${esc(o.scenarios[+u.scen].dev)})`:''}:</b> ${esc(u.change)}</p>`:''}</div>`).join('')}</div>`}
+function trackForm(o){const i=o.updates.length-1,p=`updates.${i}`;
+ return `<h3 class="sh">Milestones</h3>${o.goals.map(g=>`<div class="item"><div class="ih"><b>${esc(g.desc)}</b><span class="small">Milestone: ${esc(g.milestone)}</span></div><div class="fg">${F(o,`${p}.ms.${g.id}.st`,'Status',{t:'sel',o:MST})}${F(o,`${p}.ms.${g.id}.note`,'Note',{w:1})}</div></div>`).join('')}
+ <h3 class="sh">Readiness this quarter</h3><div class="fg">${AREAS.map(([k,l])=>F(o,`${p}.rd.${k}`,l,{t:'sel',o:[['ready','Ready'],['partly','Partly ready'],['not','Not ready']]})).join('')}</div>
+ <h3 class="sh">Growth support used</h3>${rep(o,`${p}.sup`,'sup','Add support used',(it,j)=>it.type||`Support ${j+1}`,(it,j,q)=>F(o,q+'.type','Type',{ph:'Consultant days, recruiting search, coaching'})+F(o,q+'.provider','Provider')+F(o,q+'.amount','Amount spent',{t:'number',u:'$M'}))}
+ <h3 class="sh">Change of course</h3><div class="fg">${F(o,`${p}.scen`,'Linked scenario',{t:'sel',o:[['','None'],...o.scenarios.map((s,j)=>[String(j),s.dev||`Scenario ${j+1}`])]})}${F(o,`${p}.change`,'What changed and why',{t:'area'})}</div>`}
+
+// assumptions view
+function viewAssumptions(){const R=S.rules;
+ const rule=(k,l,u)=>`<label class="f" for="r-${k}"><span>${l}${u?` <em>${u}</em>`:''}</span><input id="r-${k}" type="number" inputmode="decimal" step="any" data-r="${k}" value="${esc(R[k])}"></label>`;
+ return `<div class="wrap"><h1>Assumptions</h1><p class="lede">Starting values to test with grantmakers.</p>
+ <h2>Readiness rules</h2><div class="fg">${rule('leaderMax','Leadership is ready if the leader spends at most','% on research')}${rule('mgmtShare','Management is ready if extra room covers at least','% of new people')}${rule('hireWeeks','Hiring is ready within','weeks')}${rule('hireStages','and at most','selection stages')}</div>
+ <p class="hint" style="margin-top:10px">Written ways of working: both role descriptions and workflows is ready, one is partly ready. Systems: two or more missing is not ready. Culture is not scored.</p>
+ <h2 class="sh">Grant terms</h2><div class="fg">${rule('staffThreshold','Full-time hiring role from','staff')}${rule('growthShare','Growth support share','% of request')}${rule('minMonths','Minimum grant length when new roles are planned','months')}</div>
+ <h2 class="sh">Flags and scoring</h2><div class="fg">${rule('flagMult','Flag output promises above','× the benchmark')}${rule('redirectFlag','Flag a redirectable share above','%')}${rule('neutral','Track record score for first-time applicants','of 100')}</div>
+ <h2 class="sh">Output benchmarks</h2><p class="hint">Usual output per $1M. Placeholders.</p>
+ ${R.bench.map((b,i)=>`<div class="item"><div class="fg"><label class="f" for="b-${i}-u"><span>Unit</span><input id="b-${i}-u" data-b="${i}.unit" value="${esc(b.unit)}"></label><label class="f" for="b-${i}-v"><span>Per $1M</span><input id="b-${i}-v" type="number" inputmode="decimal" step="any" data-b="${i}.v" value="${esc(b.v)}"></label><div class="f"><span>&nbsp;</span><button data-a="delbench" data-i="${i}">Remove</button></div></div></div>`).join('')}
+ <button data-a="addbench">Add a benchmark</button>
+ <h2 class="sh">Where the example numbers come from</h2>
+ <p class="hint">The six organisations are made up. Their sizes follow public data on 61 AI safety organisations with budgets of $0.5 million to $20 million in <a href="https://app.grantmaking.ai/resources/api">grantmaking.ai’s directory</a> (CC BY-SA, read 12 December 2026): a median of 12 staff, a median budget of $2.7 million, and about $212,500 a year per staff member. To set the line for a scaling grant, we analysed all 3,119 public grants listed there (<a href="https://github.com/melipie/scaling-profile/tree/main/analysis">method, code, and results</a>). A funder’s next grant to an organisation is usually the same size as its last. Only 28 grants were $1 million or more and at least four times the largest grant the organisation had before, and Coefficient Giving made 23 of them. For example, Coefficient Giving gave BlueDot Impact $2.0 million in 2022 and $25.7 million in 2025, and MATS $3.4 million in 2024 and $26.9 million in 2025.</p>
+ <h2 class="sh">How each factor is scored</h2><ul class="pl">${FACT.map(([k,l,d])=>`<li><b>${l}:</b> ${esc(d)}</li>`).join('')}</ul>
+ <div class="tools" style="margin-top:16px"><button data-a="resetrules">Restore default assumptions</button></div></div>`}
+
+// exports
+const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+function secsFor(o){const v=viewerSecs(o);return SEC.map(x=>x[0]).filter(k=>v[k])}
+function rowsFor(o){const secs=secsFor(o),r=[],add=(s,f,v)=>{if(secs.includes(s))r.push([SECN[s],f,v])};
+ add('strategy','Organisation',o.name);add('strategy','Staff',num(o.people));add('strategy','Problem and theory of change',o.problem);add('strategy','Changed in AI since the last grant',o.changed);
+ o.funding.forEach(f=>add('strategy','Past grant',`${f.funder} ${fm(f.amount)} (${f.year})`));add('strategy','Request',`${fm(total(o))} over ${num(o.months)} months`);
+ o.goals.forEach(g=>add('output',g.desc,`${g.type}; ${g.qty} ${g.unit}; by ${g.deadline}; ${fm(g.cost)}; 12-month milestone: ${g.milestone}; used by: ${g.user}${g.link?'':' (self-reported)'}`));
+ o.track.forEach(t=>add('track',t.goal,`projected ${t.projected}, delivered ${t.delivered}. ${t.reason}`));if(!o.track.length)add('track','Track record','none yet');
+ o.projects.forEach(p=>add('req',p.name,`${num(p.people)} new people; ${EVN[p.evidence]||''}`));
+ o.scenarios.forEach(s=>add('scen',s.dev,`${s.resp}; signal: ${s.signal||'none named'}`));add('scen','Who decides',o.decider||'none named');add('scen','Redirectable share',num(o.redirect)+'%');
+ const A=areas(o);AREAS.forEach(([k,l])=>add('ready',l,`${STN[A[k][0]]}. ${A[k][1]}`));add('ready','Capacity',capacity(o).text);
+ add('budget','Total request',fm(total(o)));add('budget','Tied to goals, growth support, or hiring',fm(linked(o)));terms(o).forEach(t=>add('budget','Suggested term',t));
+ return r}
+const fname=s=>String(s||'profile').replace(/[^A-Za-z0-9 ._-]+/g,'').trim().replace(/\s+/g,' ')||'profile';
+function summaryText(o){const r=rowsFor(o);let out=`${o.name}\n${meta(o)}\n`,last='';for(const [s,f,v] of r){if(s!==last){out+=`\n${s}\n`;last=s}out+=`- ${f}: ${v}\n`}return out}
+function compareRows(){const orgs=inSet(),sc=scores(orgs);return [['Organisation','Weighted total',...FACT.map(f=>f[1]),'Flags'],...[...orgs].sort((a,b)=>sc[b.id].total-sc[a.id].total).map(o=>{const s=sc[o.id];return [o.name,r0(s.total),...FACT.map(([k])=>s.f[k]==null?'not comparable':k==='track'&&s.f.trackNone?'none yet':r0(s.f[k])),s.flags.map(f=>f.t).join('; ')]})]}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3500)}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copied')}catch(e){$('#sheet-t').value=t;$('#sheet').classList.add('on');$('#sheet-t').select()}}
+async function dl(name,text){
+ if(DL){try{await DL.save({filename:name,data:text});toast('Saved '+name)}catch(e){if(e&&e.code==='declined')toast('Download cancelled');else copy(text,'Downloads are not available here, so the data was copied instead')}return}
+ if(canPrint){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.append(a);a.click();a.remove();return}
+ copy(text,'Downloads are off in this view, so the data was copied to your clipboard')}
+
+// painting
+function paint(){
+ for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.dataset.v===S.view),a.dataset.v===S.view&&a.setAttribute('aria-current','page');
+ const side=S.view==='home'?'home':(S.view==='profile'||S.view==='track')&&S.mode!=='funder'?'org':'funder';
+ document.documentElement.dataset.side=side;const tg=$('#sidetag');tg.hidden=side==='home';tg.textContent=side==='org'?'Applicant portal':'Funder workspace';
+ $('.banner').textContent=side==='org'?'Applicant portal: fill this in once, and choose what each funder sees.':side==='funder'?'Funder workspace: self-reported data. A grantmaker decides.':'Self-reported data. A grantmaker decides.';
+ const v={home:viewHome,compare:viewCompare,profile:viewProfile,track:viewTrack,assumptions:viewAssumptions}[S.view]||viewHome;
+ $('#app').innerHTML=v()}
+function after(p){
+ if(S.view==='profile'){const L=$('#live');if(L)L.innerHTML=liveHTML(cur(),S.mode==='funder'?'funder':'org');if(S.mode!=='funder'&&$('.apphead')){const c=completion(cur()),d=c.filter(Boolean).length;$('.ahs .small').textContent=`${d} of 8 sections complete`;$('.ahs .bar i').style.width=d/8*100+'%';document.querySelectorAll('.secnav .ck').forEach((k,i)=>{if(i<8){k.classList.toggle('y',c[i]);k.textContent=c[i]?'✓':i+1}})}if(p==='name'){const op=$('#orgsel option:checked');if(op)op.textContent=cur().name||'Untitled'}}
+ if(S.view==='track'&&$('#tsum'))$('#tsum').innerHTML=trackSum(cur())}
+const val=el=>el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':parseFloat(el.value)):el.value;
+function arm(btn,key,label){if(armed===key){armed='';return true}armed=key;const old=btn.textContent;btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{armed='';if(btn.isConnected)btn.textContent=old},4000);return false}
+
+document.addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.p){setP(cur(),t.dataset.p,val(t));after(t.dataset.p)}
+ else if(t.dataset.w){S.weights[t.dataset.w]=num(t.value);$('#wv-'+t.dataset.w).textContent=num(t.value);paintList()}
+ else if(t.dataset.n){const [id,k]=t.dataset.n.split('.');(S.notes[id]=S.notes[id]||{})[k]=t.value}
+ else if(t.dataset.r){S.rules[t.dataset.r]=num(t.value)}
+ else if(t.dataset.b){const [i,k]=t.dataset.b.split('.');S.rules.bench[+i][k]=k==='v'?num(t.value):t.value}
+ else if(t.id==='asFunder'){S.as=t.value;paint()}
+ else if(t.id==='orgsel'){S.sel=t.value;S.step=S.step||1;if(S.as!==''&&!cur().funders[+S.as])S.as=S.mode==='funder'?'0':'';paint()}
+ save()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,o=cur();
+ if(a==='step'){S.step=+b.dataset.n;paint()}
+ else if(a==='mode'){S.mode=b.dataset.m;paint()}
+ else if(a==='otab'){S.otab=b.dataset.t;paint()}
+ else if(a==='dec'){S.dec=S.dec||{};S.dec[o.id]=S.dec[o.id]===b.dataset.d?'':b.dataset.d;paint()}
+ else if(a==='submit'){o.status='submitted';o.submitted=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});o.inCompare=true;paint();toast('Submitted to '+list(o.funders.map(f=>f.name).filter(Boolean)))}
+ else if(a==='prev'&&S.step>1){S.step--;paint()}
+ else if(a==='next'&&S.step<9){S.step++;paint();toast('Saved')}
+ else if(a==='add'){const arr=getP(o,b.dataset.l);arr.push(BLANK[b.dataset.t]());paint()}
+ else if(a==='del'){getP(o,b.dataset.l).splice(+b.dataset.i,1);paint()}
+ else if(a==='new'){const n=blankOrg();S.orgs.push(n);S.sel=n.id;S.step=1;if(S.view==='profile')paint();else location.hash='profile'}
+ else if(a==='examples'){const ex=examples(),ids=ex.map(x=>x.id);S.orgs=[...ex,...S.orgs.filter(x=>!ids.includes(x.id))];S.sel=ex[0].id;paint();toast('The four example organisations are loaded')}
+ else if(a==='reset'){if(!arm(b,'reset','Click again to clear this profile'))return;const n=blankOrg();n.id=o.id;n.name=o.name;n.inCompare=o.inCompare;Object.assign(o,n);paint();toast('Profile cleared')}
+ else if(a==='delorg'){if(S.orgs.length<2){toast('Keep at least one profile');return}if(!arm(b,'del','Click again to delete'))return;S.orgs=S.orgs.filter(x=>x!==o);S.sel=S.orgs[0].id;paint();toast('Profile deleted')}
+ else if(a==='tog'){o.inCompare=!o.inCompare;paint();toast(o.inCompare?'Added to the comparison':'Removed from the comparison')}
+ else if(a==='open'){S.sel=b.dataset.id;S.step=1;S.mode='funder';S.as='0';location.hash='profile'}
+ else if(a==='csv')dl(fname(o.name)+'.csv',csv([['Section','Field','Value'],...rowsFor(o)]));
+ else if(a==='copy')copy(summaryText(o),'Summary copied');
+ else if(a==='ccsv')dl('Scaling Profile comparison.csv',csv(compareRows()));
+ else if(a==='ccopy')copy(compareRows().map(r=>r.join(' | ')).join('\n'),'Comparison copied');
+ else if(a==='print'){try{window.print()}catch(err){toast('Printing is not available here')}}
+ else if(a==='eqw'){for(const [k] of FACT)S.weights[k]=1;paint()}
+ else if(a==='addupd'){if(!o.updates)o.updates=[];const L=o.updates[o.updates.length-1],A=areas(o);
+  o.updates.push({q:`Quarter ${o.updates.length+1}`,ms:Object.fromEntries(o.goals.map(g=>[g.id,{st:L&&L.ms[g.id]?L.ms[g.id].st:'on track',note:''}])),rd:L?{...L.rd}:Object.fromEntries(AREAS.map(([k])=>[k,A[k][0]==='funded'?'partly':A[k][0]])),sup:[],scen:'',change:''});paint()}
+ else if(a==='addbench'){S.rules.bench.push({unit:'',v:''});paint()}
+ else if(a==='delbench'){S.rules.bench.splice(+b.dataset.i,1);paint()}
+ else if(a==='resetrules'){S.rules=fresh().rules;paint();toast('Default assumptions restored')}
+ else if(a==='toweights'){e.preventDefault();$('#wh').scrollIntoView({block:'start'});return}
+ else if(a==='closesheet'){$('#sheet').classList.remove('on');return}
+ save()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on')});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){S.view=h;paint();window.scrollTo(0,0);save()}});
+
+function start(d){S=d&&d.orgs?d:(stored()||fresh());const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'home';if(!S.orgs.length)S=fresh();paint()}
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

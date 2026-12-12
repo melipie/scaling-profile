@@ -210,6 +210,7 @@ ul.chk li button{min-height:36px;padding:4px 12px;font-size:14px}
     <a href="#profile" data-v="profile">Profile</a>
     <a href="#track" data-v="track">Track growth</a>
     <a href="#assumptions" data-v="assumptions">Assumptions</a>
+    <a href="v1/">Version 1</a>
   </nav>
 </header>
 <div class="banner">Self-reported data. A grantmaker decides.</div>
@@ -416,7 +417,7 @@ function fresh(){return {v:1,orgs:examples(),sel:'lab',step:1,view:'home',mode:'
   bench:[{unit:'lab evaluations',v:0.6},{unit:'papers',v:0.6},{unit:'fellows trained',v:20},{unit:'mentors',v:25},{unit:'teams supported',v:8},{unit:'countries briefed',v:1.2},{unit:'reports',v:2}]},
  notes:{ea:{size:'$8M',length:'24 months',concern:'Second lab evaluation slipped last cycle',justify:'Signed requests from two more labs'}}}}
 
-const KEY='scaling-profile-v1';
+const KEY='scaling-profile-v2';
 let S,DL=null,armed='',armT;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const stored=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
