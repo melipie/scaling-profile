@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scaling Profile</title>
-<meta name="claude:search" content="A prototype tool for comparing step-up grant requests from AI safety organisations. Funders rank fictional organisations on six weighted factors, read a one-page profile with readiness ratings and a capacity check, and follow quarterly progress during a grant. Clean white layout with teal accents, a step-by-step form beside a live profile, and adjustable assumptions.">
+<meta name="claude:search" content="A prototype tool for comparing scaling grant requests from AI safety organisations. Funders rank fictional organisations on six weighted factors, read a one-page profile with readiness ratings and a capacity check, and follow quarterly progress during a grant. Clean white layout with teal accents, a step-by-step form beside a live profile, and adjustable assumptions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -482,7 +482,7 @@ function viewHome(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a,
  const flagged=sorted.find(o=>sc[o.id].flags.some(f=>f.k==='out'));
  return `<div class="hero"><div class="wrap hg"><div>
  <h1>Which AI safety organisations are ready for a much bigger grant?</h1>
- <p class="lede">Scaling Profile is a short, standard plan. An organisation fills it in before it asks a funder for about ten times its last grant. Funders use it to compare requests side by side and to follow progress after the money arrives.</p>
+ <p class="lede">Scaling Profile is a short, standard plan. An organisation fills it in before it asks a funder for a scaling grant: about ten times its last grant. Funders use it to compare requests side by side and to follow progress after the money arrives.</p>
  <div class="tools"><a class="btn p" href="#compare">See the comparison</a><a class="btn" href="#profile">Open a profile</a></div></div>
  <a class="mini" href="#compare" aria-label="Preview of the comparison"><h2 style="margin:0">Comparison</h2>
  ${sorted.map(o=>`<div class="mr"><span>${esc(o.name)}</span><b>${r0(sc[o.id].total)}</b><div class="bar"><i style="width:${r0(sc[o.id].total)}%"></i></div></div>`).join('')}
@@ -513,7 +513,7 @@ function listHTML(sorted,sc){return sorted.map((o,i)=>{const s=sc[o.id],n=S.note
  <div class="rowa"><button data-a="open" data-id="${esc(o.id)}">Open profile</button></div></article>`}).join('')}
 function viewCompare(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a,b)=>sc[b.id].total-sc[a.id].total);
  return `<div class="wrap"><div class="cmp"><div>
- <h1>Compare step-up requests</h1><p class="lede" id="finding">${finding(sorted,sc)}</p>
+ <h1>Compare scaling grant requests</h1><p class="lede" id="finding">${finding(sorted,sc)}</p>
  <div class="tools noprint" style="margin-bottom:16px"><a class="skip" href="#wh" data-a="toweights">Adjust weights</a><button data-a="ccopy">Copy comparison</button><button data-a="ccsv">Export data (CSV)</button>${canPrint?'<button data-a="print">Download comparison (PDF)</button>':''}</div>
  <div id="list" class="rows">${listHTML(sorted,sc)}</div>
  <p class="small" style="margin-top:16px">Fictional organisations, invented numbers.</p></div>
