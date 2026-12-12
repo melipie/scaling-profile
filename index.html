@@ -744,9 +744,28 @@ function rpResultHTML(o){const R=rpResult(o);if(!R)return '';
  ${R.load.map(l=>`<li><b>Management:</b> ${esc(l.name)} would manage ${l.n} new people, with room for ${l.room}. Add a team lead, or spread the new roles across managers.</li>`).join('')}
  ${R.newFte?`<li><b>Cost:</b> ${fx(R.newFte)} new people, about ${fm(R.cost)} a year at ${fm(num(S.rules.fteCost)||0.2125)} per person.</li>`:''}</ul>
  <p class="small">Funders see this in your profile under Ready to grow.</p>`}
+const ACTRE=/\n?\s*ACTION\s*(\{[\s\S]*\})\s*$/;
+const noAct=t=>String(t||'').replace(/\n?\s*ACTION\s*\{?[\s\S]*$/,'').replace(/\*\*/g,'').trim();
+function takeAct(x){const m=String(x.a||'').match(ACTRE);if(m){try{x.act=JSON.parse(m[1])}catch(e){}}x.a=noAct(x.a)}
+function actLabel(o,a){if(!a)return '';const g=o.goals[num(a.goal)-1];
+ if(a.do==='switch_goal'&&g&&g.id!==o.rp.goal)return `Switch to “${g.desc}”`;
+ if(a.do==='add_role'&&a.name)return `Add the role “${String(a.name).slice(0,60)}”`;
+ if(a.do==='remove_role'&&a.name&&(o.rp.roles||[]).some(r=>r.name.toLowerCase()===String(a.name).toLowerCase()))return `Remove the role “${a.name}”`;
+ if(a.do==='go_section'&&STEPS[num(a.n)-1])return `Go to “${STEPS[num(a.n)-1]}”`;
+ return ''}
+const actBtn=(o,x,where,i)=>{const l=x.act&&!x.done?actLabel(o,x.act):'';return l?`<div style="margin-top:8px"><button type="button" class="p" data-a="doact" data-w="${where}" data-i="${i}">${esc(l)}</button></div>`:x.done?`<div class="small" style="margin-top:6px">Done: ${esc(x.done)}</div>`:''};
+function doAct(o,x){const a=x.act,rp=o.rp,l=actLabel(o,a);if(!l)return;
+ if(a.do==='switch_goal'){const keep=(rp.ai||[]).map(y=>({...y,at:0}));o.rp=rpBlank();o.rp.goal=o.goals[num(a.goal)-1].id;o.rp.hist=['goal'];o.rp.ai=keep.map(y=>({...y,at:1}))}
+ else if(a.do==='add_role'){rp.roles.push({id:uid(),name:String(a.name).slice(0,60),isNew:a.isNew!==false,fte:num(a.fte)||1,s:{}})}
+ else if(a.do==='remove_role'){const i=rp.roles.findIndex(r=>r.name.toLowerCase()===String(a.name).toLowerCase());rp.roles.splice(i,1);const m={};for(const k in rp.mgr||{}){const j=+k;if(j<i)m[j]=rp.mgr[k];else if(j>i)m[j-1]=rp.mgr[k]}rp.mgr=m}
+ else if(a.do==='go_section'){S.step=num(a.n)}
+ x.done=l;
+ if(a.do!=='go_section'){const r2=o.rp;r2.hist=rpQs(o).filter(q=>q.k!=='done'&&rpAns(r2,q)!=='').map(q=>q.k);const N=r2.hist.length;(r2.ai||[]).forEach(y=>{if(y.at>N)y.at=N})}
+ if(a.do==='switch_goal')(o.rp.ai||[]).forEach(y=>{if(y.q===x.q&&y.act)y.done=l})}
+const ACTNOTE='You can change the form for the applicant. When they ask you to switch to another goal, add a role, or remove a role, say in one short sentence what you will do, then end your reply with one last line in exactly one of these forms, with nothing after it: ACTION {"do":"switch_goal","goal":2} or ACTION {"do":"add_role","name":"Role title","isNew":true,"fte":1} or ACTION {"do":"remove_role","name":"Role title"}. Use the goal numbers from the list of goals. Add the line only when they asked for that change. Never ask whether you should do it: the tool shows them a button to confirm, so always include the ACTION line when they ask for one of these changes.';
 function rpChatHTML(o){if(!o.rp)o.rp=rpBlank();const rp=o.rp,qs=rpQs(o),out=[];
  const bot=t=>`<div class="msg bot"><span class="who">Readiness guide</span>${t}</div>`,me=t=>`<div class="msg me"><span class="who">You</span>${t}</div>`;
- const ai=n=>(rp.ai||[]).filter(x=>x.at===n).map(x=>me(esc(x.q))+`<div class="msg ai"><span class="who">Readiness guide (AI)</span>${esc(x.a||'Thinking…')}</div>`).join('');
+ const ai=n=>(rp.ai||[]).map((x,i)=>[x,i]).filter(([x])=>x.at===n).map(([x,i])=>me(esc(x.q))+`<div class="msg ai"><span class="who">Readiness guide (AI)</span>${esc(noAct(x.a)||'Thinking…')}${actBtn(o,x,'rp',i)}</div>`).join('');
  const N=qs.filter(q=>q.k!=='done'&&rpAns(rp,q)!=='').length,aiB=k=>k<N?ai(k):'';
  let n=0,now=null;const pairs=[aiB(0)];
  for(const q of qs){const a=rpAns(rp,q);if(q.k==='done'||a===''){now=q;break}n++;
@@ -769,7 +788,7 @@ const RPSUG='Suggest up to 6 roles this goal needs that are not already listed: 
 const RPSYS='You are an operations adviser inside a grant application tool for AI safety organisations. You help an organisation see which roles, people and systems it needs to deliver a goal it has promised a funder. You use critical role analysis: each role is scored 1 to 5 for delivery impact (delivery, operational criticality, strategic importance, external relationships, compliance, dependency) and replacement risk (specialised knowledge, time to competency, work written down, internal backup, talent outside). High impact and high risk means a critical-risk role. Every score runs 1 to 5, and higher always means more impact or more risk. For example, work written down 5 means nothing is written down and 2 means well documented with minor gaps; internal backup 5 means no one could step in; talent outside 5 means extremely hard to recruit. Write plain English in under 120 words, with concrete next steps such as hiring early, training a backup, writing the work down, contracting out, or automating. Use only the facts given. If something you need is missing, ask one short question.';
 function rpContext(o){const rp=o.rp,g=o.goals.find(x=>x.id===rp.goal),L=[`Organisation: ${o.name}, ${num(o.people)} staff. Focus: ${o.focus||'not given'}. Grant requested: ${fm(total(o))} over ${num(o.months)} months.`];
  if(o.goals.length)L.push(`The organisation has ${o.goals.length} goal${o.goals.length>1?'s':''}: ${o.goals.map((x,i)=>`${i+1}. ${x.desc} (${x.qty} ${x.unit} by ${x.deadline}, costs ${fm(x.cost)}; 12-month milestone: ${x.milestone})`).join(' ')}`);
- if(g)L.push(`The applicant chose this goal for this conversation: ${g.desc}. The roles below are for this goal only. To work on another goal, the applicant presses the “Pick a different goal” button under the chat; you cannot switch it for them, so tell them that.`);else L.push('The applicant has not chosen a goal yet. They pick one with the buttons in the chat.');
+ if(g)L.push(`The applicant chose this goal for this conversation: ${g.desc}. The roles below are for this goal only. To work on another goal, the applicant presses the “Pick a different goal” button under the chat; or you can offer to switch it for them.`);else L.push('The applicant has not chosen a goal yet. They pick one with the buttons in the chat, or you can switch for them.');L.push(ACTNOTE);
  const pr=o.projects.filter(p=>p.goal===rp.goal);if(pr.length)L.push('Projects for this goal: '+pr.map(p=>`${p.name} (${num(p.people)} new people; skills: ${p.skills||'not given'})`).join('; ')+'.');
  if(o.managers.length)L.push('Managers: '+o.managers.map(m=>`${m.name} (${num(m.reports)} reports, room for ${num(m.room)} more)`).join('; ')+'.');
  const h=o.hiring||{};L.push(`Hiring in the last 12 months: ${num(h.filled)} of ${num(h.tried)} roles filled, ${num(h.weeks)} weeks from posting to contract, run by ${h.owner||'nobody named'}.`);
@@ -777,7 +796,7 @@ function rpContext(o){const rp=o.rp,g=o.goals.find(x=>x.id===rp.goal),L=[`Organi
  const past=(rp.ai||[]).filter(x=>x.a).slice(-3);if(past.length)L.push('Earlier in this chat:\n'+past.map(x=>`Applicant: ${x.q}\nGuide: ${cut(x.a,400)}`).join('\n'));
  return L.join('\n')}
 async function rpAsk(o,q){const rp=o.rp,x={at:rpQs(o).filter(z=>z.k!=='done'&&rpAns(rp,z)!=='').length,q,a:''};rp.ai=rp.ai||[];rp.ai.push(x);const redraw=()=>{const c=$('#rpchat');if(c)c.innerHTML=rpChatHTML(o)};redraw();
- try{const t=await AI.ask(o,q,text=>{x.a=text;redraw()});x.a=t||x.a||'The guide had no answer.'}
+ try{const t=await AI.ask(o,q,text=>{x.a=text;redraw()});x.a=t||x.a||'The guide had no answer.';takeAct(x);if(!x.a)x.a='Here you go.'}
  catch(e){if(e&&e.code==='not_granted'){AI=null;x.a='The AI guide isn’t available here.'}else x.a=e&&e.code==='rate_limited'?'The guide is busy. Try again in a minute.':'The guide couldn’t answer just now.'}
  redraw();save()}
 async function rpSuggest(o){const rp=o.rp;toast('Asking the guide for roles…');
@@ -903,9 +922,9 @@ function gTipsHTML(T){const li=t=>typeof t==='string'?`<li>${esc(t)}</li>`:`<li>
 function helpContext(o){const keep=S.as;S.as='';let t;try{t=summaryText(o)}finally{S.as=keep}
  const tips=[...new Set(STEPS.flatMap((x,i)=>stepTips(o,i+1).map(y=>typeof y==='string'?y:y.t)))];
  const past=(o.help||[]).filter(x=>x.a).slice(-3).map(x=>`Applicant: ${x.q}\nGuide: ${cut(x.a,300)}`).join('\n');
- return (`Section the applicant is on: ${gTitle()}.\nMismatches the tool has found: ${tips.join(' ')||'none'}${past?`\nEarlier in this chat:\n${past}`:''}\n\n${t}`).slice(0,5800)}
+ return (`Section the applicant is on: ${gTitle()}.\nMismatches the tool has found: ${tips.join(' ')||'none'}${past?`\nEarlier in this chat:\n${past}`:''}\nThe sections are numbered: ${STEPS.map((x,i)=>`${i+1} ${x}`).join(', ')}. When the applicant asks to go to a section, or your advice is about one other section, you may end your reply with one last line in exactly this form, with nothing after it: ACTION {"do":"go_section","n":8}\n\n${t}`).slice(0,5800)}
 function gChatHTML(o){const H=(o.help||[]).slice(-3);
- return `<div class="gchat">${H.map(x=>`<p class="msg me"><span class="who">You</span>${esc(x.q)}</p><p class="msg ai"><span class="who">Guide (AI)</span>${esc(x.a||'Thinking…').replace(/\*\*/g,'')}</p>`).join('')}
+ return `<div class="gchat">${H.map(x=>`<p class="msg me"><span class="who">You</span>${esc(x.q)}</p><p class="msg ai"><span class="who">Guide (AI)</span>${esc(noAct(x.a)||'Thinking…')}</p>${actBtn(o,x,'g',(o.help||[]).indexOf(x))}`).join('')}
  ${AI?`<div class="gquick"><button data-a="gcheck">Check my whole plan for mismatches</button></div><div class="ask"><label class="sr" for="g-ask">Ask the guide</label><input id="g-ask" placeholder="Ask about this section"><button data-a="gask">Ask</button></div><p class="small">Your question and this profile go to Claude to answer.</p>`:'<p class="small">The AI part of the guide isn’t available right now. The tips above still work.</p>'}</div>`}
 function renderGuide(){const G=$('#guide');if(!G)return;if(SIDEOF[S.view]!=='org'){G.innerHTML='';return}
  const o=cur(),T=gTips(o),open=!!S.gOpen;
@@ -914,7 +933,7 @@ function renderGuide(){const G=$('#guide');if(!G)return;if(SIDEOF[S.view]!=='org
 function guideTips(){const g=$('#gtips'),c=$('#gcount');if(!g&&!c)return;const T=gTips(cur());if(g)g.innerHTML=gTipsHTML(T);if(c){c.textContent=T.length;c.hidden=!T.length}}
 const GCHECK='Be warm and friendly, like a helpful colleague. Look across my whole plan and tell me the two or three most important places where my goals, deadlines, hiring, managers, and budget do not line up with each other. Use my own numbers, and for each one say in a sentence what I could change. If everything lines up, say so.';
 async function gAsk(o,q,full){o.help=o.help||[];const x={q,a:''};o.help.push(x);if(o.help.length>12)o.help.shift();renderGuide();
- try{const t=AI.help?await AI.help(o,full||q,text=>{x.a=text;renderGuide()}):await AI.ask(o,full||q,()=>{});x.a=t||x.a||'The guide had no answer.'}
+ try{const t=AI.help?await AI.help(o,full||q,text=>{x.a=text;renderGuide()}):await AI.ask(o,full||q,()=>{});x.a=t||x.a||'The guide had no answer.';takeAct(x);if(!x.a)x.a='Here you go.'}
  catch(e){if(e&&e.code==='not_granted'){AI=null;x.a='The AI guide isn’t available here.'}else x.a=e&&e.code==='rate_limited'?'The guide is busy. Try again in a minute.':'The guide couldn’t answer just now.'}
  renderGuide();save();$('#g-ask')?.focus()}
 
@@ -1122,6 +1141,7 @@ document.addEventListener('click',e=>{for(const d of document.querySelectorAll('
  else if(a==='rpsugadd'){const x=o.rp.sug.splice(+b.dataset.i,1)[0];if(x)o.rp.roles.push({id:uid(),name:x.name,isNew:x.isNew,fte:x.fte,s:{}});paint()}
  else if(a==='rpdone'){if(!o.rp.roles.length)return;o.rp.rolesDone=true;o.rp.sug=[];(o.rp.hist=o.rp.hist||[]).push('roles');paint();$('#rpchat .now')?.scrollIntoView({block:'nearest'})}
  else if(a==='rpundo'){const rp=o.rp,k=(rp.hist||[]).pop();if(!k)return;if(k==='goal')rp.goal='';else if(k==='roles')rp.rolesDone=false;else if(k==='start')rp.start='';else if(k.startsWith('s.')){const [,i,key]=k.split('.');if(rp.roles[+i]&&rp.roles[+i].s)delete rp.roles[+i].s[key]}else if(k.startsWith('m.'))delete (rp.mgr||{})[k.split('.')[1]];paint()}
+ else if(a==='doact'){const x=(b.dataset.w==='rp'?o.rp.ai:o.help)[+b.dataset.i];if(!x||!x.act)return;doAct(o,x);if(x.act.do==='go_section'&&S.view!=='apply')location.hash='apply';else paint();toast(x.done||'Done')}
  else if(a==='rpgoal'){if(!arm(b,'rpgoal','Click again: this clears these roles'))return;o.rp=rpBlank();paint()}
  else if(a==='rpreset'){if(!arm(b,'rpreset','Click again to start over'))return;o.rp=rpBlank();paint()}
  else if(a==='rpsug'){if(AI)rpSuggest(o);return}
