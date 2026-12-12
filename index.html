@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--track:light-dark(#e1e9e9,#26393d);--bg:light-dark(#ffffff,#0e1719);--ink:light-dark(#1a1817,#e9f0f1);--mute:light-dark(#56615f,#9db0b4);--line:light-dark(#dbe4e5,#283b3e);--soft:light-dark(#f2f7f7,#14232a);--ac:light-dark(#0d7680,#5cc3cc);--on:light-dark(#ffffff,#062024);--ok:light-dark(#0b6870,#6fd0d8);--okb:light-dark(#e1f2f3,#113338);--mid:light-dark(#8a5000,#f2b45c);--midb:light-dark(#fbeedb,#3a2a12);--bad:light-dark(#990f3d,#ff8aa8);--badb:light-dark(#f9e1e8,#3d1522)}
+:root{color-scheme:light;--track:light-dark(#e1e9e9,#26393d);--bg:light-dark(#ffffff,#0e1719);--ink:light-dark(#1a1817,#e9f0f1);--mute:light-dark(#56615f,#9db0b4);--line:light-dark(#dbe4e5,#283b3e);--soft:light-dark(#f2f7f7,#14232a);--ac:light-dark(#0d7680,#5cc3cc);--on:light-dark(#ffffff,#062024);--ok:light-dark(#0b6870,#6fd0d8);--okb:light-dark(#e1f2f3,#113338);--mid:light-dark(#8a5000,#f2b45c);--midb:light-dark(#fbeedb,#3a2a12);--bad:light-dark(#990f3d,#ff8aa8);--badb:light-dark(#f9e1e8,#3d1522)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -218,9 +218,10 @@ ul.chk li button{min-height:36px;padding:4px 12px;font-size:14px}
 .swap{margin-left:auto;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;white-space:nowrap}
 .swap[hidden]{display:none}
 :root[data-side=funder] .swap{color:#e8f3f4;border-color:#3b6066}
-.prob{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 36px;margin:34px 0 0;padding-top:24px;border-top:1px solid var(--line)}
+.prob{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px 36px;margin:34px 0 0;padding-top:24px;border-top:1px solid var(--line)}
 .prob h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 8px}
 .prob ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.prob p{margin:0}
 .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:20px;max-width:900px}
 .door{display:grid;gap:4px;align-content:start;padding:18px 20px;border-radius:16px;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-top:6px solid #4338ca}
 .door.fun{border-top-color:#0d7680}
@@ -279,6 +280,19 @@ ul.chk li button{min-height:36px;padding:4px 12px;font-size:14px}
 .adv{border:1px solid var(--line);border-radius:12px;padding:0 16px 16px;margin-top:26px}
 .adv>summary{font-size:17px}
 .steph{margin:0 0 4px}
+#guide{position:fixed;right:16px;bottom:16px;z-index:15;display:grid;justify-items:end;gap:10px}
+.gbtn{border-radius:999px;background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:0 4px 14px rgb(0 0 0/.18);display:inline-flex;gap:8px;align-items:center;padding:10px 18px}
+.gbtn b{background:var(--on);color:var(--ac);border-radius:99px;min-width:24px;padding:0 7px;font-size:13px;line-height:22px;text-align:center}
+.gbtn b[hidden]{display:none}
+.gpanel{width:min(380px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--ac);border-radius:14px;padding:12px 16px 14px;box-shadow:0 10px 30px rgb(0 0 0/.2);display:grid;gap:10px;overscroll-behavior:contain}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px}.gh h2{font-size:17px;margin:0}.gh button{min-height:40px;padding:2px 12px;font-size:22px;line-height:1}
+ul.gt{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15px}
+ul.gt button{min-height:32px;padding:2px 10px;font-size:13px;margin-left:4px}
+.gchat{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.gchat .msg{margin:0;max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:root[data-side=org] main{padding-bottom:72px}
+@media print{#guide{display:none!important}}
 @media(max-width:600px){nav a{padding:8px 10px;font-size:14px}.top{gap:6px 12px}}
 @media print{.swap,.rtop,.review,.xp,.secnav,.rqh{display:none!important}.rv{display:block}.fsec>summary::before,.rq>summary::after{content:''}}
 </style>
@@ -292,6 +306,7 @@ ul.chk li button{min-height:36px;padding:4px 12px;font-size:14px}
 </header>
 <main id="app"><div class="wrap"><p>Loading the profiles…</p></div></main>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h"><div><h2 id="sheet-h">Copy this text</h2><p class="small">Copying is blocked in this view. Select the text and copy it yourself.</p><textarea id="sheet-t" readonly></textarea><div class="tools"><button class="p" data-a="closesheet">Close</button></div></div></div>
+<div id="guide"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -307,7 +322,7 @@ const uid=()=>'g'+Math.random().toString(36).slice(2,8);
 
 const VIEWS=['home','apply','preview','progress','requests','review','growth','scoring'];
 const SIDEOF={home:'home',apply:'org',preview:'org',progress:'org',requests:'funder',review:'funder',growth:'funder',scoring:'funder'};
-const NAVS={home:[['apply','Apply'],['requests','Review'],['v1/','Version 1']],org:[['apply','Application'],['preview','Preview'],['progress','Progress']],funder:[['requests','Requests'],['review','Profile'],['growth','Progress'],['scoring','Scoring']]};
+const NAVS={home:[['apply','Apply'],['requests','Review']],org:[['apply','Application'],['preview','Preview'],['progress','Progress']],funder:[['requests','Requests'],['review','Profile'],['growth','Progress'],['scoring','Scoring']]};
 function route(h){if(VIEWS.includes(h))return h;const f=typeof S!=='undefined'&&S&&S.mode==='funder';return {compare:'requests',assumptions:'scoring',profile:f?'review':'apply',track:f?'growth':'progress'}[h]||null}
 const SEC=[['strategy','What it does'],['output','What it will deliver'],['track','Track record'],['req','What the goals need'],['scen','If AI changes'],['ready','Ready to grow'],['budget','Budget']];
 const SECN=Object.fromEntries(SEC);
@@ -603,7 +618,7 @@ function evalOrg(o,gs){
  for(const g of o.goals){const x=gs[o.id+'/'+g.id];if(x&&x.score!=null){ws+=x.score*num(g.cost);cs+=num(g.cost)}}
  f.output=cs?ws/cs:null;
  for(const g of o.goals){const c=num(g.cost),q=num(g.qty),u=String(g.unit||'').trim().toLowerCase();if(!c||!q||!u)continue;const v=q/c,b=bench(u),x=gs[o.id+'/'+g.id];
-  if(b&&v>R.flagMult*b)flags.push({k:'out',t:`${fx(v)} ${u} per $1M, ${(v/b).toFixed(1)} times the usual amount`});
+  if(b&&v>R.flagMult*b)flags.push({k:'out',t:`${fx(v)} ${u} per $1M, ${(v/b).toFixed(1)} times our example benchmark`});
   else if(!b&&x&&x.n>=3&&v>R.flagMult*x.med)flags.push({k:'out',t:`${fx(v)} ${u} per $1M, more than ${R.flagMult} times the middle organisation`})}
  const tr=o.track.filter(t=>num(t.projected)>0);
  f.trackNone=!tr.length;
@@ -633,7 +648,7 @@ function sentence(s){const v=FACT.filter(([k])=>s.f[k]!=null&&!(k==='track'&&s.f
 function finding(sorted,sc){if(!sorted.length)return 'No requests yet.';
  const t=sorted[0];let s=`${esc(t.name)} ranks first (${r0(sc[t.id].total)}).`;
  const top=sorted.find(o=>sc[o.id].flags.some(f=>f.k==='out'));
- if(top)s+=` ${esc(top.name)} promises more than is usual, so it is flagged.`;
+ if(top)s+=` ${esc(top.name)}’s promised output is flagged as unusually high.`;
  return s}
 
 // form helpers
@@ -679,12 +694,14 @@ function stepHTML(o,n){
 let AI=null;
 const RELAY='https://melissapierce.com/scaling-guide/';
 const pj=t=>JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+const HELPSYS='You are the guide inside Scaling Profile, a tool where AI safety organisations that already have grants fill in one standard plan before asking funders for a much bigger grant. The plan has nine sections: your work, goals, track record, what the goals need, if AI changes, roles, ready to grow, budget, and sharing. Help the applicant make each section clear, honest, and complete, so a funder who does not know them can judge the request. Use only the facts given. Never invent numbers, results, or quotes for them; if something is missing, say what to add. Point out promises that look too good, budgets that do not add up, and claims with no proof. Write plain English that a 13-year-old could follow, in under 100 words, with one to three concrete next steps. If the question is not about their application or growing their organisation, say politely that you can only help with the application.';
 const aiSample=f=>({kind:'sample',
+ help:async(o,q,on)=>(await f(`${HELPSYS}\n\nWhat we know:\n${helpContext(o)}\n\nQuestion from the organisation: ${q}`,{cache:false,onText:({text})=>on(text)})).text,
  ask:async(o,q,on)=>(await f(`${RPSYS}\n\nWhat we know:\n${rpContext(o)}\n\nQuestion from the organisation: ${q}`,{cache:false,onText:({text})=>on(text)})).text,
  suggest:async o=>{const p=`${RPSYS}\n\nWhat we know:\n${rpContext(o)}\n\n${RPSUG}`;if(typeof f.json==='function')return await f.json(p,{modelTier:'default'});return pj((await f(p,{modelTier:'default'})).text)}});
 async function relay(body){const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
  if(!r.ok)throw {code:j.error==='rate_limited'?'rate_limited':j.error==='not_configured'?'not_granted':'upstream'};return j}
-const aiRelay={kind:'relay',ask:async(o,q)=>(await relay({mode:'ask',context:rpContext(o),question:q})).text,suggest:async o=>pj((await relay({mode:'suggest',context:rpContext(o)})).text)};
+const aiRelay={kind:'relay',help:async(o,q)=>(await relay({mode:'help',context:helpContext(o),question:q})).text,ask:async(o,q)=>(await relay({mode:'ask',context:rpContext(o),question:q})).text,suggest:async o=>pj((await relay({mode:'suggest',context:rpContext(o)})).text)};
 const grp=g=>`<span class="grp ${g}">${GRP[g][0]}</span>`;
 const mon=m=>m==null?'–':m<=0?'before the grant starts':`month ${r0(m)}`;
 function rpQText(o,q){const rp=o.rp;
@@ -814,15 +831,63 @@ function liveHTML(o,mode){
   ${[['Goal costs',goalCost(o)],['Help with growing',num(o.budget.growth)],['Hiring person',num(o.budget.hiring)],['Not tied to any of these',Math.max(0,t-linked(o))]].map(([l,v])=>`<div class="hb ${l.startsWith('Not tied')&&v>0?'tight':''}"><span>${l}</span><b>${fm(v)}${t?` · ${r0(100*v/t)}%`:''}</b><div class="bar"><i style="width:${maxB?100*v/maxB:0}%"></i></div></div>`).join('')}
   <p class="kv"><b>By category:</b> ${[['staff','Staff'],['compute','Compute'],['ops','Operations'],['growth','Help with growing'],['hiring','Hiring person'],['other','Other']].filter(([k])=>num(o.budget[k])).map(([k,l])=>`${l} ${fm(o.budget[k])}`).join(', ')||'not split yet'}.${o.budget.otherNote?` Other: ${esc(o.budget.otherNote)}.`:''}</p>`)}`}
 
+
+// the guide: tips for the section you are on, and questions answered by Claude
+const FIX={leadership:'Funders look for a leader who spends half their time or less on research once you grow.',management:'Plan a new manager, or hire more slowly.',ways:'Write down role descriptions and workflows, or ask for help with this in your budget.',systems:'Fix the missing systems before you grow, or ask for help in your budget.',hiring:'Name someone who owns hiring, or ask for a hiring person in your budget.'};
+function stepTips(o,n){const T=[],s=scoreOne(o),fl=k=>s.flags.filter(f=>f.k===k),cap=capacity(o),A=s.A,c=completion(o);
+ if(n===1){if(!o.problem)T.push('Say in one or two sentences what problem you work on and how your work helps.');else if(o.problem.length>400)T.push('Funders read the first lines. Try to keep this to three sentences.');
+  if(!o.changed)T.push('Say what has changed in AI since your last grant. A new funder reads this first.');
+  if(!o.funding.length)T.push('Add your earlier grants, even small ones. They help a new funder trust you.')}
+ if(n===2){if(!o.goals.length)T.push('Add at least one goal.');
+  for(const g of o.goals){const nm=g.desc||'A goal';if(!(num(g.qty)>0&&g.unit&&num(g.cost)>0&&g.deadline))T.push(`“${nm}” needs an amount, a unit, a cost, and a date.`);if(!g.milestone)T.push(`Add where “${nm}” will be at 12 months. Funders check this first.`);if(!g.link)T.push(`Add a link that backs up “${nm}”, such as a letter from a user or earlier results. Without one, it shows as self-reported.`)}
+  for(const f of fl('out'))T.push(`${f.t}. Check the numbers, or explain why you can do more for the money.`)}
+ if(n===3){if(!o.track.length)T.push('First grant from anyone? You can skip this. Otherwise, add what you promised before and what you delivered.');
+  for(const t of o.track)if(num(t.delivered)<num(t.projected)&&!t.reason)T.push(`Say in one sentence why “${t.goal||'a goal'}” fell short. Funders trust honest misses.`)}
+ if(n===4){if(!o.projects.length)T.push('Add the projects your goals need.');for(const p of o.projects)if(p.evidence==='own')T.push(`“${p.name||'A project'}” rests only on your own view. If a lab, partner, or funder asked for it, say so.`);
+  if(cap.nd>cap.rm)T.push(`Your projects need ${cap.nd} new people, but your managers have room for ${cap.rm}. Plan a new manager, or hire more slowly.`)}
+ if(n===5){const sc=o.scenarios.filter(x=>x.dev);if(sc.length<2)T.push('Add two or three things that could happen in AI and change your plan.');
+  if(sc.some(x=>!x.signal))T.push('Add the sign you would watch for in each one.');if(!o.decider)T.push('Name who decides to change the plan.');for(const f of fl('adapt'))T.push(`${f.t}. Funders may doubt that so much could change so fast.`)}
+ if(n===6){const R=rpResult(o);if(!o.rp||!o.rp.goal)T.push('Pick one goal to start. It takes about ten minutes.');else if(!R||!R.done)T.push('Keep going. The guide needs a few more answers to show when each role would be ready.');
+  else{for(const x of R.late)T.push(`The ${x.r.name.toLowerCase()} would not be up to speed until ${mon(x.ready)}. Start hiring earlier, or move the 12-month goal.`);for(const l of R.load)T.push(`${l.name} would manage ${l.n} new people, with room for ${l.room}. Add a team lead.`)}}
+ if(n===7){for(const [k,l] of AREAS)if(A[k][0]!=='ready')T.push(`${l}: ${A[k][1]}${A[k][0]==='funded'?'':' '+FIX[k]}`)}
+ if(n===8){for(const f of fl('budget'))T.push(f.t+'.');if(!num(o.budget.growth))T.push(`Think about asking for help with growing, such as coaching or recruiting. We suggest about ${S.rules.growthShare}% of the grant.`);if(cap.nd>0&&!num(o.budget.hiring))T.push(`You plan ${cap.nd} new people. Think about asking for a person whose job is hiring.`)}
+ if(n===9){if(!o.funders.some(f=>f.name))T.push('Add at least one funder.');for(const f of o.funders)if(f.name&&f.secs&&!f.secs.budget)T.push(`${f.name} can’t see your budget. Most funders need it to decide.`)}
+ if(n===STEPS.length+1)STEPS.forEach((x,i)=>{if(!c[i])T.push({t:`Finish “${x}” before you send.`,n:i+1})});
+ return T}
+function gTips(o){if(S.view==='apply')return stepTips(o,S.step);
+ if(S.view==='preview'){const T=[];STEPS.forEach((x,i)=>{const t=stepTips(o,i+1);if(t.length)T.push({t:`${x}: ${t.length} thing${t.length>1?'s':''} to check.`,n:i+1})});return T}
+ const L=(o.updates||[])[(o.updates||[]).length-1],T=[];if(!L)return ['Start your first quarterly update when the grant begins.'];
+ for(const g of o.goals){const m=L.ms[g.id]||{};if(m.st==='behind'&&!m.note)T.push(`Say why “${g.desc}” is behind. One line is enough.`)}
+ if(L.change===''&&o.goals.some(g=>(L.ms[g.id]||{}).st==='behind'))T.push('If a goal moved because of a change in AI, say so under Change of plan.');return T}
+function gTitle(){return S.view==='apply'?(S.step<=STEPS.length?STEPS[S.step-1]:'Check and send'):S.view==='preview'?'Before you send':'Progress report'}
+function gTipsHTML(T){return T.length?`<ul class="gt">${T.map(t=>typeof t==='string'?`<li>${esc(t)}</li>`:`<li>${esc(t.t)} <button data-a="gostep" data-n="${t.n}">Go there</button></li>`).join('')}</ul>`:'<p class="small">Nothing to fix here. Nice work.</p>'}
+function helpContext(o){const keep=S.as;S.as='';let t;try{t=summaryText(o)}finally{S.as=keep}
+ const tips=gTips(o).map(x=>typeof x==='string'?x:x.t);
+ return (`Section the applicant is on: ${gTitle()}.\nTips the tool already shows: ${tips.join(' ')||'none'}\n\n${t}`).slice(0,5800)}
+function gChatHTML(o){const H=(o.help||[]).slice(-3);
+ return `<div class="gchat">${H.map(x=>`<p class="msg me"><span class="who">You</span>${esc(x.q)}</p><p class="msg ai"><span class="who">Guide (AI)</span>${esc(x.a||'Thinking…')}</p>`).join('')}
+ ${AI?`<div class="ask"><label class="sr" for="g-ask">Ask the guide</label><input id="g-ask" placeholder="Ask about this section"><button data-a="gask">Ask</button></div><p class="small">Your question and this profile go to Claude to answer.</p>`:'<p class="small">The AI part of the guide isn’t available right now. The tips above still work.</p>'}</div>`}
+function renderGuide(){const G=$('#guide');if(!G)return;if(SIDEOF[S.view]!=='org'){G.innerHTML='';return}
+ const o=cur(),T=gTips(o),open=!!S.gOpen;
+ G.innerHTML=`${open?`<section class="gpanel" id="gpanel" aria-label="Guide"><div class="gh"><h2>Guide: ${esc(gTitle())}</h2><button data-a="guide" aria-label="Close the guide">×</button></div><div id="gtips">${gTipsHTML(T)}</div>${gChatHTML(o)}</section>`:''}
+ <button class="gbtn" data-a="guide" aria-expanded="${open}" aria-controls="gpanel">Guide <b id="gcount"${T.length?'':' hidden'}>${T.length}</b></button>`}
+function guideTips(){const g=$('#gtips'),c=$('#gcount');if(!g&&!c)return;const T=gTips(cur());if(g)g.innerHTML=gTipsHTML(T);if(c){c.textContent=T.length;c.hidden=!T.length}}
+async function gAsk(o,q){o.help=o.help||[];const x={q,a:''};o.help.push(x);if(o.help.length>12)o.help.shift();renderGuide();
+ try{const t=AI.help?await AI.help(o,q,text=>{x.a=text;renderGuide()}):await AI.ask(o,q,()=>{});x.a=t||x.a||'The guide had no answer.'}
+ catch(e){if(e&&e.code==='not_granted'){AI=null;x.a='The AI guide isn’t available here.'}else x.a=e&&e.code==='rate_limited'?'The guide is busy. Try again in a minute.':'The guide couldn’t answer just now.'}
+ renderGuide();save();$('#g-ask')?.focus()}
+
 // home view
 function viewHome(){
  return `<div class="hero"><div class="wrap">
  <h1>Help funders decide on much bigger AI safety grants</h1>
- <p class="lede">Scaling Profile is a standard plan. An AI safety organisation fills it in before it asks for a much bigger grant. Funders use it to compare requests and to follow progress after the money arrives.</p>
+ <p class="lede">Scaling Profile is a standard plan for AI safety organisations that already have one or more grants and now ask for a much bigger one. Funders use it to compare requests and to follow progress after the money arrives.</p>
  <div class="doors">
  <a class="door" href="#apply"><span class="dk">For organisations</span><h2>Apply</h2><p>Fill in one plan and choose what each funder sees.</p><span class="btn">Start an application</span></a>
  <a class="door fun" href="#requests"><span class="dk">For funders</span><h2>Review</h2><p>Compare requests, read one-page profiles, and follow progress.</p><span class="btn">Review requests</span></a></div>
- <div class="prob"><div><h2>The problem</h2><ul>
+ <div class="prob"><div><h2>Who it’s for</h2><p>AI safety organisations that have had at least one grant and now need a much bigger one to grow. First-time applicants are better served by the short forms funders already use.</p></div>
+ <div><h2>Why we chose this problem</h2><p>AI safety money is growing faster than new organisations are being started. New founders mostly learn the field by working inside existing organisations, and that takes years. Until there are more of them, much of the new money has to go to organisations that already exist (<a href="https://80000hours.org/podcast/episodes/luke-muehlhauser-ai-safety-grantmaking-founding/">80,000 Hours</a>). Deciding when one of them is ready for a much bigger grant is where better decisions can move the most money soonest.</p></div>
+ <div><h2>The problem</h2><ul>
  <li>Funders have more money for AI safety than they have staff to review requests (<a href="https://coefficientgiving.org/?p=40627">Coefficient Giving</a>).</li>
  <li>When an organisation asks for a much bigger grant, funders mostly decide based on how well they already know it. New funders don’t know anyone yet.</li>
  <li>Every organisation explains its plan differently, so requests are hard to compare.</li>
@@ -830,11 +895,11 @@ function viewHome(){
  <li>When an organisation moves to a new funder, the record of what it promised and delivered is easy to lose.</li></ul></div>
  <div><h2>What this does</h2><ul>
  <li>An organisation fills in one plan, in about a day, and sends it to the funders it picks.</li>
- <li>Funders see every request in the same format, ranked side by side. A promise gets flagged when it is more than twice what is usual for the same kind of work at the same cost.</li>
+ <li>Funders see every request in the same format, ranked side by side. A promise gets flagged when it is more than twice our example benchmark for the same kind of work at the same cost.</li>
  <li>Every three months during the grant, the organisation updates its goals in the same plan. The funder reads one short summary. At renewal, the results become the organisation’s track record, which it can share with its next funder.</li></ul></div></div>
 
  </div></div>
- <div class="wrap home"><section><p class="small">Organisations write their own profiles, so every score starts as a claim. A grantmaker makes every decision. This is a prototype by Juliane Frömmter and Melissa Pierce for Mangrove’s Grantmaking 50x hackathon (Track B). The six organisations in it are made up. <a href="v1/">Version 1</a> is still online.</p></section></div>`}
+ <div class="wrap home"><section><p class="small">This is a prototype by Juliane Frömmter and Melissa Pierce for Mangrove’s Grantmaking 50x hackathon (Track B). The six organisations in it are made up.</p></section></div>`}
 
 // compare
 function listHTML(sorted,sc){return sorted.map((o,i)=>{const s=sc[o.id],d=(S.dec||{})[o.id];
@@ -939,13 +1004,18 @@ function viewAssumptions(){const R=S.rules;
  <h2 class="sh">Where the example numbers come from</h2>
  <p>The six organisations are made up. Their sizes match 61 real AI safety organisations in <a href="https://app.grantmaking.ai/resources/api">grantmaking.ai’s directory</a>. A typical one has 12 staff and a $2.7 million budget, or about $212,500 per person.</p>
  <p>We also looked at all 3,119 public AI safety grants listed there (<a href="https://github.com/melipie/scaling-profile/tree/main/analysis">method, code, and results</a>). Most follow-up grants are renewals of about the same size. Only 28 grants were $1 million or more and at least four times the organisation’s biggest grant before. Coefficient Giving made 23 of them.</p>
+ <h2 class="sh">Where these rules come from</h2><ul class="pl">
+ <li><b>The six scores</b> come from our theory of change. Funders pay for output, so we score output for the money. Big grants usually follow several smaller ones (<a href="https://www.bridgespan.org/insights/ten-ways-to-make-a-big-bet-on-social-change">Bridgespan</a>), so we score whether earlier promises were kept. AI changes fast, so we score whether a plan could change.</li>
+ <li><b>Ready to grow</b> checks skills and structures (leadership, managers, written ways of working, systems) and enough people (hiring). Juliane Frömmter makes similar checks in her work helping more than 200 European companies grow. <a href="https://nlctb.org/core-capacity-assessment-tool-ccat">TCC Group’s Core Capacity Assessment Tool</a>, used by many US nonprofits, looks at similar areas. Hiring counts because AI safety organisations say senior and operations roles are the hardest to fill (<a href="https://80000hours.org/career-reviews/scaling-organisations/">80,000 Hours</a>).</li>
+ <li><b>The roles guide</b> uses critical role analysis: it scores each role on how much the work depends on it and how hard it is to replace. We adapted the questions from public guides by <a href="https://ourpeople.carmarthenshire.gov.wales/our-people/hr/workforce-and-succession-planning/critical-role-analysis/">Carmarthenshire County Council</a> and the <a href="https://www.opm.gov/services-for-agencies/talent-management-services/strategic-consulting/workforce-and-succession-planning/succession-planning/">US Office of Personnel Management</a>.</li>
+ <li><b>The output benchmarks and every limit</b> (twice the benchmark, 80% of a plan, 12 weeks to hire, and the rest) are our own guesses, made so the tool works. Grantmakers should replace them.</li></ul>
  <details class="adv"><summary>Change the rules</summary>
  <h3 class="sh">Ready to grow</h3><div class="fg">${rule('leaderMax','Leadership is ready if the leader spends at most','% on research')}${rule('mgmtShare','Managers are ready if they have room for at least','% of new people')}${rule('hireWeeks','Hiring is ready within','weeks')}${rule('hireStages','and at most','interview stages')}</div>
  <p class="hint" style="margin-top:10px">Written ways of working: role descriptions and workflows means ready, and one of them means partly ready. Systems: two or more missing means not ready. Culture isn’t scored.</p>
  <h3 class="sh">Grant terms</h3><div class="fg">${rule('staffThreshold','Full-time hiring person from','staff')}${rule('growthShare','Share for help with growing','% of request')}${rule('minMonths','Shortest grant when new roles are planned','months')}</div>
  <h3 class="sh">Roles guide</h3><p class="hint">Each role gets six questions about how much the goal depends on it and five about how hard it is to replace. Each answer is 1 to 5. Above 3 on both means critical risk. Above 3 on the first set only means important but stable. Above 3 on the second set only means a specialist role. A new person is fully effective after the time to hire plus the time to learn the job. Time to hire, from easiest to hardest to recruit: ${HIRE.map(m=>`${m}`).join(', ')} months. Time to learn the job: ${RAMP.map(m=>`${m}`).join(', ')} months. A role gets flagged when the goal depends on it a lot (4 or 5) and it won’t be fully effective before month 12.</p><div class="fg">${rule('fteCost','Cost of one new person','$M a year')}</div>
  <h3 class="sh">Flags</h3><div class="fg">${rule('flagMult','Flag output promises above','× the benchmark')}${rule('redirectFlag','Flag a share of the plan that can change above','%')}${rule('neutral','Track record score for first-time applicants','of 100')}</div>
- <h3 class="sh">Output benchmarks</h3><p class="hint">Typical output for each $1 million. These are placeholders.</p>
+ <h3 class="sh">Output benchmarks</h3><p class="hint">Example output for each $1 million. We made these up as placeholders. Real ones could come from funders’ past grants.</p>
  ${R.bench.map((b,i)=>`<div class="item"><div class="fg"><label class="f" for="b-${i}-u"><span>Unit</span><input id="b-${i}-u" data-b="${i}.unit" value="${esc(b.unit)}"></label><label class="f" for="b-${i}-v"><span>Per $1M</span><input id="b-${i}-v" type="number" inputmode="decimal" step="any" data-b="${i}.v" value="${esc(b.v)}"></label><div class="f"><span>&nbsp;</span><button data-a="delbench" data-i="${i}">Remove</button></div></div></div>`).join('')}
  <button data-a="addbench">Add a benchmark</button>
  <div class="tools" style="margin-top:16px"><button data-a="resetrules">Restore the starting rules</button></div></details></div>`}
@@ -981,12 +1051,12 @@ function paint(){
  $('#mainnav').innerHTML=NAVS[side].map(([v,l])=>v.endsWith('/')?`<a href="${v}">${l}</a>`:`<a href="#${v}" data-v="${v}"${v===S.view?' aria-current="page"':''}>${l}</a>`).join('');
  const sw=$('#swap');sw.hidden=side==='home';sw.href=side==='org'?'#requests':'#apply';sw.textContent=side==='org'?'Switch to funder view':'Switch to applicant view';
  const v={home:viewHome,apply:viewApply,preview:viewPreview,progress:viewTrack,requests:viewCompare,review:viewReview,growth:viewTrack,scoring:viewAssumptions}[S.view]||viewHome;
- $('#app').innerHTML=v()}
+ $('#app').innerHTML=v();renderGuide()}
 function after(p){
  if(S.view==='apply'&&$('.apphead')){const c=completion(cur()),N=STEPS.length,d=c.filter(Boolean).length;$('.ahs .small').textContent=`${d} of ${N} sections done`;$('.ahs .bar i').style.width=d/N*100+'%';document.querySelectorAll('.secnav .ck').forEach((k,i)=>{if(i<N){k.classList.toggle('y',c[i]);k.textContent=c[i]?'✓':i+1}})}
  if(p==='name'){const op=$('#orgsel option:checked');if(op)op.textContent=cur().name||'Untitled';const h=$('.apphead h1');if(h)h.textContent=cur().name||'Untitled'}
  if(S.view==='preview'||S.view==='review'){const L=$('#live');if(L)L.innerHTML=liveHTML(cur(),S.view==='review'?'funder':'org')}
- if((S.view==='progress'||S.view==='growth')&&$('#tsum'))$('#tsum').innerHTML=trackSum(cur())}
+ if((S.view==='progress'||S.view==='growth')&&$('#tsum'))$('#tsum').innerHTML=trackSum(cur());guideTips()}
 const val=el=>el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':parseFloat(el.value)):el.value;
 function arm(btn,key,label){if(armed===key){armed='';return true}armed=key;const old=btn.textContent;btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{armed='';if(btn.isConnected)btn.textContent=old},4000);return false}
 
@@ -1011,6 +1081,9 @@ document.addEventListener('click',e=>{for(const d of document.querySelectorAll('
  else if(a==='rpundo'){const rp=o.rp,k=(rp.hist||[]).pop();if(!k)return;if(k==='goal')rp.goal='';else if(k==='roles')rp.rolesDone=false;else if(k==='start')rp.start='';else if(k.startsWith('s.')){const [,i,key]=k.split('.');if(rp.roles[+i]&&rp.roles[+i].s)delete rp.roles[+i].s[key]}else if(k.startsWith('m.'))delete (rp.mgr||{})[k.split('.')[1]];paint()}
  else if(a==='rpreset'){if(!arm(b,'rpreset','Click again to start over'))return;o.rp=rpBlank();paint()}
  else if(a==='rpsug'){if(AI)rpSuggest(o);return}
+ else if(a==='guide'){S.gOpen=!S.gOpen;renderGuide();if(S.gOpen)$('#g-ask')?.focus()}
+ else if(a==='gask'){const q=($('#g-ask')?.value||'').trim();if(!q||!AI)return;gAsk(o,q);return}
+ else if(a==='gostep'){S.step=+b.dataset.n;if(S.view==='apply')paint();else location.hash='apply'}
  else if(a==='rpask'){const q=($('#rp-ask')?.value||'').trim();if(!q||!AI)return;rpAsk(o,q);return}
  else if(a==='mode'){S.mode=b.dataset.m;paint()}
  else if(a==='otab'){S.otab=b.dataset.t;paint()}
@@ -1041,15 +1114,15 @@ document.addEventListener('click',e=>{for(const d of document.querySelectorAll('
  else if(a==='toweights'){e.preventDefault();$('#wh').scrollIntoView({block:'start'});return}
  else if(a==='closesheet'){$('#sheet').classList.remove('on');return}
  save()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on');if(e.key==='Enter'&&(e.target.id==='rp-name'||e.target.id==='rp-fte')){e.preventDefault();document.querySelector('[data-a=rpadd]')?.click()}if(e.key==='Enter'&&e.target.id==='rp-ask'){e.preventDefault();document.querySelector('[data-a=rpask]')?.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on');if(e.key==='Enter'&&(e.target.id==='rp-name'||e.target.id==='rp-fte')){e.preventDefault();document.querySelector('[data-a=rpadd]')?.click()}if(e.key==='Enter'&&e.target.id==='rp-ask'){e.preventDefault();document.querySelector('[data-a=rpask]')?.click()}if(e.key==='Enter'&&e.target.id==='g-ask'){e.preventDefault();document.querySelector('[data-a=gask]')?.click()}if(e.key==='Escape'&&S.gOpen){S.gOpen=false;renderGuide()}});
 window.addEventListener('hashchange',()=>{const raw=location.hash.slice(1),h=route(raw);if(h){if(h!==raw)history.replaceState(null,'','#'+h);S.view=h;paint();window.scrollTo(0,0);save()}});
 window.addEventListener('beforeprint',()=>{for(const d of document.querySelectorAll('details.fsec,details.rq'))if(!d.open){d.open=true;d.dataset.pr='1'}});
 window.addEventListener('afterprint',()=>{for(const d of document.querySelectorAll('details[data-pr]')){d.open=false;delete d.dataset.pr}});
 
 const RENAMED={lab:['Example Research Lab','Fine Align Research'],ea:['Example Evals Org A','Benchmark My Words'],eb:['Example Evals Org B','Test Case Scenario'],pi:['Example Policy Institute','Treaty Yourself Institute'],fb:['Example Fellowship Programme','Safety in Numbers Fellowship'],io:['Example Safety Tools Org','Sandbox Office']};
 function start(d){S=d&&d.orgs?d:(stored()||fresh());(S.orgs||[]).forEach(o=>{const r=RENAMED[o.id];if(r&&o.name===r[0])o.name=r[1]});if(!S.ux){if(S.step>=7)S.step++;S.ux=2}const raw=location.hash.slice(1),h=route(raw);S.view=h||'home';if(h&&h!==raw)history.replaceState(null,'','#'+h);if(!S.orgs.length)S=fresh();paint()}
-if(window.claude&&window.claude.use){window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});window.claude.use('sample').then(x=>{if(x){AI=aiSample(x);if(S&&S.view==='apply')paint()}}).catch(()=>{})}
-else{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);fetch(RELAY,{signal:ac.signal}).then(r=>r.json()).then(j=>{if(j&&j.ok&&!AI){AI=aiRelay;if(S&&S.view==='apply')paint()}}).catch(()=>{})}
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});window.claude.use('sample').then(x=>{if(x){AI=aiSample(x);if(S&&(S.view==='apply'||S.gOpen))paint()}}).catch(()=>{})}
+else{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);fetch(RELAY,{signal:ac.signal}).then(r=>r.json()).then(j=>{if(j&&j.ok&&!AI){AI=aiRelay;if(S&&(S.view==='apply'||S.gOpen))paint()}}).catch(()=>{})}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

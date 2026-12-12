@@ -14,6 +14,7 @@ const DATA_DIR = __DIR__ . '/../../scaling-guide-private/data';
 define('API_BASE', getenv('SG_API_BASE') ?: 'https://api.anthropic.com');
 
 const SYSTEM = 'You are an operations adviser inside a grant application tool for AI safety organisations. You help an organisation see which roles, people and systems it needs to deliver a goal it has promised a funder. You use critical role analysis: each role is scored 1 to 5 for delivery impact (delivery, operational criticality, strategic importance, external relationships, compliance, dependency) and replacement risk (specialised knowledge, time to competency, work written down, internal backup, talent outside). High impact and high risk means a critical-risk role. Every score runs 1 to 5, and higher always means more impact or more risk. For example, work written down 5 means nothing is written down and 2 means well documented with minor gaps; internal backup 5 means no one could step in; talent outside 5 means extremely hard to recruit. Write plain English in under 120 words, with concrete next steps such as hiring early, training a backup, writing the work down, contracting out, or automating. Use only the facts given. If something you need is missing, ask one short question. Only discuss this organisation\'s roles, hiring, management and readiness to grow; politely decline anything else.';
+const HELP_SYSTEM = 'You are the guide inside Scaling Profile, a tool where AI safety organisations that already have grants fill in one standard plan before asking funders for a much bigger grant. The plan has nine sections: your work, goals, track record, what the goals need, if AI changes, roles, ready to grow, budget, and sharing. Help the applicant make each section clear, honest, and complete, so a funder who does not know them can judge the request. Use only the facts given. Never invent numbers, results, or quotes for them; if something is missing, say what to add. Point out promises that look too good, budgets that do not add up, and claims with no proof. Write plain English that a 13-year-old could follow, in under 100 words, with one to three concrete next steps. If the question is not about their application or growing their organisation, say politely that you can only help with the application.';
 
 header('Access-Control-Allow-Origin: ' . ALLOWED_ORIGIN);
 header('Vary: Origin');
@@ -71,17 +72,17 @@ foreach (glob(DATA_DIR . '/count-*.json') as $old) if ($old !== $f) @unlink($old
 if ($over) out(429, ['error' => 'rate_limited']);
 
 $in = json_decode(file_get_contents('php://input'), true);
-$mode = ($in['mode'] ?? '') === 'suggest' ? 'suggest' : 'ask';
+$mode = in_array($in['mode'] ?? '', ['suggest', 'help'], true) ? $in['mode'] : 'ask';
 $context = mb_substr(trim((string)($in['context'] ?? '')), 0, MAX_CONTEXT);
 $question = mb_substr(trim((string)($in['question'] ?? '')), 0, MAX_QUESTION);
-if ($context === '' || ($mode === 'ask' && $question === '')) out(400, ['error' => 'empty']);
+if ($context === '' || ($mode !== 'suggest' && $question === '')) out(400, ['error' => 'empty']);
 
 $user = "What we know:\n$context\n\n" . ($mode === 'suggest'
   ? 'Suggest up to 6 roles this goal needs that are not already listed: roles the organisation probably has now, and new hires. Reply with JSON only, no other text, in this shape: {"roles":[{"name":"short role title","isNew":true,"fte":1,"why":"under 15 words"}]}'
   : "Question from the organisation: $question");
 
 // Haiku 5.5 thinks by default, and thinking counts against max_tokens; switch it off for short, direct answers.
-[$code, $r] = api($key, 'POST', '/v1/messages', ['model' => MODEL, 'max_tokens' => $mode === 'suggest' ? 900 : 700, 'thinking' => ['type' => 'disabled'], 'output_config' => ['effort' => 'low'], 'system' => SYSTEM, 'messages' => [['role' => 'user', 'content' => $user]]]);
+[$code, $r] = api($key, 'POST', '/v1/messages', ['model' => MODEL, 'max_tokens' => $mode === 'suggest' ? 900 : 700, 'thinking' => ['type' => 'disabled'], 'output_config' => ['effort' => 'low'], 'system' => $mode === 'help' ? HELP_SYSTEM : SYSTEM, 'messages' => [['role' => 'user', 'content' => $user]]]);
 if ($code !== 200 || !$r) out(502, ['error' => $code === 429 ? 'rate_limited' : 'upstream', 'detail' => 'API status ' . $code . (isset($r['error']['message']) ? ': ' . mb_substr($r['error']['message'], 0, 200) : '')]);
 $text = '';
 foreach (($r['content'] ?? []) as $b) if (($b['type'] ?? '') === 'text') $text .= $b['text'];
