@@ -8,3 +8,5 @@ A small PHP script that lets the GitHub page ask Claude questions without puttin
 - Set a monthly spend limit for the key in the Anthropic console.
 - Check it: https://melissapierce.com/scaling-guide/ should show `{"ok":true}`.
 - `private.htaccess` goes in `scaling-guide-private/` as `.htaccess`, so the web can never read that folder even if it is ever exposed.
+- The script asks Claude Haiku 5.5 with thinking switched off and low effort, so answers are short and quick. About four hundredths of a cent per question at December 2026 prices.
+- If it isn't working, https://melissapierce.com/scaling-guide/ says why (for example "no key in the settings file") without showing the key.

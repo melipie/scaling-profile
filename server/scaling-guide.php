@@ -27,9 +27,16 @@ function out($code, $data) { http_response_code($code); echo json_encode($data);
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') out(204, null);
 
-$cfg = is_file(CONFIG) ? include CONFIG : [];
-$key = is_array($cfg) ? trim($cfg['key'] ?? '') : '';
-if ($key === '' || strpos($key, 'sk-ant-') !== 0) out(503, ['error' => 'not_configured']);
+// Read the settings fresh each time, so a newly pasted key works at once.
+if (!is_file(CONFIG)) out(503, ['error' => 'not_configured', 'detail' => ini_get('open_basedir') ? 'settings file not reachable (open_basedir is set)' : 'settings file not found']);
+if (function_exists('opcache_invalidate')) @opcache_invalidate(CONFIG, true);
+$cfg = include CONFIG;
+if (!is_array($cfg)) out(503, ['error' => 'not_configured', 'detail' => 'settings file does not return the expected list']);
+$key = trim((string)($cfg['key'] ?? ''));
+// Accept the key wherever it was pasted in the list (for example in place of the word 'key').
+if ($key === '') foreach ($cfg as $k => $v) foreach ([$k, $v] as $c) if (is_string($c) && strpos(trim($c), 'sk-ant-') === 0) { $key = trim($c); break 2; }
+if ($key === '') out(503, ['error' => 'not_configured', 'detail' => 'no key in the settings file']);
+if (strpos($key, 'sk-ant-') !== 0) out(503, ['error' => 'not_configured', 'detail' => 'key does not start with sk-ant- (' . strlen($key) . ' characters)']);
 if (!is_dir(DATA_DIR)) @mkdir(DATA_DIR, 0700, true);
 
 function api($key, $method, $path, $body = null) {
@@ -73,8 +80,10 @@ $user = "What we know:\n$context\n\n" . ($mode === 'suggest'
   ? 'Suggest up to 6 roles this goal needs that are not already listed: roles the organisation probably has now, and new hires. Reply with JSON only, no other text, in this shape: {"roles":[{"name":"short role title","isNew":true,"fte":1,"why":"under 15 words"}]}'
   : "Question from the organisation: $question");
 
-[$code, $r] = api($key, 'POST', '/v1/messages', ['model' => MODEL, 'max_tokens' => $mode === 'suggest' ? 500 : 350, 'system' => SYSTEM, 'messages' => [['role' => 'user', 'content' => $user]]]);
-if ($code !== 200 || !$r) out(502, ['error' => $code === 429 ? 'rate_limited' : 'upstream']);
+// Haiku 5.5 thinks by default, and thinking counts against max_tokens; switch it off for short, direct answers.
+[$code, $r] = api($key, 'POST', '/v1/messages', ['model' => MODEL, 'max_tokens' => $mode === 'suggest' ? 900 : 700, 'thinking' => ['type' => 'disabled'], 'output_config' => ['effort' => 'low'], 'system' => SYSTEM, 'messages' => [['role' => 'user', 'content' => $user]]]);
+if ($code !== 200 || !$r) out(502, ['error' => $code === 429 ? 'rate_limited' : 'upstream', 'detail' => 'API status ' . $code . (isset($r['error']['message']) ? ': ' . mb_substr($r['error']['message'], 0, 200) : '')]);
 $text = '';
 foreach (($r['content'] ?? []) as $b) if (($b['type'] ?? '') === 'text') $text .= $b['text'];
+if (trim($text) === '') { $types = []; foreach (($r['content'] ?? []) as $b) $types[] = $b['type'] ?? '?'; out(502, ['error' => 'upstream', 'detail' => 'empty answer, stop reason ' . ($r['stop_reason'] ?? '?') . ', blocks ' . implode(',', $types)]); }
 out(200, ['text' => $text]);
