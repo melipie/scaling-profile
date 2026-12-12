@@ -616,6 +616,14 @@ function stepHTML(o,n){
 
 // readiness conversation: rendering
 let AI=null;
+const RELAY='https://melissapierce.com/scaling-guide/';
+const pj=t=>JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+const aiSample=f=>({kind:'sample',
+ ask:async(o,q,on)=>(await f(`${RPSYS}\n\nWhat we know:\n${rpContext(o)}\n\nQuestion from the organisation: ${q}`,{cache:false,onText:({text})=>on(text)})).text,
+ suggest:async o=>{const p=`${RPSYS}\n\nWhat we know:\n${rpContext(o)}\n\n${RPSUG}`;if(typeof f.json==='function')return await f.json(p,{modelTier:'default'});return pj((await f(p,{modelTier:'default'})).text)}});
+async function relay(body){const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw {code:j.error==='rate_limited'?'rate_limited':j.error==='not_configured'?'not_granted':'upstream'};return j}
+const aiRelay={kind:'relay',ask:async(o,q)=>(await relay({mode:'ask',context:rpContext(o),question:q})).text,suggest:async o=>pj((await relay({mode:'suggest',context:rpContext(o)})).text)};
 const grp=g=>`<span class="grp ${g}">${GRP[g][0]}</span>`;
 const mon=m=>m==null?'–':m<=0?'before the grant starts':`month ${r0(m)}`;
 function rpQText(o,q){const rp=o.rp;
@@ -667,12 +675,13 @@ function rpChatHTML(o){if(!o.rp)o.rp=rpBlank();const rp=o.rp,qs=rpQs(o),out=[];
  else if(now)out.push(`<div class="msg bot now" style="max-width:100%"><span class="who">Readiness guide</span>${rpQText(o,now)}<div style="margin-top:10px">${rpOpts(o,now)}</div></div>`);
  out.push(ai(N));
  const bar=`<div class="chatbar">${(rp.hist||[]).length?'<button type="button" data-a="rpundo">Undo last answer</button>':''}${n||rp.roles.length?'<button type="button" data-a="rpreset">Start over</button>':''}</div>`;
- const ask=AI?`<div class="ask"><label class="f" for="rp-ask"><span>Ask the guide in your own words</span><input id="rp-ask" placeholder="What should we fix first?"></label><button type="button" data-a="rpask" style="align-self:end">Ask</button></div>`:'<p class="small">The guide asks set questions here. On the claude.ai version of this page it can also answer questions in your own words.</p>';
+ const ask=AI?`<div class="ask"><label class="f" for="rp-ask"><span>Ask the guide in your own words</span><input id="rp-ask" placeholder="What should we fix first?"></label><button type="button" data-a="rpask" style="align-self:end">Ask</button></div>${AI.kind==='relay'?'<p class="small" style="margin:0">Your question and this profile’s details go to Claude to answer. Limited to 30 questions a day.</p>':''}`:'<p class="small">The AI part of the guide isn’t available right now, so it asks set questions only.</p>';
  return out.join('')+bar+ask}
 function rpSummaryHTML(o){const R=rpResult(o);if(!R||!R.done)return '';
  return `<h3 style="margin-top:14px">Roles for ${esc(R.g?R.g.desc:'one goal')}</h3><div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Status</th><th>Group</th><th>Fully effective</th></tr></thead><tbody>
  ${R.rows.map(x=>`<tr><td>${esc(x.r.name)}</td><td>${x.r.isNew?`New, ${num(x.r.fte)||1}`:'Have now'}</td><td>${grp(x.g)}</td><td>${x.r.isNew?mon(x.ready):'now'}</td></tr>`).join('')}</tbody></table></div>
  <p class="kv">${R.newFte?`${fx(R.newFte)} new people, about ${fm(R.cost)} a year. `:''}${R.late.length?`${R.late.length} role${R.late.length>1?'s':''} would not be fully effective before the 12-month milestone. `:'New roles would be in place before the 12-month milestone. '}${R.load.length?`${list(R.load.map(l=>l.name))} would take more new reports than they have room for.`:''}</p>`}
+const RPSUG='Suggest up to 6 roles this goal needs that are not already listed: roles the organisation probably has now, and new hires. Reply with JSON only, no other text, in this shape: {"roles":[{"name":"short role title","isNew":true,"fte":1,"why":"under 15 words"}]}';
 const RPSYS='You are an operations adviser inside a grant application tool for AI safety organisations. You help an organisation see which roles, people and systems it needs to deliver a goal it has promised a funder. You use critical role analysis: each role is scored 1 to 5 for delivery impact (delivery, operational criticality, strategic importance, external relationships, compliance, dependency) and replacement risk (specialised knowledge, time to competency, work written down, internal backup, talent outside). High impact and high risk means a critical-risk role. Write plain English in under 120 words, with concrete next steps such as hiring early, training a backup, writing the work down, contracting out, or automating. Use only the facts given. If something you need is missing, ask one short question.';
 function rpContext(o){const rp=o.rp,g=o.goals.find(x=>x.id===rp.goal),L=[`Organisation: ${o.name}, ${num(o.people)} staff. Focus: ${o.focus||'not given'}. Grant requested: ${fm(total(o))} over ${num(o.months)} months.`];
  if(g)L.push(`Goal: ${g.desc} (${g.qty} ${g.unit} by ${g.deadline}, costs ${fm(g.cost)}). 12-month milestone: ${g.milestone}.`);
@@ -682,16 +691,14 @@ function rpContext(o){const rp=o.rp,g=o.goals.find(x=>x.id===rp.goal),L=[`Organi
  rp.roles.forEach(r=>{const x=rpRole(r,rp.start),s=r.s||{};L.push(`Role: ${r.name} (${r.isNew?'new hire':'have now'}, ${num(r.fte)||1} people). Scores: ${RPK.filter(([k])=>s[k]).map(([k,l])=>`${l} ${s[k]}`).join(', ')||'not scored yet'}.${x.full?` Group: ${GRP[x.g][0]}.`:''}${x.ready!=null?` Fully effective around ${mon(x.ready)} of the grant.`:''}`)});
  return L.join('\n')}
 async function rpAsk(o,q){const rp=o.rp,x={at:rpQs(o).filter(z=>z.k!=='done'&&rpAns(rp,z)!=='').length,q,a:''};rp.ai=rp.ai||[];rp.ai.push(x);const redraw=()=>{const c=$('#rpchat');if(c)c.innerHTML=rpChatHTML(o)};redraw();
- try{const r=await AI(`${RPSYS}\n\nWhat we know:\n${rpContext(o)}\n\nQuestion from the organisation: ${q}`,{cache:false,onText:({text})=>{x.a=text;redraw()}});x.a=r.text||x.a}
+ try{const t=await AI.ask(o,q,text=>{x.a=text;redraw()});x.a=t||x.a||'The guide had no answer.'}
  catch(e){if(e&&e.code==='not_granted'){AI=null;x.a='The AI guide isn’t available here.'}else x.a=e&&e.code==='rate_limited'?'The guide is busy. Try again in a minute.':'The guide couldn’t answer just now.'}
  redraw();save()}
-async function rpSuggest(o){const rp=o.rp,p=`${RPSYS}\n\nWhat we know:\n${rpContext(o)}\n\nSuggest up to 6 roles this goal needs that are not already listed: roles the organisation probably has now, and new hires. Reply with JSON only, no other text, in this shape: {"roles":[{"name":"short role title","isNew":true,"fte":1,"why":"under 15 words"}]}`;
- toast('Asking the guide for roles…');
- try{let v;if(typeof AI.json==='function')v=await AI.json(p,{modelTier:'default'});else{const t=(await AI(p,{modelTier:'default'})).text;v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
-  const have=new Set(rp.roles.map(r=>r.name.toLowerCase()));
+async function rpSuggest(o){const rp=o.rp;toast('Asking the guide for roles…');
+ try{const v=await AI.suggest(o),have=new Set(rp.roles.map(r=>r.name.toLowerCase()));
   rp.sug=((v&&v.roles)||[]).slice(0,6).map(x=>({name:String(x.name||'').slice(0,60),isNew:!!x.isNew,fte:num(x.fte)||1,why:String(x.why||'').slice(0,140)})).filter(x=>x.name&&!have.has(x.name.toLowerCase()));
   if(!rp.sug.length)toast('No new roles suggested')}
- catch(e){if(e&&e.code==='not_granted')AI=null;toast(e&&e.code==='rate_limited'?'The guide is busy. Try again in a minute.':'The guide couldn’t suggest roles just now.')}
+ catch(e){if(e&&e.code==='not_granted')AI=null;toast(e&&e.code==='rate_limited'?'The guide is busy. Try again later.':'The guide couldn’t suggest roles just now.')}
  paint();save()}
 
 // profile panel
@@ -971,7 +978,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classLis
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){S.view=h;paint();window.scrollTo(0,0);save()}});
 
 function start(d){S=d&&d.orgs?d:(stored()||fresh());const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'home';if(!S.orgs.length)S=fresh();paint()}
-if(window.claude&&window.claude.use){window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});window.claude.use('sample').then(x=>{AI=x||null;if(AI&&S&&S.view==='profile')paint()}).catch(()=>{})}
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});window.claude.use('sample').then(x=>{if(x){AI=aiSample(x);if(S&&S.view==='profile')paint()}}).catch(()=>{})}
+else{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);fetch(RELAY,{signal:ac.signal}).then(r=>r.json()).then(j=>{if(j&&j.ok&&!AI){AI=aiRelay;if(S&&S.view==='profile')paint()}}).catch(()=>{})}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

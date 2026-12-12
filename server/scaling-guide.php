@@ -1,0 +1,80 @@
+<?php
+// Scaling Profile readiness guide: a small relay between the GitHub page and the Claude API.
+// The API key lives in a config file outside the web folder, never in this file or the page.
+// Limits: fixed instructions, short answers, a cap per visitor per day, and a cap for everyone per day.
+
+const ALLOWED_ORIGIN = 'https://melipie.github.io';
+const MODEL = 'claude-haiku-5-5';
+const PER_VISITOR_PER_DAY = 30;
+const ALL_VISITORS_PER_DAY = 400;
+const MAX_CONTEXT = 6000;
+const MAX_QUESTION = 600;
+const CONFIG = __DIR__ . '/../../scaling-guide-private/config.php';   // two levels up = outside public_html
+const DATA_DIR = __DIR__ . '/../../scaling-guide-private/data';
+define('API_BASE', getenv('SG_API_BASE') ?: 'https://api.anthropic.com');
+
+const SYSTEM = 'You are an operations adviser inside a grant application tool for AI safety organisations. You help an organisation see which roles, people and systems it needs to deliver a goal it has promised a funder. You use critical role analysis: each role is scored 1 to 5 for delivery impact (delivery, operational criticality, strategic importance, external relationships, compliance, dependency) and replacement risk (specialised knowledge, time to competency, work written down, internal backup, talent outside). High impact and high risk means a critical-risk role. Write plain English in under 120 words, with concrete next steps such as hiring early, training a backup, writing the work down, contracting out, or automating. Use only the facts given. If something you need is missing, ask one short question. Only discuss this organisation\'s roles, hiring, management and readiness to grow; politely decline anything else.';
+
+header('Access-Control-Allow-Origin: ' . ALLOWED_ORIGIN);
+header('Vary: Origin');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
+
+function out($code, $data) { http_response_code($code); echo json_encode($data); exit; }
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') out(204, null);
+
+$cfg = is_file(CONFIG) ? include CONFIG : [];
+$key = is_array($cfg) ? trim($cfg['key'] ?? '') : '';
+if ($key === '' || strpos($key, 'sk-ant-') !== 0) out(503, ['error' => 'not_configured']);
+if (!is_dir(DATA_DIR)) @mkdir(DATA_DIR, 0700, true);
+
+function api($key, $method, $path, $body = null) {
+  $ch = curl_init(API_BASE . $path);
+  $h = ['x-api-key: ' . $key, 'anthropic-version: 2023-06-01', 'content-type: application/json'];
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $h, CURLOPT_TIMEOUT => 45, CURLOPT_CUSTOMREQUEST => $method]);
+  if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+  $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  return [$code, $res === false ? null : json_decode($res, true)];
+}
+
+// GET: is the guide available? Checks the key once an hour (listing models costs nothing).
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+  $f = DATA_DIR . '/ping.json';
+  if (is_file($f) && time() - filemtime($f) < 3600) out(200, json_decode(file_get_contents($f), true));
+  [$code] = api($key, 'GET', '/v1/models?limit=1');
+  $r = ['ok' => $code === 200];
+  @file_put_contents($f, json_encode($r));
+  out(200, $r);
+}
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['error' => 'method']);
+
+// Daily caps, counted in a file outside the web folder. Visitors are stored as a hash, never as an address.
+$day = gmdate('Y-m-d'); $f = DATA_DIR . "/count-$day.json";
+$fh = fopen($f, 'c+'); flock($fh, LOCK_EX);
+$c = json_decode(stream_get_contents($fh) ?: '{}', true) ?: [];
+$who = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . $day);
+$c['all'] = ($c['all'] ?? 0) + 1; $c[$who] = ($c[$who] ?? 0) + 1;
+$over = $c['all'] > ALL_VISITORS_PER_DAY || $c[$who] > PER_VISITOR_PER_DAY;
+ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($c)); flock($fh, LOCK_UN); fclose($fh);
+foreach (glob(DATA_DIR . '/count-*.json') as $old) if ($old !== $f) @unlink($old);
+if ($over) out(429, ['error' => 'rate_limited']);
+
+$in = json_decode(file_get_contents('php://input'), true);
+$mode = ($in['mode'] ?? '') === 'suggest' ? 'suggest' : 'ask';
+$context = mb_substr(trim((string)($in['context'] ?? '')), 0, MAX_CONTEXT);
+$question = mb_substr(trim((string)($in['question'] ?? '')), 0, MAX_QUESTION);
+if ($context === '' || ($mode === 'ask' && $question === '')) out(400, ['error' => 'empty']);
+
+$user = "What we know:\n$context\n\n" . ($mode === 'suggest'
+  ? 'Suggest up to 6 roles this goal needs that are not already listed: roles the organisation probably has now, and new hires. Reply with JSON only, no other text, in this shape: {"roles":[{"name":"short role title","isNew":true,"fte":1,"why":"under 15 words"}]}'
+  : "Question from the organisation: $question");
+
+[$code, $r] = api($key, 'POST', '/v1/messages', ['model' => MODEL, 'max_tokens' => $mode === 'suggest' ? 500 : 350, 'system' => SYSTEM, 'messages' => [['role' => 'user', 'content' => $user]]]);
+if ($code !== 200 || !$r) out(502, ['error' => $code === 429 ? 'rate_limited' : 'upstream']);
+$text = '';
+foreach (($r['content'] ?? []) as $b) if (($b['type'] ?? '') === 'text') $text .= $b['text'];
+out(200, ['text' => $text]);
