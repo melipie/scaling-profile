@@ -288,6 +288,8 @@ ul.chk li button{min-height:36px;padding:4px 12px;font-size:14px}
 .gh{display:flex;justify-content:space-between;align-items:center;gap:8px}.gh h2{font-size:17px;margin:0}.gh button{min-height:40px;padding:2px 12px;font-size:22px;line-height:1}
 ul.gt{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15px}
 .gmore summary{min-height:32px;font-size:14px;color:var(--ac)}
+.gi{margin:0 0 8px}
+.gquick{display:flex;flex-wrap:wrap;gap:6px}.gquick button{min-height:36px;font-size:14px;padding:4px 12px;border-radius:999px}
 ul.gt button{min-height:32px;padding:2px 10px;font-size:13px;margin-left:4px}
 .gchat{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .gchat .msg{margin:0;max-width:100%}
@@ -870,20 +872,22 @@ function gTips(o){if(S.view==='apply')return stepTips(o,S.step);
  if(L.change===''&&o.goals.some(g=>(L.ms[g.id]||{}).st==='behind'))T.push('If a goal moved because of a change in AI, say so under Change of plan.');return T}
 function gTitle(){return S.view==='apply'?(S.step<=STEPS.length?STEPS[S.step-1]:'Check and send'):S.view==='preview'?'Before you send':'Progress report'}
 function gTipsHTML(T){const li=t=>typeof t==='string'?`<li>${esc(t)}</li>`:`<li>${esc(t.t)} <button data-a="gostep" data-n="${t.n}">Go there</button></li>`,more=S.view==='apply'&&S.step<=STEPS.length?T.slice(3):[],top=more.length?T.slice(0,3):T;
- return T.length?`<ul class="gt">${top.map(li).join('')}</ul>${more.length?`<details class="gmore"><summary>${more.length} more</summary><ul class="gt">${more.map(li).join('')}</ul></details>`:''}`:'<p class="small">Nothing to fix here. Nice work.</p>'}
+ const hi=S.view==='preview'?'Hi! I read your whole plan.':S.view==='progress'?'Hi! I read your latest update.':`Hi! I read your “${esc(gTitle())}” section.`;
+ return T.length?`<p class="gi">${hi} ${T.length===1?'One thing doesn’t':'A few things don’t'} line up yet:</p><ul class="gt">${top.map(li).join('')}</ul>${more.length?`<details class="gmore"><summary>${more.length} more</summary><ul class="gt">${more.map(li).join('')}</ul></details>`:''}`:`<p class="gi">${hi} It all lines up. Nice work.</p>`}
 function helpContext(o){const keep=S.as;S.as='';let t;try{t=summaryText(o)}finally{S.as=keep}
- const tips=gTips(o).map(x=>typeof x==='string'?x:x.t);
- return (`Section the applicant is on: ${gTitle()}.\nTips the tool already shows: ${tips.join(' ')||'none'}\n\n${t}`).slice(0,5800)}
+ const tips=[...new Set(STEPS.flatMap((x,i)=>stepTips(o,i+1).map(y=>typeof y==='string'?y:y.t)))];
+ return (`Section the applicant is on: ${gTitle()}.\nMismatches the tool has found: ${tips.join(' ')||'none'}\n\n${t}`).slice(0,5800)}
 function gChatHTML(o){const H=(o.help||[]).slice(-3);
  return `<div class="gchat">${H.map(x=>`<p class="msg me"><span class="who">You</span>${esc(x.q)}</p><p class="msg ai"><span class="who">Guide (AI)</span>${esc(x.a||'Thinking…')}</p>`).join('')}
- ${AI?`<div class="ask"><label class="sr" for="g-ask">Ask the guide</label><input id="g-ask" placeholder="Ask about this section"><button data-a="gask">Ask</button></div><p class="small">Your question and this profile go to Claude to answer.</p>`:'<p class="small">The AI part of the guide isn’t available right now. The tips above still work.</p>'}</div>`}
+ ${AI?`<div class="gquick"><button data-a="gcheck">Check my whole plan for mismatches</button></div><div class="ask"><label class="sr" for="g-ask">Ask the guide</label><input id="g-ask" placeholder="Ask about this section"><button data-a="gask">Ask</button></div><p class="small">Your question and this profile go to Claude to answer.</p>`:'<p class="small">The AI part of the guide isn’t available right now. The tips above still work.</p>'}</div>`}
 function renderGuide(){const G=$('#guide');if(!G)return;if(SIDEOF[S.view]!=='org'){G.innerHTML='';return}
  const o=cur(),T=gTips(o),open=!!S.gOpen;
- G.innerHTML=`${open?`<section class="gpanel" id="gpanel" aria-label="Guide"><div class="gh"><h2>Guide: ${esc(gTitle())}</h2><button data-a="guide" aria-label="Close the guide">×</button></div><div id="gtips">${gTipsHTML(T)}</div>${gChatHTML(o)}</section>`:''}
+ G.innerHTML=`${open?`<section class="gpanel" id="gpanel" aria-label="Guide"><div class="gh"><h2>Guide: ${esc(gTitle())}</h2><button data-a="guide" aria-label="Close the guide">×</button></div><div class="msg bot" style="max-width:100%"><span class="who">Guide</span><div id="gtips">${gTipsHTML(T)}</div></div>${gChatHTML(o)}</section>`:''}
  <button class="gbtn" data-a="guide" aria-expanded="${open}" aria-controls="gpanel">Guide <b id="gcount"${T.length?'':' hidden'}>${T.length}</b></button>`}
 function guideTips(){const g=$('#gtips'),c=$('#gcount');if(!g&&!c)return;const T=gTips(cur());if(g)g.innerHTML=gTipsHTML(T);if(c){c.textContent=T.length;c.hidden=!T.length}}
-async function gAsk(o,q){o.help=o.help||[];const x={q,a:''};o.help.push(x);if(o.help.length>12)o.help.shift();renderGuide();
- try{const t=AI.help?await AI.help(o,q,text=>{x.a=text;renderGuide()}):await AI.ask(o,q,()=>{});x.a=t||x.a||'The guide had no answer.'}
+const GCHECK='Be warm and friendly, like a helpful colleague. Look across my whole plan and tell me the two or three most important places where my goals, deadlines, hiring, managers, and budget do not line up with each other. Use my own numbers, and for each one say in a sentence what I could change. If everything lines up, say so.';
+async function gAsk(o,q,full){o.help=o.help||[];const x={q,a:''};o.help.push(x);if(o.help.length>12)o.help.shift();renderGuide();
+ try{const t=AI.help?await AI.help(o,full||q,text=>{x.a=text;renderGuide()}):await AI.ask(o,full||q,()=>{});x.a=t||x.a||'The guide had no answer.'}
  catch(e){if(e&&e.code==='not_granted'){AI=null;x.a='The AI guide isn’t available here.'}else x.a=e&&e.code==='rate_limited'?'The guide is busy. Try again in a minute.':'The guide couldn’t answer just now.'}
  renderGuide();save();$('#g-ask')?.focus()}
 
@@ -894,7 +898,7 @@ function viewHome(){
  <p class="lede">Scaling Profile is a standard plan for AI safety organisations that already have one or more grants and now ask for a much bigger one. Funders use it to compare requests and to follow progress after the money arrives.</p>
  <div class="doors">
  <a class="door" href="#apply"><span class="dk">For organisations</span><h2>Apply</h2><p>Fill in one plan and choose what each funder sees.</p><span class="btn">Start an application</span></a>
- <a class="door fun" href="#requests"><span class="dk">For funders</span><h2>Review</h2><p>Compare requests, read one-page profiles, and follow progress.</p><span class="btn">Review requests</span></a></div>
+ <a class="door fun" href="#requests"><span class="dk">For funders</span><h2>Review</h2><p>Compare requests with the basic questions already answered, so you need fewer calls.</p><span class="btn">Review requests</span></a></div>
  <div class="prob"><div><h2>Who it’s for</h2><p>AI safety organisations that have had at least one grant and now need a much bigger one to grow. First-time applicants are better served by the short forms funders already use.</p></div>
  <div><h2>Why we chose this problem</h2><p>AI safety money is growing faster than new organisations are being started. New founders mostly learn the field by working inside existing organisations, and that takes years. Until there are more of them, much of the new money has to go to organisations that already exist (<a href="https://80000hours.org/podcast/episodes/luke-muehlhauser-ai-safety-grantmaking-founding/">80,000 Hours</a>). Deciding when one of them is ready for a much bigger grant is where better decisions can move the most money soonest.</p></div>
  <div><h2>The problem</h2><ul>
@@ -905,6 +909,7 @@ function viewHome(){
  <li>When an organisation moves to a new funder, the record of what it promised and delivered is easy to lose.</li></ul></div>
  <div><h2>What this does</h2><ul>
  <li>An organisation fills in one plan, in about a day, and sends it to the funders it picks.</li>
+ <li>A friendly Guide tells applicants where their goals, hiring, and budget don’t line up before they send. Funders get those answers up front, so they need fewer rounds of calls. Coefficient Giving says its own review takes about 20 hours of a grantee’s time (<a href="https://coefficientgiving.org/?p=5478">Coefficient Giving</a>).</li>
  <li>Funders see every request in the same format, ranked side by side. A promise gets flagged when it is more than twice our example benchmark for the same kind of work at the same cost.</li>
  <li>Every three months during the grant, the organisation updates its goals in the same plan. The funder reads one short summary. At renewal, the results become the organisation’s track record, which it can share with its next funder.</li></ul></div></div>
 
@@ -1093,6 +1098,7 @@ document.addEventListener('click',e=>{for(const d of document.querySelectorAll('
  else if(a==='rpsug'){if(AI)rpSuggest(o);return}
  else if(a==='guide'){S.gOpen=!S.gOpen;renderGuide();if(S.gOpen)$('#g-ask')?.focus()}
  else if(a==='gask'){const q=($('#g-ask')?.value||'').trim();if(!q||!AI)return;gAsk(o,q);return}
+ else if(a==='gcheck'){if(!AI)return;gAsk(o,'Check my whole plan for mismatches',GCHECK);return}
  else if(a==='gostep'){S.step=+b.dataset.n;if(S.view==='apply')paint();else location.hash='apply'}
  else if(a==='rpask'){const q=($('#rp-ask')?.value||'').trim();if(!q||!AI)return;rpAsk(o,q);return}
  else if(a==='mode'){S.mode=b.dataset.m;paint()}
