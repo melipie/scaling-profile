@@ -115,6 +115,21 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:0 0 24px}
 .fig{border-left:4px solid var(--ac);padding:4px 0 4px 12px}
 .fig b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.btn.p{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.hero{background:var(--soft);border-bottom:1px solid var(--line)}
+.hg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.hg h1{font-size:clamp(32px,4.6vw,50px)}
+.mini{display:grid;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;color:var(--ink)}
+.mini .mr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;font-size:15px}
+.mini .mr b{font-size:22px;color:var(--ac);font-variant-numeric:tabular-nums}
+.mini .bar{grid-column:1/-1}
+.how{list-style:none;counter-reset:h;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.how li{counter-increment:h;border-top:4px solid var(--ac);padding-top:12px}
+.how li::before{content:counter(h);display:block;font-size:30px;font-weight:800;color:var(--ac);line-height:1.1;margin-bottom:4px}
+.home section{padding:28px 0 8px;max-width:1000px}
+.home p{max-width:68ch}
+@media(max-width:860px){.hg{grid-template-columns:minmax(0,1fr)}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;max-width:min(90vw,520px);opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 #sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -130,8 +145,9 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </head>
 <body>
 <header class="top">
-  <div class="brand">Scaling Profile</div>
+  <a class="brand" href="#home" style="color:var(--ink);text-decoration:none">Scaling Profile</a>
   <nav aria-label="Views">
+    <a href="#home" data-v="home">Home</a>
     <a href="#compare" data-v="compare">Compare</a>
     <a href="#profile" data-v="profile">Organisation profile</a>
     <a href="#track" data-v="track">Track growth</a>
@@ -154,7 +170,7 @@ const fx=v=>String(Number(v.toPrecision(2)));
 const list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1];
 const uid=()=>'g'+Math.random().toString(36).slice(2,8);
 
-const VIEWS=['compare','profile','track','assumptions'];
+const VIEWS=['home','compare','profile','track','assumptions'];
 const SEC=[['strategy','Strategy summary'],['output','Projected output'],['track','Track record'],['req','Goals and requirements'],['scen','Scenarios and willingness to change'],['ready','Readiness to grow'],['budget','Budget and grant terms']];
 const SECN=Object.fromEntries(SEC);
 const TYPES=['evaluations','research papers or methods','policy engagement','training or field-building','tools or infrastructure','other'];
@@ -461,6 +477,31 @@ function liveHTML(o){
   <p class="kv"><b>By category:</b> ${[['staff','Staff'],['compute','Compute'],['ops','Operations'],['growth','Growth support'],['hiring','Hiring role'],['other','Other']].filter(([k])=>num(o.budget[k])).map(([k,l])=>`${l} ${fm(o.budget[k])}`).join(', ')||'not split yet'}.${o.budget.otherNote?` Other: ${esc(o.budget.otherNote)}.`:''}</p>
   <h3 style="margin-top:12px">Suggested grant terms ${tag('assumption')}</h3><ul class="pl">${terms(o).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`}
 
+// home view
+function viewHome(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a,b)=>sc[b.id].total-sc[a.id].total);
+ const flagged=sorted.find(o=>sc[o.id].flags.some(f=>f.k==='out'));
+ return `<div class="hero"><div class="wrap hg"><div>
+ <h1>Which AI safety organisations are ready for a much bigger grant?</h1>
+ <p class="lede">Scaling Profile is a short, standard plan. An organisation fills it in before it asks a funder for about ten times its last grant. Funders use it to compare requests side by side and to follow progress after the money arrives.</p>
+ <div class="tools"><a class="btn p" href="#compare">See the comparison</a><a class="btn" href="#profile">Open a profile</a></div></div>
+ <a class="mini" href="#compare" aria-label="Preview of the comparison"><h2 style="margin:0">Comparison</h2>
+ ${sorted.map(o=>`<div class="mr"><span>${esc(o.name)}</span><b>${r0(sc[o.id].total)}</b><div class="bar"><i style="width:${r0(sc[o.id].total)}%"></i></div></div>`).join('')}
+ ${flagged?`<div class="chips"><span class="chip">${esc(flagged.name)}: output promise flagged</span></div>`:''}</a>
+ </div></div>
+ <div class="wrap home">
+ <section><h2>Big grants depend on who the funder knows</h2>
+ <p>Money for AI safety is growing fast. Coefficient Giving expects to give more than $1 billion this year, and says staff time is what holds it back (<a href="https://coefficientgiving.org/?p=40627">Coefficient Giving</a>).</p>
+ <p>Today a funder decides a big grant mostly by talking with people it already knows. That works for a few familiar organisations. It works badly for new funders, new staff, and organisations nobody knows well yet. Each funder also hears a different version of the plan, so requests are hard to compare.</p></section>
+ <section><h2>How it works</h2><ol class="how">
+ <li>The organisation fills in one profile, in about a day. It covers its goals, what it will deliver, what it needs to grow, and its budget.</li>
+ <li>It shares the profile with the funders it picks and chooses which parts each one sees.</li>
+ <li>Funders compare organisations on six scores and decide how much each score counts. Promises that look too good get flagged.</li>
+ <li>During the grant, the organisation updates its progress every three months. When it asks for money again, the funder can see whether it did what it said.</li></ol></section>
+ <section><h2>What it can’t do</h2>
+ <p>Organisations write their own profiles, so every score starts as a claim. Checking promises against results makes the claims more reliable over time. The tool doesn’t judge whether research is good. A grantmaker makes every decision.</p></section>
+ <section><p class="small">A prototype by Juliane Frömmter and Melissa Pierce for Mangrove’s Grantmaking 50x hackathon (Track B). The four organisations in it are made up.</p></section>
+ </div>`}
+
 // compare
 function listHTML(sorted,sc){return sorted.map((o,i)=>{const s=sc[o.id],n=S.notes[o.id]||{};
  const fs=FACT.map(([k,l,d])=>{const v=s.f[k],na=v==null,lab=k==='track'&&s.f.trackNone?'none yet':na?'not comparable':r0(v);return `<div class="fac" title="${esc(d)}"><span>${l}</span><b class="${typeof lab==='string'?'na':''}">${lab}</b><div class="bar"><i style="width:${na?0:r0(v)}%"></i></div></div>`}).join('');
@@ -555,7 +596,7 @@ async function dl(name,text){
 // painting
 function paint(){
  for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.dataset.v===S.view),a.dataset.v===S.view&&a.setAttribute('aria-current','page');
- const v={compare:viewCompare,profile:viewProfile,track:viewTrack,assumptions:viewAssumptions}[S.view]||viewCompare;
+ const v={home:viewHome,compare:viewCompare,profile:viewProfile,track:viewTrack,assumptions:viewAssumptions}[S.view]||viewHome;
  $('#app').innerHTML=v()}
 function after(p){
  if(S.view==='profile'){$('#live').innerHTML=liveHTML(cur());if(p==='name'){const op=$('#orgsel option:checked');if(op)op.textContent=cur().name||'Untitled'}}
@@ -602,7 +643,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on')});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){S.view=h;paint();window.scrollTo(0,0);save()}});
 
-function start(d){S=d&&d.orgs?d:(stored()||fresh());const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'compare';if(!S.orgs.length)S=fresh();paint()}
+function start(d){S=d&&d.orgs?d:(stored()||fresh());const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'home';if(!S.orgs.length)S=fresh();paint()}
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
