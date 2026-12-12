@@ -287,7 +287,7 @@ function examples(){return [
         {id:'a2',desc:'2 open evaluation methods',type:'research papers or methods',qty:2,unit:'papers',deadline:'2028-12-31',cost:2.5,milestone:'1 method published',mqty:1,user:'Other evaluators reuse the methods',link:''}],
  whyLarger:'Labs ask for more evaluations than the current team can run in a year.',
  success:'Four labs evaluated before release; both methods reused by at least one other evaluator.',
- track:[{goal:'Lab evaluations',projected:3,delivered:2,reason:'One lab delayed model access by five months'}],
+ track:[{funder:'Funder A',goal:'Lab evaluations',projected:3,delivered:2,reason:'One lab delayed model access by five months'}],
  projects:[{name:'Lab evaluations',goal:'a1',people:4,skills:'Evaluation engineering, red teaming',resources:'Compute, secure access',evidence:'outside',spin:false},
            {name:'Methods',goal:'a2',people:2,skills:'Research engineering',resources:'Compute',evidence:'results',spin:false}],
  scenarios:[{dev:'Evaluation rules become mandatory',resp:'Offer evaluations to regulators as well as labs',signal:'Regulator consultation opens'},
@@ -312,7 +312,7 @@ function examples(){return [
  goals:[{id:'b1',desc:'8 lab evaluations',type:'evaluations',qty:8,unit:'lab evaluations',deadline:'2028-12-31',cost:5,milestone:'1 lab evaluation',mqty:1,user:'Labs decide whether to release models',link:''},
         {id:'b2',desc:'1 open method',type:'research papers or methods',qty:1,unit:'papers',deadline:'2028-12-31',cost:1.5,milestone:'Method drafted',mqty:0,user:'Other evaluators',link:''}],
  whyLarger:'We want to cover every frontier lab.',success:'Evaluations delivered.',
- track:[],
+ track:[{funder:'Funder D',goal:'Lab evaluations',projected:2,delivered:1,reason:'The second lab declined access'}],
  projects:[{name:'Lab evaluations',goal:'b1',people:4,skills:'Evaluation engineering',resources:'Compute',evidence:'own',spin:false},
            {name:'Method',goal:'b2',people:2,skills:'Research',resources:'Compute',evidence:'own',spin:false}],
  scenarios:[{dev:'Labs stop sharing pre-release access',resp:'Evaluate released models only',signal:''}],
@@ -359,7 +359,7 @@ function examples(){return [
         {id:'f2',desc:'Mentor network of 60 senior researchers',type:'training or field-building',qty:60,unit:'mentors',deadline:'2029-12-31',cost:3,milestone:'25 mentors active',mqty:25,user:'Mentors supervise fellows’ projects',link:''}],
  whyLarger:'Qualified applicants outnumber our places about four to one.',
  success:'80% of fellows in safety roles a year after the programme.',
- track:[{goal:'Fellows trained',projected:60,delivered:58,reason:'Two fellows left mid-cohort for lab jobs'}],
+ track:[{funder:'Funder A',goal:'Fellows trained',projected:60,delivered:58,reason:'Two fellows left mid-cohort for lab jobs'}],
  projects:[{name:'Fellowship cohorts',goal:'f1',people:6,skills:'Programme management, research mentoring',resources:'Office space, compute credits',evidence:'outside',spin:false},
            {name:'Mentor programme',goal:'f2',people:2,skills:'Community management',resources:'Mentor stipends',evidence:'results',spin:false}],
  scenarios:[{dev:'Much faster capability progress',resp:'Shorten cohorts and focus on evaluations and control',signal:'Labs ask for different skills in their hiring calls'},
@@ -382,7 +382,7 @@ function examples(){return [
  goals:[{id:'t1',desc:'Platform used by 40 research teams',type:'tools or infrastructure',qty:40,unit:'teams supported',deadline:'2028-12-31',cost:6.2,milestone:'15 teams supported',mqty:15,user:'Small safety teams run interpretability and evaluation experiments',link:''}],
  whyLarger:'55 teams are on the waitlist and we can support 12.',
  success:'40 teams active; 10 published results that used the platform.',
- track:[{goal:'Teams supported',projected:10,delivered:12,reason:'Two teams shared one allocation'}],
+ track:[{funder:'Funder B',goal:'Teams supported',projected:10,delivered:12,reason:'Two teams shared one allocation'}],
  projects:[{name:'Platform engineering',goal:'t1',people:4,skills:'Infrastructure engineering, security',resources:'GPU contracts',evidence:'results',spin:false},
            {name:'User support',goal:'t1',people:2,skills:'Research engineering',resources:'Documentation',evidence:'own',spin:false}],
  scenarios:[{dev:'Compute prices fall sharply',resp:'Support more teams on the same budget',signal:'GPU-hour prices drop 30% in a year'},
@@ -406,7 +406,7 @@ function blankOrg(){return {id:uid(),status:'draft',name:'New organisation',peop
  managers:[{name:'',reports:'',room:''}],ways:{},systems:{},breaks:{},culture:'',hiring:{tried:'',filled:'',weeks:'',stages:'',owner:'',trials:false},tasks:[],aiPolicy:'',
  budget:{years:['',''],staff:'',compute:'',ops:'',growth:'',hiring:'',other:'',otherNote:''},funders:[{name:'Funder A',secs:allSecs()}],pasted:{},updates:[]}}
 const BLANK={funding:()=>({funder:'',amount:'',year:''}),goals:()=>({id:uid(),desc:'',type:'evaluations',qty:'',unit:'',deadline:'',cost:'',milestone:'',mqty:'',user:'',link:''}),
- track:()=>({goal:'',projected:'',delivered:'',reason:''}),projects:()=>({name:'',goal:'',people:'',skills:'',resources:'',evidence:'own',spin:false}),
+ track:()=>({funder:'',goal:'',projected:'',delivered:'',reason:''}),projects:()=>({name:'',goal:'',people:'',skills:'',resources:'',evidence:'own',spin:false}),
  scenarios:()=>({dev:'',resp:'',signal:''}),managers:()=>({name:'',reports:'',room:''}),tasks:()=>({task:'',share:'',status:'manual'}),
  years:()=>'',funders:()=>({name:'',secs:allSecs()}),sup:()=>({type:'',provider:'',amount:''})};
 
@@ -497,7 +497,7 @@ function evalOrg(o,gs){
 const inSet=()=>S.orgs.filter(o=>o.inCompare);
 function scores(orgs){const gs=groups(orgs),m={};for(const o of orgs)m[o.id]=evalOrg(o,gs);return m}
 function scoreOne(o){const set=inSet();return scores(set.includes(o)?set:[...set,o])[o.id]}
-const meta=o=>`${num(o.people)} people · asks ${fm(total(o))} over ${num(o.months)} months · ${o.track.some(t=>num(t.projected)>0)?'renewal':o.funderType==='new'?'first application to this funder':'no track record yet'}`;
+const meta=o=>`${num(o.people)} people · asks ${fm(total(o))} over ${num(o.months)} months · ${o.track.some(t=>num(t.projected)>0)?(o.funderType==='new'?'new to this funder, with earlier results elsewhere':'earlier results recorded'):o.funderType==='new'?'first application to this funder':'no track record yet'}`;
 function sentence(s){const v=FACT.filter(([k])=>s.f[k]!=null&&!(k==='track'&&s.f.trackNone)).map(([k,l])=>[l,r0(s.f[k])]).sort((a,b)=>b[1]-a[1]);
  if(v.length<2)return '';const ph=l=>({'Output per $1M':'output per $1M','Budget coherence':'budget coherence'}[l]||l.toLowerCase());return `Strongest: ${ph(v[0][0])} (${v[0][1]}). Weakest: ${ph(v[v.length-1][0])} (${v[v.length-1][1]}).`}
 function finding(sorted,sc){if(!sorted.length)return 'No profiles in the comparison yet.';
@@ -525,7 +525,7 @@ function stepHTML(o,n){
  <h3 class="sh">Funding history</h3>${rep(o,'funding','funding','Add a grant',(it,i)=>`Grant ${i+1}`,(it,i,p)=>F(o,p+'.funder','Funder')+F(o,p+'.amount','Amount',{t:'number',u:'$M'})+F(o,p+'.year','Year',{t:'number'}))}`;
  if(n===2)h=`<h2>Growth goals and projected output</h2>${paste}<p class="hint">Next two to three years.</p>${rep(o,'goals','goals','Add a goal',(it,i)=>`Goal ${i+1}`,(it,i,p)=>F(o,p+'.desc','Output',{w:1,ph:'For example: evaluations for 4 frontier labs'})+F(o,p+'.type','Output type',{t:'sel',o:TYPES.map(t=>[t,t[0].toUpperCase()+t.slice(1)])})+F(o,p+'.qty','How much',{t:'number'})+F(o,p+'.unit','Unit',{ph:'lab evaluations'})+F(o,p+'.deadline','By when',{t:'date'})+F(o,p+'.cost','Cost',{t:'number',u:'$M'})+F(o,p+'.milestone','12-month milestone')+F(o,p+'.mqty','Milestone amount',{t:'number'})+F(o,p+'.user','Who uses the output and what they do differently',{w:1})+F(o,p+'.link','Evidence link (optional)',{t:'url',w:1,ph:'https://'}))}
  <div class="fg" style="margin-top:14px">${F(o,'whyLarger','Why these goals need a larger organisation, not more time with the current team',{t:'area'})}${F(o,'success','How you and your funder will know you succeeded',{t:'area'})}</div>`;
- if(n===3)h=`<h2>Track record against earlier projections</h2>${paste}<p class="hint">Renewals only.</p>${rep(o,'track','track','Add a line',(it,i)=>`Line ${i+1}`,(it,i,p)=>F(o,p+'.goal','Goal')+F(o,p+'.projected','Projected',{t:'number'})+F(o,p+'.delivered','Delivered',{t:'number'})+F(o,p+'.reason','Why the difference',{w:1}))}`;
+ if(n===3)h=`<h2>Track record against earlier projections</h2>${paste}<p class="hint">Earlier grants from any funder.</p>${rep(o,'track','track','Add a line',(it,i)=>`Line ${i+1}`,(it,i,p)=>F(o,p+'.funder','Funder')+F(o,p+'.goal','Goal')+F(o,p+'.projected','Projected',{t:'number'})+F(o,p+'.delivered','Delivered',{t:'number'})+F(o,p+'.reason','Why the difference',{w:1}))}`;
  if(n===4)h=`<h2>What the goals require</h2>${paste}${rep(o,'projects','projects','Add a project',(it,i)=>`Project ${i+1}`,(it,i,p)=>F(o,p+'.name','Project')+F(o,p+'.goal','Goal it serves',{t:'sel',o:gopts})+F(o,p+'.people','New people to hire',{t:'number'})+F(o,p+'.skills','Skills')+F(o,p+'.resources','Other resources, such as compute')+F(o,p+'.evidence','What shows it is needed',{t:'sel',o:EV})+F(o,p+'.spin','Could run outside the organisation as a spin-off',{t:'chk'}))}`;
  if(n===5)h=`<h2>Scenarios and willingness to change</h2>${paste}<p class="hint">Two or three.</p>${rep(o,'scenarios','scenarios','Add a scenario',(it,i)=>`Scenario ${i+1}`,(it,i,p)=>F(o,p+'.dev','Development',{w:1})+F(o,p+'.resp','What you would stop, start, or speed up',{w:1})+F(o,p+'.signal','Signal you watch for',{w:1}))}
  <div class="fg" style="margin-top:14px">${F(o,'decider','Who decides to change course')}${F(o,'redirect','Share of the plan that can be redirected within a few months',{t:'number',u:'%'})}</div>`;
@@ -573,7 +573,7 @@ function liveHTML(o,mode){
  ${sec('output',2,'Projected output',`<div class="scroll"><table class="stack"><thead><tr><th>Goal</th><th>Type</th><th>Amount</th><th>By</th><th>Cost</th><th>Cost per unit</th><th>12-month milestone</th></tr></thead><tbody>
   ${o.goals.map(g=>`<tr><td>${esc(g.desc)} ${g.link?'':tag('self-reported')}</td><td>${esc(g.type)}</td><td>${esc(g.qty)} ${esc(g.unit)}</td><td>${esc(g.deadline)}</td><td>${fm(g.cost)}</td><td>${num(g.qty)?fm(num(g.cost)/num(g.qty)):'–'}</td><td>${esc(g.milestone)}</td></tr>`).join('')}</tbody></table></div>
   ${o.goals.filter(g=>g.user).map(g=>`<p class="small">${esc(g.desc)}: ${esc(g.user)}.</p>`).join('')}`)}
- ${sec('track',3,'Track record',`${o.track.filter(x=>num(x.projected)>0).length?o.track.filter(x=>num(x.projected)>0).map(x=>{const p=r0(100*Math.min(1,num(x.delivered)/num(x.projected)));return `<div class="hb"><span>${esc(x.goal)}: ${num(x.delivered)} of ${num(x.projected)} delivered${x.reason?`. ${esc(x.reason)}`:''}</span><b>${p}%</b><div class="bar"><i style="width:${p}%"></i></div></div>`}).join(''):'<p class="kv">None yet (scored 50).</p>'}`)}
+ ${sec('track',3,'Track record',`${o.track.filter(x=>num(x.projected)>0).length?o.track.filter(x=>num(x.projected)>0).map(x=>{const p=r0(100*Math.min(1,num(x.delivered)/num(x.projected)));return `<div class="hb"><span>${x.funder?`${esc(x.funder)} grant, `:''}${esc(x.goal)}: ${num(x.delivered)} of ${num(x.projected)} delivered${x.reason?`. ${esc(x.reason)}`:''}</span><b>${p}%</b><div class="bar"><i style="width:${p}%"></i></div></div>`}).join(''):'<p class="kv">None yet (scored 50).</p>'}`)}
  ${sec('req',4,'Goals and requirements',`<ul class="pl">${o.projects.map(p=>{const g=o.goals.find(x=>x.id===p.goal);return `<li><b>${esc(p.name||'Untitled')}</b>, for ${esc(g?g.desc:'no goal chosen')}: ${num(p.people)} new people. <span class="bd ${p.evidence==='own'?'partly':'ready'}">${esc(EVN[p.evidence]||'')}</span>${p.evidence==='own'?' '+tag('self-reported'):''}</li>`}).join('')}</ul>
   <p class="kv">${own?`${own} of ${o.projects.length} projects: own assessment only.`:'All projects have outside evidence or earlier results.'}</p>`)}
  ${sec('scen',5,'Scenarios and willingness to change',`<ul class="pl">${o.scenarios.filter(x=>x.dev).map(x=>`<li><b>${esc(x.dev)}:</b> ${esc(x.resp)||'no response named'}. ${x.signal?`Signal: ${esc(x.signal)}.`:'No signal named.'}</li>`).join('')}</ul>
@@ -666,7 +666,7 @@ function viewProfile(){const o=cur(),fv=S.mode==='funder';
 // applicant portal helpers
 const INSTR=['Tell funders what you work on and what has changed in AI since your last grant. A new funder reads this first.',
  'List each goal for the next two to three years: what you will produce, how much, by when, and what it costs. This is what the funder pays for.',
- 'Renewals only. Show what you promised last time and what you delivered. Skip this section for a first application.',
+ 'Show what you promised in earlier grants, from any funder, and what you delivered. A new funder can’t see this anywhere else. Skip it only if this is your first grant.',
  'List the projects your goals need, the new people to hire for each, and what shows each project is needed.',
  'Name two or three developments in AI that would change your plan, and what you would do about each.',
  'Funders look at whether you can absorb more money: your managers’ room for new people, how fast you hire, and your systems.',
