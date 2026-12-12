@@ -143,6 +143,51 @@ section.hid h3{color:var(--mute)}
 .fview section{border-top:1px solid var(--line);padding:14px 0 4px}
 .fview section h3{margin:0 0 8px}
 .fview details.notes{margin-bottom:8px}
+:root[data-side=org]{--ac:light-dark(#4338ca,#a5b4fc);--on:light-dark(#ffffff,#14123a);--soft:light-dark(#f4f4fc,#1a1b34)}
+:root[data-side=funder] .top{background:#0f2a2e;border-bottom-color:#0f2a2e}
+:root[data-side=funder] .top .brand,:root[data-side=funder] nav a{color:#e8f3f4!important}
+:root[data-side=funder] nav a[aria-current=page]{background:#5cc3cc;color:#062024!important}
+:root[data-side=funder] .banner{background:#163a3f;color:#e8f3f4}
+:root[data-side=org] .banner{background:var(--soft);color:var(--ink);border-bottom:1px solid var(--line)}
+.sidetag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px}
+.sidetag[hidden]{display:none}
+:root[data-side=funder] .sidetag{background:#5cc3cc;color:#062024}
+:root[data-side=org] .sidetag{background:var(--ac);color:var(--on)}
+.apphead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:end;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--soft);margin:0 0 14px}
+.apphead h1{font-size:clamp(26px,3.4vw,36px);margin:2px 0}
+.ahs{min-width:220px;display:grid;gap:6px;justify-items:start}
+.ahs .bar{width:220px}
+.pill{font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--line);color:var(--ink)}
+.pill.sub{background:var(--ac);color:var(--on)}
+.tabs2{display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs2 button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
+.tabs2 button[aria-pressed=true]{border-bottom-color:var(--ac);color:var(--ac)}
+.portal{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+.secnav{display:grid;gap:2px;position:sticky;top:76px}
+.secnav button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:8px 10px;border-radius:10px;font-weight:500}
+.secnav button[aria-current=step]{background:var(--soft);font-weight:700}
+.secnav em{font-style:normal;color:var(--mute);font-size:13px;margin-left:auto}
+.secnav details{margin-top:12px;font-size:14px}
+.secnav details .tbb{margin-top:6px}
+.ck{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);font-size:13px;font-weight:700;line-height:1}
+.ck.y{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.ck.n{border-color:var(--bad);color:var(--bad)}
+.instr{background:var(--soft);border-left:4px solid var(--ac);padding:10px 14px;border-radius:8px;margin:0 0 16px;font-size:15px}
+ul.chk{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:8px}
+ul.chk li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+ul.chk li button{min-height:36px;padding:4px 12px;font-size:14px}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.review{position:sticky;top:76px;border-radius:14px;padding:18px;background:#0f2a2e;color:#e8f3f4;display:grid;gap:10px}
+.review h2{color:#fff}
+.review .small,.review .f em{color:#a9c7cb}
+.review .bar{background:#24464b}.review .bar i{background:#5cc3cc}
+.review .fac{font-size:14px}
+.review button{background:transparent;color:#e8f3f4;border-color:#3b6066}
+.review button[aria-pressed=true]{background:#5cc3cc;color:#062024;border-color:#5cc3cc}
+.review input{background:#163a3f;color:#e8f3f4;border-color:#3b6066}
+.review .chip{background:#3d1522;color:#ff9fb8}
+.dec{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--okb);color:var(--ok)}
+@media(max-width:960px){.portal,.rv{grid-template-columns:minmax(0,1fr)}.secnav{position:static;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.review{position:static}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;max-width:min(90vw,520px);opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 #sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -158,7 +203,7 @@ section.hid h3{color:var(--mute)}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#home" style="color:var(--ink);text-decoration:none">Scaling Profile</a>
+  <a class="brand" href="#home" style="color:var(--ink);text-decoration:none">Scaling Profile</a><span class="sidetag" id="sidetag" hidden></span>
   <nav aria-label="Views">
     <a href="#home" data-v="home">Home</a>
     <a href="#compare" data-v="compare">Compare</a>
@@ -355,7 +400,7 @@ function examples(){return [
  pasted:{},updates:[]}
 ]}
 
-function blankOrg(){return {id:uid(),name:'New organisation',people:'',focus:'',months:24,inCompare:false,funderType:'existing',problem:'',changed:'',funding:[],
+function blankOrg(){return {id:uid(),status:'draft',name:'New organisation',people:'',focus:'',months:24,inCompare:false,funderType:'existing',problem:'',changed:'',funding:[],
  goals:[{id:uid(),desc:'',type:'evaluations',qty:'',unit:'',deadline:'',cost:'',milestone:'',mqty:'',user:'',link:''}],whyLarger:'',success:'',track:[],
  projects:[{name:'',goal:'',people:'',skills:'',resources:'',evidence:'own',spin:false}],scenarios:[{dev:'',resp:'',signal:''}],decider:'',redirect:'',leaderResearch:'',
  managers:[{name:'',reports:'',room:''}],ways:{},systems:{},breaks:{},culture:'',hiring:{tried:'',filled:'',weeks:'',stages:'',owner:'',trials:false},tasks:[],aiPolicy:'',
@@ -519,10 +564,8 @@ function liveHTML(o,mode){
  const maxB=Math.max(t,linked(o));
  return `${fv?'':`<div class="lx noprint"><label class="f" for="asFunder"><span>What a funder sees</span><select id="asFunder">${fOpts.map(([a,b])=>`<option value="${esc(a)}"${(S.as??'')===a?' selected':''}>${esc(b)}</option>`).join('')}</select></label></div>`}
  <h2>${esc(o.name||'Untitled')}</h2><p class="small">${esc(meta(o))}${vn?` · shared with ${esc(vn)}`:''}</p>
- ${fv?`<p class="rank">${esc(rankLine(o))}</p>`:''}
  <div class="lx noprint"><button data-a="csv">Export data (CSV)</button><button data-a="copy">Copy summary</button>${canPrint?'<button data-a="print">Download profile (PDF)</button>':''}</div>
  ${flags.length?`<div class="chips" style="margin-bottom:12px">${flags.map(f=>`<span class="chip">${esc(f.t)}</span>`).join('')}</div>`:''}
- ${fv?`<details class="notes noprint"${n.size||n.concern?' open':''}><summary>Your notes (only you see these)</summary><div class="fg">${note('size','Planned grant size')}${note('length','Planned grant length')}${note('concern','Main concern')}${note('justify','What would justify a larger grant')}</div></details>`:''}
  ${sec('strategy',1,'Strategy summary',`
   <p class="kv">${esc(o.problem)||'<span class="small">No problem statement yet.</span>'}</p>
   <p class="kv"><b>Changed in AI since the last grant:</b> ${esc(o.changed)||'–'}</p>
@@ -577,7 +620,7 @@ function viewHome(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a,
 function listHTML(sorted,sc){return sorted.map((o,i)=>{const s=sc[o.id],n=S.notes[o.id]||{};
  const fs=FACT.map(([k,l,d])=>{const v=s.f[k],na=v==null,lab=k==='track'&&s.f.trackNone?'none yet':na?'not comparable':r0(v);return `<div class="fac" title="${esc(d)}"><span>${l}</span><b class="${typeof lab==='string'?'na':''}">${lab}</b><div class="bar"><i style="width:${na?0:r0(v)}%"></i></div></div>`}).join('');
  const note=(k,l)=>`<label class="f" for="n-${esc(o.id)}-${k}"><span>${l}</span><input id="n-${esc(o.id)}-${k}" data-n="${esc(o.id)}.${k}" value="${esc(n[k])}"></label>`;
- return `<article class="org"><div class="oh"><span class="rk">${i+1}</span><h3>${esc(o.name)}</h3><strong class="tot">${r0(s.total)}</strong><p class="small" style="flex-basis:100%">${esc(meta(o))}</p></div>
+ return `<article class="org"><div class="oh"><span class="rk">${i+1}</span><h3>${esc(o.name)}</h3>${(S.dec||{})[o.id]?`<span class="dec">${DECN[S.dec[o.id]]}</span>`:''}<strong class="tot">${r0(s.total)}</strong><p class="small" style="flex-basis:100%">${esc(meta(o))}</p></div>
  <div class="bar big"><i style="width:${r0(s.total)}%"></i></div><div class="facs">${fs}</div>
  <p class="sent">${sentence(s)}</p>${FACT.some(([k])=>s.f[k]==null)?`<p class="small">${FACT.filter(([k])=>s.f[k]==null).map(f=>f[1]).join(' and ')} not comparable, so left out of this total.</p>`:''}${s.flags.length?`<div class="chips">${s.flags.map(f=>`<span class="chip">${esc(f.t)}</span>`).join('')}</div>`:''}
  <details class="notes"${n.size||n.concern?' open':''}><summary>Funder notes</summary><div class="fg">${note('size','Planned grant size')}${note('length','Planned grant length')}${note('concern','Main concern')}${note('justify','What would justify a larger grant')}</div></details>
@@ -599,20 +642,57 @@ function viewProfile(){const o=cur(),fv=S.mode==='funder';
  const pick=`<label class="f" for="orgsel"><span>Profile</span><select id="orgsel">${S.orgs.map(x=>`<option value="${esc(x.id)}"${x.id===o.id?' selected':''}>${esc(x.name||'Untitled')}</option>`).join('')}</select></label>`;
  if(fv){if(!curFunder(o)&&o.funders.length)S.as='0';
   const fp=o.funders.length?`<label class="f" for="asFunder"><span>You are</span><select id="asFunder">${o.funders.map((f,i)=>`<option value="${i}"${String(S.as)===String(i)?' selected':''}>${esc(f.name||`Funder ${i+1}`)}</option>`).join('')}</select></label>`:'';
-  return `<div class="wrap"><div class="ftop">${seg}${pick}${fp}</div><div class="fview" id="live">${liveHTML(o,'funder')}</div></div>`}
- return `<div class="wrap"><div class="ftop">${seg}</div><div class="pg"><div class="formcol">
- <div class="tb">${pick}
- <div class="tbb"><button data-a="tog" class="${o.inCompare?'':'p'}">${o.inCompare?'Remove from comparison':'Add to comparison'}</button><button data-a="new">New profile</button><button data-a="examples">Load examples</button><button data-a="reset">Reset</button><button data-a="delorg">Delete profile</button></div></div>
- <div class="steps" aria-label="Form steps">${STEPS.map((s,i)=>`<button data-a="step" data-n="${i+1}"${S.step===i+1?' aria-current="step"':''}>${i+1}. ${s}</button>`).join('')}</div>
- <div class="prog" aria-hidden="true"><i style="width:${S.step/8*100}%"></i></div>
- <form id="form" novalidate>${stepHTML(o,S.step)}</form>
- <div class="nav2"><button data-a="prev"${S.step===1?' disabled':''}>Back</button><button class="p" data-a="next"${S.step===8?' disabled':''}>Next: ${S.step<8?STEPS[S.step]:''}</button></div>
- </div><aside class="live" id="live" aria-label="What a funder sees">${liveHTML(o,'org')}</aside></div></div>`}
+  const set=inSet(),sc=set.includes(o)?scores(set)[o.id]:scoreOne(o),n=S.notes[o.id]||{},d=(S.dec||{})[o.id]||'';
+  const note=(k,l)=>`<label class="f" for="n-${esc(o.id)}-${k}"><span>${l}</span><input id="n-${esc(o.id)}-${k}" data-n="${esc(o.id)}.${k}" value="${esc(n[k])}"></label>`;
+  const facs=FACT.map(([k,l])=>{const v=sc.f[k],na=v==null||(k==='track'&&sc.f.trackNone);return `<div class="fac"><span>${l}</span><b>${v==null?'n/a':k==='track'&&sc.f.trackNone?'none yet':r0(v)}</b><div class="bar"><i style="width:${na?0:r0(v)}%"></i></div></div>`}).join('');
+  return `<div class="wrap"><div class="ftop">${seg}${pick}${fp}</div><div class="rv"><div class="fview" id="live">${liveHTML(o,'funder')}</div>
+  <aside class="review" aria-label="Your review"><h2>Your review</h2><p class="small">${esc(rankLine(o))}</p>${facs}
+  <div class="tbb">${DEC.map(([k,l])=>`<button data-a="dec" data-d="${k}" aria-pressed="${d===k}">${l}</button>`).join('')}</div>
+  ${note('size','Planned grant size')}${note('length','Planned grant length')}${note('concern','Main concern')}${note('justify','What would justify a larger grant')}
+  <p class="small">Only you see your notes and decisions.</p></aside></div></div>`}
+ const c=completion(o),done=c.filter(Boolean).length,st=statusOf(o),tab=S.otab||'edit';
+ const head=`<div class="apphead"><div><p class="small">Scaling grant application</p><h1>${esc(o.name||'Untitled')}</h1><p class="small">To ${esc(list(o.funders.map(f=>f.name).filter(Boolean))||'no funder yet')}</p></div>
+  <div class="ahs"><span class="pill ${st==='submitted'?'sub':''}">${st==='submitted'?`Submitted ${esc(o.submitted||'1 Dec 2026')} · under review`:'Draft'}</span><span class="small">${done} of 8 sections complete</span><div class="bar"><i style="width:${done/8*100}%"></i></div></div></div>
+  <div class="tabs2"><button data-a="otab" data-t="edit" aria-pressed="${tab==='edit'}">Edit application</button><button data-a="otab" data-t="preview" aria-pressed="${tab==='preview'}">Preview what funders see</button></div>`;
+ if(tab==='preview')return `<div class="wrap"><div class="ftop">${seg}${pick}</div>${head}<div class="fview" id="live">${liveHTML(o,'org')}</div></div>`;
+ const nav=`<nav class="secnav" aria-label="Application sections">${STEPS.map((x,i)=>`<button data-a="step" data-n="${i+1}"${S.step===i+1?' aria-current="step"':''}><span class="ck ${c[i]?'y':''}">${c[i]?'✓':i+1}</span>${x}${i===2?'<em>optional</em>':''}</button>`).join('')}
+  <button data-a="step" data-n="9"${S.step===9?' aria-current="step"':''}><span class="ck ${c.every(Boolean)?'y':''}">${c.every(Boolean)?'✓':'9'}</span>Review and submit</button>
+  <details><summary>Demo controls</summary><div class="tbb"><button data-a="tog">${o.inCompare?'Remove from comparison':'Add to comparison'}</button><button data-a="new">New profile</button><button data-a="examples">Load examples</button><button data-a="reset">Reset</button><button data-a="delorg">Delete profile</button></div></details></nav>`;
+ return `<div class="wrap"><div class="ftop">${seg}${pick}</div>${head}<div class="portal">${nav}<div class="formcol">
+ ${S.step<9?`<div class="instr">${esc(INSTR[S.step-1])}</div><form id="form" novalidate>${stepHTML(o,S.step)}</form>`:reviewHTML(o)}
+ <div class="nav2"><button data-a="prev"${S.step===1?' disabled':''}>Back</button>${S.step<9?`<button class="p" data-a="next">Save and continue</button>`:''}</div>
+ </div></div></div>`}
+
+// applicant portal helpers
+const INSTR=['Tell funders what you work on and what has changed in AI since your last grant. A new funder reads this first.',
+ 'List each goal for the next two to three years: what you will produce, how much, by when, and what it costs. This is what the funder pays for.',
+ 'Renewals only. Show what you promised last time and what you delivered. Skip this section for a first application.',
+ 'List the projects your goals need, the new people to hire for each, and what shows each project is needed.',
+ 'Name two or three developments in AI that would change your plan, and what you would do about each.',
+ 'Funders look at whether you can absorb more money: your managers’ room for new people, how fast you hire, and your systems.',
+ 'Give the total by year and split it by category. Goal costs, growth support, and the hiring role should add up to the total.',
+ 'Choose which sections each funder may see. You can change this after you submit.'];
+function completion(o){const g=o.goals||[],pr=o.projects||[];return [
+ !!(o.name&&o.problem&&num(o.months)>0),
+ g.length>0&&g.every(x=>x.desc&&num(x.qty)>0&&x.unit&&num(x.cost)>0),
+ (o.track||[]).every(t=>t.goal&&num(t.projected)>0),
+ pr.length>0&&pr.every(x=>x.name&&x.goal&&String(x.people??'')!==''),
+ (o.scenarios||[]).some(x=>x.dev&&x.resp)&&String(o.redirect??'')!=='',
+ String(o.leaderResearch??'')!==''&&(o.managers||[]).length>0&&String((o.hiring||{}).weeks??'')!=='',
+ total(o)>0&&Math.abs(catSum(o)-total(o))<0.0001,
+ (o.funders||[]).some(f=>f.name)]}
+const statusOf=o=>o.status||(o.inCompare?'submitted':'draft');
+const DEC=[['question','Ask a question'],['shortlist','Shortlist'],['decline','Decline']];
+const DECN={question:'Question sent',shortlist:'Shortlisted',decline:'Declined'};
+function reviewHTML(o){const c=completion(o),ok=c.every(Boolean),names=o.funders.map(f=>f.name).filter(Boolean);
+ return `<h2>Review and submit</h2><ul class="chk">${STEPS.map((st,i)=>`<li><span class="ck ${c[i]?'y':'n'}">${c[i]?'✓':'!'}</span>${i+1}. ${st}${c[i]?'':` <button data-a="step" data-n="${i+1}">Finish this section</button>`}</li>`).join('')}</ul>
+ <h3 class="sh">Who sees what</h3><ul class="pl">${o.funders.map(f=>`<li><b>${esc(f.name||'Unnamed funder')}</b>: ${esc(SEC.filter(([k])=>f.secs&&f.secs[k]).map(x=>x[1].toLowerCase()).join(', ')||'nothing yet')}</li>`).join('')}</ul>
+ ${statusOf(o)==='submitted'?`<p class="kv"><b>Submitted ${esc(o.submitted||'1 Dec 2026')}.</b> Funders see the sections you chose. You can keep updating the profile.</p>`:`<button class="p" data-a="submit"${ok&&names.length?'':' disabled'}>Submit to ${esc(list(names)||'your funders')}</button>${ok?'':'<p class="hint" style="margin-top:8px">Finish the sections marked ! first.</p>'}`}`}
 
 // track view
 function viewTrack(){const o=cur();
  const pick=`<label class="f" for="orgsel" style="max-width:420px;margin-bottom:18px"><span>Organisation</span><select id="orgsel">${S.orgs.map(x=>`<option value="${esc(x.id)}"${x.id===o.id?' selected':''}>${esc(x.name||'Untitled')}${x.updates&&x.updates.length?` (${x.updates.length} updates)`:''}</option>`).join('')}</select></label>`;
- const head=`<h1>Track growth during the grant</h1><p class="lede">Quarterly updates. At renewal, milestone results become the track record.</p>`;
+ const head=S.mode==='funder'?`<h1>Track growth during the grant</h1><p class="lede">Quarterly updates from the organisation. At renewal, milestone results become the track record.</p>`:`<h1>Report progress</h1><p class="lede">Each quarter, update your milestones, readiness, and the growth support you used.</p>`;
  if(!o.updates||!o.updates.length)return `<div class="wrap">${head}${pick}<p>No updates yet.</p><button class="p" data-a="addupd">Start quarterly updates</button></div>`;
  return `<div class="wrap">${head}${pick}<div id="tsum">${trackSum(o)}</div>
  <h2>Latest update: ${esc(o.updates[o.updates.length-1].q)}</h2><form id="tform" novalidate>${trackForm(o)}</form>
@@ -674,10 +754,13 @@ async function dl(name,text){
 // painting
 function paint(){
  for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.dataset.v===S.view),a.dataset.v===S.view&&a.setAttribute('aria-current','page');
+ const side=S.view==='home'?'home':(S.view==='profile'||S.view==='track')&&S.mode!=='funder'?'org':'funder';
+ document.documentElement.dataset.side=side;const tg=$('#sidetag');tg.hidden=side==='home';tg.textContent=side==='org'?'Applicant portal':'Funder workspace';
+ $('.banner').textContent=side==='org'?'Applicant portal: fill this in once, and choose what each funder sees.':side==='funder'?'Funder workspace: self-reported data. A grantmaker decides.':'Self-reported data. A grantmaker decides.';
  const v={home:viewHome,compare:viewCompare,profile:viewProfile,track:viewTrack,assumptions:viewAssumptions}[S.view]||viewHome;
  $('#app').innerHTML=v()}
 function after(p){
- if(S.view==='profile'){$('#live').innerHTML=liveHTML(cur(),S.mode==='funder'?'funder':'org');if(p==='name'){const op=$('#orgsel option:checked');if(op)op.textContent=cur().name||'Untitled'}}
+ if(S.view==='profile'){const L=$('#live');if(L)L.innerHTML=liveHTML(cur(),S.mode==='funder'?'funder':'org');if(S.mode!=='funder'&&$('.apphead')){const c=completion(cur()),d=c.filter(Boolean).length;$('.ahs .small').textContent=`${d} of 8 sections complete`;$('.ahs .bar i').style.width=d/8*100+'%';document.querySelectorAll('.secnav .ck').forEach((k,i)=>{if(i<8){k.classList.toggle('y',c[i]);k.textContent=c[i]?'✓':i+1}})}if(p==='name'){const op=$('#orgsel option:checked');if(op)op.textContent=cur().name||'Untitled'}}
  if(S.view==='track'&&$('#tsum'))$('#tsum').innerHTML=trackSum(cur())}
 const val=el=>el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':parseFloat(el.value)):el.value;
 function arm(btn,key,label){if(armed===key){armed='';return true}armed=key;const old=btn.textContent;btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{armed='';if(btn.isConnected)btn.textContent=old},4000);return false}
@@ -695,8 +778,11 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,o=cur();
  if(a==='step'){S.step=+b.dataset.n;paint()}
  else if(a==='mode'){S.mode=b.dataset.m;paint()}
+ else if(a==='otab'){S.otab=b.dataset.t;paint()}
+ else if(a==='dec'){S.dec=S.dec||{};S.dec[o.id]=S.dec[o.id]===b.dataset.d?'':b.dataset.d;paint()}
+ else if(a==='submit'){o.status='submitted';o.submitted=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});o.inCompare=true;paint();toast('Submitted to '+list(o.funders.map(f=>f.name).filter(Boolean)))}
  else if(a==='prev'&&S.step>1){S.step--;paint()}
- else if(a==='next'&&S.step<8){S.step++;paint()}
+ else if(a==='next'&&S.step<9){S.step++;paint();toast('Saved')}
  else if(a==='add'){const arr=getP(o,b.dataset.l);arr.push(BLANK[b.dataset.t]());paint()}
  else if(a==='del'){getP(o,b.dataset.l).splice(+b.dataset.i,1);paint()}
  else if(a==='new'){const n=blankOrg();S.orgs.push(n);S.sel=n.id;S.step=1;if(S.view==='profile')paint();else location.hash='profile'}
