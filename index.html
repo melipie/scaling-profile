@@ -138,7 +138,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
     <a href="#assumptions" data-v="assumptions">Assumptions</a>
   </nav>
 </header>
-<div class="banner">Decision support based on self-reported data. It does not make the decision.</div>
+<div class="banner">Built on what organisations report about themselves. A grantmaker makes every decision.</div>
 <main id="app"><div class="wrap"><p>Loading the profiles…</p></div></main>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h"><div><h2 id="sheet-h">Copy this text</h2><p class="small">Copying is blocked in this view. Select the text and copy it yourself.</p><textarea id="sheet-t" readonly></textarea><div class="tools"><button class="p" data-a="closesheet">Close</button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -150,7 +150,7 @@ const num=v=>{const n=parseFloat(v);return Number.isFinite(n)?n:0};
 const sum=a=>a.reduce((x,y)=>x+num(y),0);
 const r0=x=>Math.round(x);
 const fm=n=>{n=num(n);if(!n)return '$0';if(Math.abs(n)>=1)return '$'+(Math.round(n*10)/10)+'M';return '$'+Math.round(n*1000)+'k'};
-const fx=v=>v>=10?v.toFixed(1):v.toFixed(2);
+const fx=v=>String(Number(v.toPrecision(2)));
 const list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1];
 const uid=()=>'g'+Math.random().toString(36).slice(2,8);
 
@@ -159,15 +159,15 @@ const SEC=[['strategy','Strategy summary'],['output','Projected output'],['track
 const SECN=Object.fromEntries(SEC);
 const TYPES=['evaluations','research papers or methods','policy engagement','training or field-building','tools or infrastructure','other'];
 const FACT=[
- ['output','Output per $1M','Output promised per $1 million, compared only with goals of the same type and unit in other profiles. 50 is the median; an organisation’s score is the cost-weighted average over its comparable goals.'],
- ['track','Track record','Share of earlier projections delivered. First-time applicants get a neutral score, shown as “none yet”.'],
- ['evidence','Evidence strength','Share of projects requested by an outside party or supported by earlier results.'],
- ['adapt','Adaptability','Redirectable share (up to 60 points at 80%), plus 20 points for watched signals and 20 for a named decision-maker.'],
- ['ready','Readiness','Scored areas marked ready. “Partly ready, funded by the grant terms” counts as half.'],
- ['budget','Budget coherence','Share of the request linked to goals, growth support or the hiring function.']];
+ ['output','Output per $1M','Output promised per $1 million, compared only with goals of the same type and unit in other profiles. The median scores 50. An organisation’s score averages its comparable goals, weighted by cost.'],
+ ['track','Track record','Share of earlier promises delivered. With no earlier results, an organisation gets a neutral 50, shown as “none yet”.'],
+ ['evidence','Evidence','Share of projects requested by an outside party or supported by earlier results.'],
+ ['adapt','Response to change','Up to 60 points for the share of the plan that can change (full marks at 80%), 20 for naming the signals it watches, and 20 for naming who decides.'],
+ ['ready','Readiness to grow','Areas marked ready. An area the grant terms would fix counts as half.'],
+ ['budget','Budget adds up','Share of the request tied to a goal, growth support, or the hiring role.']];
 const FN=Object.fromEntries(FACT.map(f=>[f[0],f[1]]));
 const AREAS=[['leadership','Leadership'],['management','Management'],['ways','Written ways of working'],['systems','Systems'],['hiring','Hiring']];
-const SYS=[['payroll','Payroll'],['finance','Finance'],['compliance','Compliance'],['legal','Legal entity or fiscal sponsor'],['data','Data and security']];
+const SYS=[['payroll','Payroll'],['finance','Finance'],['compliance','Compliance'],['legal','Legal entity or fiscal sponsor'],['data','Data security']];
 const WAYS=[['roles','Role descriptions'],['sow','Statements of work'],['onboarding','Onboarding guides'],['workflows','Written workflows']];
 const STEPS=['Context','Goals and output','Track record','What the goals require','Scenarios','Readiness to grow','Budget','Sharing'];
 const EV=[['outside','Requested by an outside party'],['results','Supported by earlier results'],['own','Own assessment so far']];
@@ -322,22 +322,22 @@ function areas(o){
  const w=o.ways||{};
  r.ways=w.roles&&w.workflows?['ready','Role descriptions and written workflows in place.']:(w.roles||w.workflows)?['partly',w.roles?'Role descriptions only; no written workflows.':'Written workflows only; no role descriptions.']:['not','No role descriptions or written workflows. New hires depend on the founder to learn the work.'];
  const miss=SYS.filter(([k])=>!(o.systems||{})[k]).map(s=>s[1].toLowerCase()),brk=SYS.filter(([k])=>(o.breaks||{})[k]).map(s=>s[1].toLowerCase());
- r.systems=miss.length>=2?['not',`Missing: ${list(miss)}.`]:(miss.length||brk.length)?['partly',[miss.length?`Missing: ${list(miss)}.`:'',brk.length?`Would break at twice the size: ${list(brk)}.`:''].join(' ').trim()]:['ready','All five in place; none would break at twice the size.'];
+ r.systems=miss.length>=2?['not',`Missing: ${list(miss)}.`]:(miss.length||brk.length)?['partly',[miss.length?`Missing: ${list(miss)}.`:'',brk.length?`Would break at twice the size: ${list(brk)}.`:''].join(' ').trim()]:['ready','All five in place, and none would break at twice the size.'];
  const hi=o.hiring||{},own=String(hi.owner||'').trim();
  r.hiring=!own||/^(no|none)/i.test(own)?['not','Nobody owns hiring.']:num(hi.weeks)<=R.hireWeeks&&num(hi.stages)<=R.hireStages?['ready',`${num(hi.weeks)} weeks to hire, ${num(hi.stages)} stages.`]:['partly',`${num(hi.weeks)} weeks to hire, ${num(hi.stages)} stages (limits ${R.hireWeeks} weeks, ${R.hireStages} stages).`];
- const cover={management:g?'growth support (management coaching)':'',ways:g?'growth support (writing down workflows)':'',hiring:h?'the hiring function':g?'growth support (recruiting)':''};
- for(const k in cover)if(cover[k]&&r[k][0]!=='ready')r[k]=['funded',`${r[k][1]} Covered by ${cover[k]}.`];
+ const cover={management:g?'Growth support in the grant would pay for management coaching.':'',ways:g?'Growth support in the grant would pay for writing workflows down.':'',hiring:h?'The hiring role in the grant would fix this.':g?'Growth support in the grant would pay for recruiting help.':''};
+ for(const k in cover)if(cover[k]&&r[k][0]!=='ready')r[k]=['funded',`${r[k][1]} ${cover[k]}`];
  return r}
 
 function capacity(o){const nd=need(o),rm=room(o),fl=num((o.hiring||{}).filled);
- const t=rm<fl?`Management room (${rm}) is the tighter limit.`:rm>fl?`Last year’s hiring (${fl} roles filled) is the tighter limit.`:`Management room and last year’s hiring are equally tight (${rm}).`;
- return {nd,rm,fl,text:`Projects need ${nd} new people. ${t}`}}
+ const t=rm<fl?'so managers’ time is the bottleneck':rm>fl?'so hiring speed is the bottleneck':'so both limit growth equally';
+ return {nd,rm,fl,text:`The projects need ${nd} new people. Managers have room for ${rm} more, and the organisation filled ${fl} roles last year, ${t}.`}}
 
 function terms(o){const R=S.rules,t=total(o),wk=num((o.hiring||{}).weeks),nd=need(o),out=[];
  out.push(`Target time to hire: ${R.hireWeeks} weeks or less${wk?` (now ${wk})`:''}.`);
- out.push(`Hiring function: a ${num(o.people)>=R.staffThreshold?'full-time':'part-time'} role${num(o.budget.hiring)?` (requested ${fm(o.budget.hiring)})`:' (none requested)'}.`);
+ out.push(`Hiring role: ${num(o.people)>=R.staffThreshold?'full-time':'part-time'}${num(o.budget.hiring)?` (requested ${fm(o.budget.hiring)})`:' (none requested)'}.`);
  out.push(`Growth support: ${R.growthShare}% of the request, ${fm(t*R.growthShare/100)} (requested ${fm(o.budget.growth)}).`);
- if(nd>0)out.push(`Grant length: at least ${R.minMonths} months because new roles are planned (requested ${num(o.months)}${num(o.months)<R.minMonths?', too short':''}).`);
+ if(nd>0)out.push(`Grant length: at least ${R.minMonths} months because new roles are planned (requested ${num(o.months)}${num(o.months)<R.minMonths?', which is too short':''}).`);
  return out}
 
 function groups(orgs){const g={};
@@ -353,36 +353,36 @@ function evalOrg(o,gs){
  for(const g of o.goals){const x=gs[o.id+'/'+g.id];if(x&&x.score!=null){ws+=x.score*num(g.cost);cs+=num(g.cost)}}
  f.output=cs?ws/cs:null;
  for(const g of o.goals){const c=num(g.cost),q=num(g.qty),u=String(g.unit||'').trim().toLowerCase();if(!c||!q||!u)continue;const v=q/c,b=bench(u),x=gs[o.id+'/'+g.id];
-  if(b&&v>R.flagMult*b)flags.push({k:'out',t:`${g.desc||'A goal'}: ${fx(v)} ${u} per $1M, ${(v/b).toFixed(1)}× the benchmark`});
-  else if(!b&&x&&x.n>=3&&v>R.flagMult*x.med)flags.push({k:'out',t:`${g.desc||'A goal'}: more than ${R.flagMult}× the median for ${u}`})}
+  if(b&&v>R.flagMult*b)flags.push({k:'out',t:`Promises ${fx(v)} ${u} per $1M, ${(v/b).toFixed(1)} times the usual rate`});
+  else if(!b&&x&&x.n>=3&&v>R.flagMult*x.med)flags.push({k:'out',t:`Promises more than ${R.flagMult} times the median for ${u}`})}
  const tr=o.track.filter(t=>num(t.projected)>0);
  f.trackNone=!tr.length;
  f.track=tr.length?100*tr.reduce((a,t)=>a+Math.min(1,num(t.delivered)/num(t.projected)),0)/tr.length:num(R.neutral);
  f.evidence=o.projects.length?100*o.projects.filter(p=>p.evidence!=='own').length/o.projects.length:0;
  const sc=o.scenarios.filter(s=>String(s.dev||'').trim());
  f.adapt=Math.min(num(o.redirect),80)/80*60+(sc.length&&sc.every(s=>String(s.signal||'').trim())?20:0)+(String(o.decider||'').trim()?20:0);
- if(num(o.redirect)>R.redirectFlag)flags.push({k:'adapt',t:`Redirectable share of ${num(o.redirect)}% is above ${R.redirectFlag}%; worth discussing`});
+ if(num(o.redirect)>R.redirectFlag)flags.push({k:'adapt',t:`Says ${num(o.redirect)}% of the plan can change within months. Ask what stays fixed.`});
  const A=areas(o);
  f.ready=100*AREAS.reduce((a,[k])=>a+(A[k][0]==='ready'?1:A[k][0]==='funded'?0.5:0),0)/AREAS.length;
  if(!(o.ways||{}).roles&&!(o.ways||{}).workflows)flags.push({k:'ready',t:'New hires depend on the founder to learn the work'});
  const t=total(o),l=linked(o);
  f.budget=t?Math.min(100,100*l/t):0;
- if(t-l>0.0001)flags.push({k:'budget',t:`${fm(t-l)} (${r0(100*(t-l)/t)}%) of the request is linked to no goal, growth support, or hiring`});
- if(l-t>0.0001)flags.push({k:'budget',t:`Goal costs and growth terms (${fm(l)}) are more than the request (${fm(t)})`});
- if(Math.abs(catSum(o)-t)>0.0001)flags.push({k:'budget',t:`Budget categories add up to ${fm(catSum(o))}, not the ${fm(t)} requested`});
+ if(t-l>0.0001)flags.push({k:'budget',t:`${fm(t-l)} (${r0(100*(t-l)/t)}%) of the request isn’t tied to a goal, growth support, or hiring`});
+ if(l-t>0.0001)flags.push({k:'budget',t:`Goals and growth terms cost ${fm(l)}, but the request is ${fm(t)}`});
+ if(Math.abs(catSum(o)-t)>0.0001)flags.push({k:'budget',t:`Budget categories add up to ${fm(catSum(o))}, but the request is ${fm(t)}`});
  let a=0,w=0;for(const [k] of FACT){const v=f[k],wt=num(S.weights[k]);if(v==null)continue;a+=wt*v;w+=wt}
  return {f,flags,total:w?a/w:0,A}}
 
 const inSet=()=>S.orgs.filter(o=>o.inCompare);
 function scores(orgs){const gs=groups(orgs),m={};for(const o of orgs)m[o.id]=evalOrg(o,gs);return m}
 function scoreOne(o){const set=inSet();return scores(set.includes(o)?set:[...set,o])[o.id]}
-const meta=o=>`${num(o.people)} people · asks ${fm(total(o))} over ${num(o.months)} months · ${o.track.some(t=>num(t.projected)>0)?'renewal':o.funderType==='new'?'first application to this funder':'no track record entered'}`;
+const meta=o=>`${num(o.people)} people · asks ${fm(total(o))} over ${num(o.months)} months · ${o.track.some(t=>num(t.projected)>0)?'renewal':o.funderType==='new'?'first application to this funder':'no earlier results recorded'}`;
 function sentence(s){const v=FACT.filter(([k])=>s.f[k]!=null&&!(k==='track'&&s.f.trackNone)).map(([k,l])=>[l,r0(s.f[k])]).sort((a,b)=>b[1]-a[1]);
- if(v.length<2)return '';return `Strongest: ${v[0][0].toLowerCase()} (${v[0][1]}). Weakest: ${v[v.length-1][0].toLowerCase()} (${v[v.length-1][1]}).`}
-function finding(sorted,sc){if(!sorted.length)return 'No profiles in the comparison yet. Open a profile and choose “Save to comparison”.';
+ if(v.length<2)return '';const ph=l=>({'Output per $1M':'output per $1M','Budget adds up':'budget'}[l]||l.toLowerCase());return `Strongest on ${ph(v[0][0])} (${v[0][1]}); weakest on ${ph(v[v.length-1][0])} (${v[v.length-1][1]}).`}
+function finding(sorted,sc){if(!sorted.length)return 'No profiles in the comparison yet. Open a profile and choose “Add to comparison”.';
  const t=sorted[0];let s=`${esc(t.name)} ranks first with ${r0(sc[t.id].total)} out of 100.`;
  const top=sorted.filter(o=>sc[o.id].f.output!=null).sort((a,b)=>sc[b.id].f.output-sc[a.id].f.output)[0];
- if(top&&sc[top.id].flags.some(f=>f.k==='out'))s+=` ${esc(top.name)} promises the most output per $1 million, but that promise is flagged.`;
+ if(top&&sc[top.id].flags.some(f=>f.k==='out'))s+=` ${esc(top.name)} promises the most output per $1 million, far above the usual rate, so check that promise first.`;
  return s}
 
 // form helpers
@@ -419,7 +419,7 @@ function stepHTML(o,n){
  <div class="fg" style="margin-top:14px">${F(o,'aiPolicy','Policy on AI tools, and why',{t:'area'})}</div>`;
  if(n===7)h=`<h2>Budget</h2>${paste}<p class="hint">Amounts in millions of dollars. Goal costs come from step 2 automatically: ${fm(goalCost(o))}.</p>
  <h3 class="sh">Total requested by year</h3>${rep(o,'budget.years','years','Add a year',(it,i)=>`Year ${i+1}`,(it,i,p)=>F(o,p,'Amount',{t:'number',u:'$M'}))}
- <h3 class="sh">Split by category</h3><div class="fg">${F(o,'budget.staff','Staff',{t:'number',u:'$M'})}${F(o,'budget.compute','Compute',{t:'number',u:'$M'})}${F(o,'budget.ops','Operations',{t:'number',u:'$M'})}${F(o,'budget.growth','Growth support',{t:'number',u:'$M'})}${F(o,'budget.hiring','Hiring function',{t:'number',u:'$M'})}${F(o,'budget.other','Other',{t:'number',u:'$M'})}${F(o,'budget.otherNote','What “other” is for',{w:1})}</div>`;
+ <h3 class="sh">Split by category</h3><div class="fg">${F(o,'budget.staff','Staff',{t:'number',u:'$M'})}${F(o,'budget.compute','Compute',{t:'number',u:'$M'})}${F(o,'budget.ops','Operations',{t:'number',u:'$M'})}${F(o,'budget.growth','Growth support',{t:'number',u:'$M'})}${F(o,'budget.hiring','Hiring role',{t:'number',u:'$M'})}${F(o,'budget.other','Other',{t:'number',u:'$M'})}${F(o,'budget.otherNote','What “other” is for',{w:1})}</div>`;
  if(n===8)h=`<h2>Sharing</h2>${paste}<p class="hint">Choose which sections each funder may see. Exports for a funder contain only those sections.</p>${rep(o,'funders','funders','Add a funder',(it,i)=>it.name||`Funder ${i+1}`,(it,i,p)=>F(o,p+'.name','Funder',{w:1})+`<div class="cg f w">${SEC.map(([k,l])=>F(o,p+'.secs.'+k,l,{t:'chk'})).join('')}</div>`)}`;
  return h}
 
@@ -443,9 +443,9 @@ function liveHTML(o){
  <section><h3>2. Projected output</h3><div class="scroll"><table class="stack"><thead><tr><th>Goal</th><th>Type</th><th>Amount</th><th>By</th><th>Cost</th><th>Cost per unit</th><th>12-month milestone</th></tr></thead><tbody>
   ${o.goals.map(g=>`<tr><td>${esc(g.desc)} ${g.link?'':tag('self-reported')}</td><td>${esc(g.type)}</td><td>${esc(g.qty)} ${esc(g.unit)}</td><td>${esc(g.deadline)}</td><td>${fm(g.cost)}</td><td>${num(g.qty)?fm(num(g.cost)/num(g.qty)):'–'}</td><td>${esc(g.milestone)}</td></tr>`).join('')}</tbody></table></div>
   ${o.goals.filter(g=>g.user).map(g=>`<p class="small">${esc(g.desc)}: ${esc(g.user)}.</p>`).join('')}</section>
- <section><h3>3. Track record</h3>${o.track.filter(x=>num(x.projected)>0).length?o.track.filter(x=>num(x.projected)>0).map(x=>{const p=r0(100*Math.min(1,num(x.delivered)/num(x.projected)));return `<div class="hb"><span>${esc(x.goal)}: ${num(x.delivered)} of ${num(x.projected)} delivered${x.reason?`. ${esc(x.reason)}`:''}</span><b>${p}%</b><div class="bar"><i style="width:${p}%"></i></div></div>`}).join(''):'<p class="kv">None yet. Scored as neutral in the comparison.</p>'}</section>
+ <section><h3>3. Track record</h3>${o.track.filter(x=>num(x.projected)>0).length?o.track.filter(x=>num(x.projected)>0).map(x=>{const p=r0(100*Math.min(1,num(x.delivered)/num(x.projected)));return `<div class="hb"><span>${esc(x.goal)}: ${num(x.delivered)} of ${num(x.projected)} delivered${x.reason?`. ${esc(x.reason)}`:''}</span><b>${p}%</b><div class="bar"><i style="width:${p}%"></i></div></div>`}).join(''):'<p class="kv">No earlier results recorded, so this counts as a neutral 50 in the comparison.</p>'}</section>
  <section><h3>4. Goals and requirements</h3><ul class="pl">${o.projects.map(p=>{const g=o.goals.find(x=>x.id===p.goal);return `<li><b>${esc(p.name||'Untitled')}</b>, for ${esc(g?g.desc:'no goal chosen')}: ${num(p.people)} new people. <span class="bd ${p.evidence==='own'?'partly':'ready'}">${esc(EVN[p.evidence]||'')}</span>${p.evidence==='own'?' '+tag('self-reported'):''}</li>`}).join('')}</ul>
-  <p class="kv">${own?`${own} of ${o.projects.length} projects rest only on the organisation’s own assessment.`:'Every project has outside evidence or earlier results behind it.'}</p></section>
+  <p class="kv">${own?`For ${own} of ${o.projects.length} projects, the only evidence is the organisation’s own view.`:'Every project has outside evidence or earlier results behind it.'}</p></section>
  <section><h3>5. Scenarios and willingness to change</h3><ul class="pl">${o.scenarios.filter(x=>x.dev).map(x=>`<li><b>${esc(x.dev)}:</b> ${esc(x.resp)||'no response named'}. ${x.signal?`Signal: ${esc(x.signal)}.`:'No signal named.'}</li>`).join('')}</ul>
   <p class="kv">${o.decider?`${esc(o.decider)} decides.`:'No named decision-maker.'} ${num(o.redirect)}% of the plan can be redirected within a few months.</p></section>
  <section><h3>6. Readiness to grow ${tag('assumption')}</h3>
@@ -454,11 +454,11 @@ function liveHTML(o){
   <h3 style="margin-top:14px">Capacity</h3>
   ${hbar('New people the projects need',cap.nd,Math.max(cap.nd,cap.rm,cap.fl))}${hbar('More people current managers can take on',cap.rm,Math.max(cap.nd,cap.rm,cap.fl),cap.rm<=cap.fl?'tight':'')}${hbar('Roles filled in the last 12 months',cap.fl,Math.max(cap.nd,cap.rm,cap.fl),cap.fl<=cap.rm?'tight':'')}
   <p class="kv"><b>${esc(cap.text)}</b></p>
-  <p class="kv"><b>Automation:</b> ${o.tasks.length?esc(o.tasks.map(x=>`${x.task} (${num(x.share)}% of staff time, ${TASKST.find(s=>s[0]===x.status)?.[1].toLowerCase()})`).join('; ')):'no tasks listed'}. ${autoA} automated or AI-assisted and ${autoC} that could be, shown next to the AI policy without judging it: ${esc(o.aiPolicy)||'no policy given'}</p></section>
+  <p class="kv"><b>Automation:</b> ${o.tasks.length?esc(o.tasks.map(x=>`${x.task} (${num(x.share)}% of staff time, ${TASKST.find(s=>s[0]===x.status)?.[1].toLowerCase()})`).join('; ')):'no tasks listed'}.</p><p class="kv"><b>AI policy:</b> ${esc(o.aiPolicy)||'none given'}</p></section>
  <section><h3>7. Budget and grant terms</h3>
   ${hbar('Total request',fm(t),1)}<div style="display:none"></div>
-  ${[['Goal costs',goalCost(o)],['Growth support',num(o.budget.growth)],['Hiring function',num(o.budget.hiring)],['Linked to none of these',Math.max(0,t-linked(o))]].map(([l,v])=>`<div class="hb ${l.startsWith('Linked')&&v>0?'tight':''}"><span>${l}</span><b>${fm(v)}${t?` · ${r0(100*v/t)}%`:''}</b><div class="bar"><i style="width:${maxB?100*v/maxB:0}%"></i></div></div>`).join('')}
-  <p class="kv"><b>By category:</b> ${[['staff','Staff'],['compute','Compute'],['ops','Operations'],['growth','Growth support'],['hiring','Hiring function'],['other','Other']].filter(([k])=>num(o.budget[k])).map(([k,l])=>`${l} ${fm(o.budget[k])}`).join(', ')||'not split yet'}.${o.budget.otherNote?` Other: ${esc(o.budget.otherNote)}.`:''}</p>
+  ${[['Goal costs',goalCost(o)],['Growth support',num(o.budget.growth)],['Hiring role',num(o.budget.hiring)],['Not tied to any of these',Math.max(0,t-linked(o))]].map(([l,v])=>`<div class="hb ${l.startsWith('Not tied')&&v>0?'tight':''}"><span>${l}</span><b>${fm(v)}${t?` · ${r0(100*v/t)}%`:''}</b><div class="bar"><i style="width:${maxB?100*v/maxB:0}%"></i></div></div>`).join('')}
+  <p class="kv"><b>By category:</b> ${[['staff','Staff'],['compute','Compute'],['ops','Operations'],['growth','Growth support'],['hiring','Hiring role'],['other','Other']].filter(([k])=>num(o.budget[k])).map(([k,l])=>`${l} ${fm(o.budget[k])}`).join(', ')||'not split yet'}.${o.budget.otherNote?` Other: ${esc(o.budget.otherNote)}.`:''}</p>
   <h3 style="margin-top:12px">Suggested grant terms ${tag('assumption')}</h3><ul class="pl">${terms(o).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`}
 
 // compare
@@ -467,7 +467,7 @@ function listHTML(sorted,sc){return sorted.map((o,i)=>{const s=sc[o.id],n=S.note
  const note=(k,l)=>`<label class="f" for="n-${esc(o.id)}-${k}"><span>${l}</span><input id="n-${esc(o.id)}-${k}" data-n="${esc(o.id)}.${k}" value="${esc(n[k])}"></label>`;
  return `<article class="org"><div class="oh"><span class="rk">${i+1}</span><h3>${esc(o.name)}</h3><strong class="tot">${r0(s.total)}</strong><p class="small" style="flex-basis:100%">${esc(meta(o))}</p></div>
  <div class="bar big"><i style="width:${r0(s.total)}%"></i></div><div class="facs">${fs}</div>
- <p class="sent">${sentence(s)}</p>${FACT.some(([k])=>s.f[k]==null)?`<p class="small">${FACT.filter(([k])=>s.f[k]==null).map(f=>f[1]).join(' and ')} cannot be compared with any other profile, so the total uses the other factors.</p>`:''}${s.flags.length?`<div class="chips">${s.flags.map(f=>`<span class="chip">${esc(f.t)}</span>`).join('')}</div>`:''}
+ <p class="sent">${sentence(s)}</p>${FACT.some(([k])=>s.f[k]==null)?`<p class="small">${FACT.filter(([k])=>s.f[k]==null).map(f=>f[1]).join(' and ')} is left out of this total, because no other organisation reports the same kind of output.</p>`:''}${s.flags.length?`<div class="chips">${s.flags.map(f=>`<span class="chip">${esc(f.t)}</span>`).join('')}</div>`:''}
  <details class="notes"${n.size||n.concern?' open':''}><summary>Funder notes</summary><div class="fg">${note('size','Planned grant size')}${note('length','Planned grant length')}${note('concern','Main concern')}${note('justify','What would justify a larger grant')}</div></details>
  <div class="rowa"><button data-a="open" data-id="${esc(o.id)}">Open profile</button></div></article>`}).join('')}
 function viewCompare(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a,b)=>sc[b.id].total-sc[a.id].total);
@@ -475,8 +475,8 @@ function viewCompare(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort(
  <h1>Compare step-up requests</h1><p class="lede" id="finding">${finding(sorted,sc)}</p>
  <div class="tools noprint" style="margin-bottom:16px"><a class="skip" href="#wh" data-a="toweights">Adjust weights</a><button data-a="ccopy">Copy comparison</button><button data-a="ccsv">Export data (CSV)</button>${canPrint?'<button data-a="print">Download comparison (PDF)</button>':''}</div>
  <div id="list" class="rows">${listHTML(sorted,sc)}</div>
- <p class="small" style="margin-top:16px">Four fictional organisations. All names and numbers are invented, sized like real step-up grants.</p></div>
- <aside class="side noprint" aria-labelledby="wh"><h2 id="wh">Weights</h2><p class="small">You set the weights. Every factor stays visible. Factors that cannot be compared are skipped, not scored as zero.</p>
+ <p class="small" style="margin-top:16px">The four organisations are fictional. Their numbers are invented but sized like real step-up grants.</p></div>
+ <aside class="side noprint" aria-labelledby="wh"><h2 id="wh">Weights</h2><p class="small">Drag to set how much each factor counts. When a factor can’t be compared for an organisation, it is left out of that organisation’s total.</p>
  ${FACT.map(([k,l])=>`<label class="wt" for="w-${k}"><span>${l} <b id="wv-${k}">${num(S.weights[k])}</b></span><input type="range" id="w-${k}" data-w="${k}" min="0" max="5" step="1" value="${num(S.weights[k])}"></label>`).join('')}
  <button data-a="eqw">Equal weights</button><p class="small">Thresholds and benchmarks are on the <a href="#assumptions">Assumptions</a> page.</p></aside></div></div>`}
 function paintList(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a,b)=>sc[b.id].total-sc[a.id].total);$('#list').innerHTML=listHTML(sorted,sc);$('#finding').innerHTML=finding(sorted,sc)}
@@ -485,7 +485,7 @@ function paintList(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a
 function viewProfile(){const o=cur();
  return `<div class="wrap"><div class="pg"><div class="formcol">
  <div class="tb"><label class="f" for="orgsel"><span>Profile</span><select id="orgsel">${S.orgs.map(x=>`<option value="${esc(x.id)}"${x.id===o.id?' selected':''}>${esc(x.name||'Untitled')}</option>`).join('')}</select></label>
- <div class="tbb"><button data-a="tog" class="${o.inCompare?'':'p'}">${o.inCompare?'In the comparison: remove':'Save to comparison'}</button><button data-a="new">New profile</button><button data-a="examples">Load examples</button><button data-a="reset">Reset</button><button data-a="delorg">Delete profile</button></div></div>
+ <div class="tbb"><button data-a="tog" class="${o.inCompare?'':'p'}">${o.inCompare?'Remove from comparison':'Add to comparison'}</button><button data-a="new">New profile</button><button data-a="examples">Load examples</button><button data-a="reset">Reset</button><button data-a="delorg">Delete profile</button></div></div>
  <div class="steps" aria-label="Form steps">${STEPS.map((s,i)=>`<button data-a="step" data-n="${i+1}"${S.step===i+1?' aria-current="step"':''}>${i+1}. ${s}</button>`).join('')}</div>
  <div class="prog" aria-hidden="true"><i style="width:${S.step/8*100}%"></i></div>
  <form id="form" novalidate>${stepHTML(o,S.step)}</form>
@@ -518,12 +518,12 @@ function trackForm(o){const i=o.updates.length-1,p=`updates.${i}`;
 // assumptions view
 function viewAssumptions(){const R=S.rules;
  const rule=(k,l,u)=>`<label class="f" for="r-${k}"><span>${l}${u?` <em>${u}</em>`:''}</span><input id="r-${k}" type="number" inputmode="decimal" step="any" data-r="${k}" value="${esc(R[k])}"></label>`;
- return `<div class="wrap"><h1>Assumptions</h1><p class="lede">Every threshold, weight, and benchmark is a starting assumption to test with grantmakers. Change one here and every view updates.</p>
+ return `<div class="wrap"><h1>Assumptions</h1><p class="lede">Every threshold, weight, and benchmark here is a starting guess to test with grantmakers. Change one and every view updates.</p>
  <h2>Readiness rules</h2><div class="fg">${rule('leaderMax','Leadership is ready if the leader spends at most','% on research')}${rule('mgmtShare','Management is ready if extra room covers at least','% of new people')}${rule('hireWeeks','Hiring is ready within','weeks')}${rule('hireStages','and at most','selection stages')}</div>
- <p class="hint" style="margin-top:10px">Written ways of working: role descriptions and written workflows both present is ready, one is partly ready, none is not ready. Systems: all five in place and none would break at twice the size is ready; two or more missing is not ready. Areas the grant terms would fund count as “partly ready, funded by the grant terms”. Culture is shown, not scored.</p>
+ <p class="hint" style="margin-top:10px">Written ways of working: role descriptions and written workflows both present is ready, one is partly ready, none is not ready. Systems: all five in place and none would break at twice the size is ready; two or more missing is not ready. An area the grant terms would fix is shown as “partly ready, funded by the grant terms”. Culture is shown but not scored.</p>
  <h2 class="sh">Grant terms</h2><div class="fg">${rule('staffThreshold','Full-time hiring role from','staff')}${rule('growthShare','Growth support share','% of request')}${rule('minMonths','Minimum grant length when new roles are planned','months')}</div>
  <h2 class="sh">Flags and scoring</h2><div class="fg">${rule('flagMult','Flag output promises above','× the benchmark')}${rule('redirectFlag','Flag a redirectable share above','%')}${rule('neutral','Track record score for first-time applicants','of 100')}</div>
- <h2 class="sh">Output benchmarks</h2><p class="hint">Typical output per $1 million for each unit. A median needs at least three organisations, so the flag uses these benchmarks instead. Placeholders until funders supply real figures.</p>
+ <h2 class="sh">Output benchmarks</h2><p class="hint">Usual output per $1 million for each unit. A promise above the multiple set above gets flagged. These are placeholders until funders share real figures.</p>
  ${R.bench.map((b,i)=>`<div class="item"><div class="fg"><label class="f" for="b-${i}-u"><span>Unit</span><input id="b-${i}-u" data-b="${i}.unit" value="${esc(b.unit)}"></label><label class="f" for="b-${i}-v"><span>Per $1M</span><input id="b-${i}-v" type="number" inputmode="decimal" step="any" data-b="${i}.v" value="${esc(b.v)}"></label><div class="f"><span>&nbsp;</span><button data-a="delbench" data-i="${i}">Remove</button></div></div></div>`).join('')}
  <button data-a="addbench">Add a benchmark</button>
  <h2 class="sh">How each factor is scored</h2><ul class="pl">${FACT.map(([k,l,d])=>`<li><b>${l}:</b> ${esc(d)}</li>`).join('')}</ul>
@@ -540,7 +540,7 @@ function rowsFor(o){const secs=secsFor(o),r=[],add=(s,f,v)=>{if(secs.includes(s)
  o.projects.forEach(p=>add('req',p.name,`${num(p.people)} new people; ${EVN[p.evidence]||''}`));
  o.scenarios.forEach(s=>add('scen',s.dev,`${s.resp}; signal: ${s.signal||'none named'}`));add('scen','Who decides',o.decider||'none named');add('scen','Redirectable share',num(o.redirect)+'%');
  const A=areas(o);AREAS.forEach(([k,l])=>add('ready',l,`${STN[A[k][0]]}. ${A[k][1]}`));add('ready','Capacity',capacity(o).text);
- add('budget','Total request',fm(total(o)));add('budget','Linked to goals, growth support, or hiring',fm(linked(o)));terms(o).forEach(t=>add('budget','Suggested term',t));
+ add('budget','Total request',fm(total(o)));add('budget','Tied to goals, growth support, or hiring',fm(linked(o)));terms(o).forEach(t=>add('budget','Suggested term',t));
  return r}
 const fname=s=>String(s||'profile').replace(/[^A-Za-z0-9 ._-]+/g,'').trim().replace(/\s+/g,' ')||'profile';
 function summaryText(o){const r=rowsFor(o);let out=`${o.name}\n${meta(o)}\n`,last='';for(const [s,f,v] of r){if(s!==last){out+=`\n${s}\n`;last=s}out+=`- ${f}: ${v}\n`}return out}
