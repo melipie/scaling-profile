@@ -1032,7 +1032,7 @@ const DEC=[['question','Ask a question'],['shortlist','Shortlist'],['decline','D
 const DECN={question:'Question sent',shortlist:'Shortlisted',decline:'Declined'};
 function reviewHTML(o){const c=completion(o),ok=c.every(Boolean),names=o.funders.map(f=>f.name).filter(Boolean);
  return `<h2>Check and send</h2><ul class="chk">${STEPS.map((st,i)=>`<li><span class="ck ${c[i]?'y':'n'}">${c[i]?'✓':'!'}</span>${i+1}. ${st}${c[i]?'':` <button data-a="step" data-n="${i+1}">Finish this section</button>`}</li>`).join('')}</ul>
- <h3 class="sh">Who sees what</h3><ul class="pl">${o.funders.map(f=>`<li><b>${esc(f.name||'Unnamed funder')}</b>: ${esc(SEC.filter(([k])=>f.secs&&f.secs[k]).map(x=>x[1].toLowerCase()).join(', ')||'nothing yet')}</li>`).join('')}</ul>
+ <h3 class="sh">Who sees what</h3><ul class="pl">${o.funders.map(f=>`<li><b>${esc(f.name||'Unnamed funder')}</b>: ${esc(SEC.filter(([k])=>f.secs&&f.secs[k]).map(x=>x[1]).join(', ')||'nothing yet')}</li>`).join('')}</ul>
  ${statusOf(o)==='submitted'?`<p class="kv"><b>Sent ${esc(o.submitted||'1 Dec 2026')}.</b> Funders see the sections you chose. You can keep updating the profile.</p>`:`<button class="p" data-a="submit"${ok&&names.length?'':' disabled'}>Send to ${esc(list(names)||'your funders')}</button>${ok?'':'<p class="hint" style="margin-top:8px">Finish the sections marked ! first.</p>'}`}`}
 
 // track view
