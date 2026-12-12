@@ -252,6 +252,7 @@ ul.chk li button{min-height:36px;padding:4px 12px;font-size:14px}
 .dscore b{font-size:44px;font-weight:800;line-height:1;color:var(--ac);font-variant-numeric:tabular-nums}
 .dscore span{font-size:14px;color:var(--mute);font-weight:600}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px 26px}
+.cq{font-size:15px}
 .dlab{font-size:13px;margin:0 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .dgrid h3{font-size:13px;margin:0 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .dgrid p,.dgrid li{font-size:15px}
@@ -796,6 +797,16 @@ const cut=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n).replace(/\s+\S*
 const tip=(t,l)=>`<details class="tipd"><summary aria-label="What ${esc(l)} means">?</summary><span>${esc(t)}</span></details>`;
 function rankOf(o){if(!o.inCompare)return null;const set=inSet(),sc=scores(set),sorted=[...set].sort((a,b)=>sc[b.id].total-sc[a.id].total);return {rank:sorted.findIndex(x=>x.id===o.id)+1,n:sorted.length}}
 function facsHTML(s){return FACT.map(([k,l])=>{const v=s.f[k],na=v==null,none=k==='track'&&s.f.trackNone,lab=none?'none yet':na?'not comparable':r0(v);return `<div class="fac"><span>${l}</span><b class="${none||na?'na':''}">${lab}</b><div class="bar"><i style="width:${na?0:r0(v)}%"></i></div></div>`}).join('')}
+function callQs(o,s,secs){const Q=[],nd=need(o),fl=num((o.hiring||{}).filled);
+ if(secs.output)for(const f of s.flags.filter(f=>f.k==='out'))Q.push(`Your plan promises ${f.t}. What makes that possible?`);
+ if(secs.ready){const R=rpResult(o);if(R&&R.done){for(const x of R.late)Q.push(`The ${x.r.name.toLowerCase()} would not be up to speed until ${mon(x.ready)}. How will you reach the 12-month goal${R.g&&R.g.milestone?` (${R.g.milestone})`:''} before then?`);for(const l of R.load)Q.push(`${l.name} would manage ${l.n} new people, with room for ${l.room}. Who else will manage them?`)}
+  if(fl&&nd>fl)Q.push(`You need ${nd} new people and filled ${fl} role${fl>1?'s':''} last year. What will change in how you hire?`);
+  if(!(o.ways||{}).roles&&!(o.ways||{}).workflows)Q.push('New hires would learn the work from the founder. What will you write down first?')}
+ if(secs.req){if(nd&&!o.hireDepends)Q.push('Do the new hires depend on this grant, or can hiring start before?');for(const p of o.projects)if(p.evidence==='own')Q.push(`Who outside your organisation has asked for “${p.name||'this project'}”?`)}
+ if(secs.track)for(const t of o.track)if(num(t.projected)>0&&num(t.delivered)<num(t.projected)&&!t.reason)Q.push(`You delivered ${num(t.delivered)} of ${num(t.projected)} on “${t.goal}”. What happened?`);
+ if(secs.scen)for(const f of s.flags.filter(f=>f.k==='adapt'))Q.push(`You say ${num(o.redirect)}% of your plan could change within months. What would that look like in practice?`);
+ if(secs.budget){const t=total(o),l=linked(o);if(t-l>0.0001)Q.push(`${fm(t-l)} of the request is not tied to a goal or grant term. What is it for?`)}
+ return Q.slice(0,5)}
 function liveHTML(o,mode){
  const s=scoreOne(o),A=s.A,cap=capacity(o),t=total(o),secs=viewerSecs(o),vn=viewerName(o),fv=mode==='funder';
  const sec=(k,n,title,gist,body)=>secs[k]?`<details class="fsec"><summary><h3>${n}. ${title}</h3><span class="gist">${gist}</span></summary><div class="fb">${body}</div></details>`:`<div class="fsec hid"><h3>${n}. ${title}</h3><p class="small">Not shared with ${esc(vn)}.</p></div>`;
@@ -810,6 +821,7 @@ function liveHTML(o,mode){
  <div class="dgrid"><div><h3>Scores out of 100</h3><div class="facs">${facsHTML(s)}</div></div>
  ${secs.ready?`<div><h3>What could slow it down</h3><p>${esc(cap.text)}</p>${weak.length?`<ul class="pl">${weak.map(([k,l])=>`<li>${l}: ${esc(STN[A[k][0]].toLowerCase())}.</li>`).join('')}</ul>`:'<p>All five readiness areas are ready.</p>'}</div>`:''}
  ${secs.budget?`<div><h3>Suggested grant terms</h3><ul class="pl">${terms(o).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>
+ ${(q=>q.length?`<div><h3 class="dlab">Questions to ask on your call</h3><ol class="pl cq">${q.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:'')(fv?callQs(o,s,secs):[])}
  ${flags.length?`<div><h3 class="dlab">Flags</h3><div class="chips">${flags.map(f=>`<span class="chip">${esc(f.t)}</span>`).join('')}</div></div>`:''}</div>
  ${sec('strategy',1,'What it does',esc(cut(o.problem,64)),`
   <p class="kv">${esc(o.problem)||'<span class="small">Not filled in yet.</span>'}</p>
