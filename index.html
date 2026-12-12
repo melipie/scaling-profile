@@ -353,7 +353,7 @@ const allSecs=()=>Object.fromEntries(SEC.map(s=>[s[0],true]));
 const someSecs=k=>Object.fromEntries(SEC.map(s=>[s[0],k.includes(s[0])]));
 
 function examples(){return withHist([
-{id:'lab',name:'Fine Align Research',people:18,focus:'Alignment research',months:36,inCompare:true,funderType:'existing',
+{id:'lab',country:'United States',legal:'charity',staffCountries:'United States',hireCountries:'United States',name:'Fine Align Research',people:18,focus:'Alignment research',months:36,inCompare:true,funderType:'existing',
  problem:'We develop alignment methods for frontier models and train researchers to use them.',
  changed:'Models now complete multi-day agentic tasks, so oversight methods built for short tasks no longer hold.',
  funding:[{funder:'Funder A',amount:1.8,year:2024},{funder:'Funder C',amount:1.2,year:2025},{funder:'Individual donors',amount:0.4,year:2025}],
@@ -379,7 +379,7 @@ function examples(){return withHist([
  budget:{years:[7,7.5,7.5],staff:14.5,compute:3.5,ops:2,growth:1.2,hiring:0.8,other:0,otherNote:''},
  funders:[{name:'Funder A',secs:allSecs()},{name:'Funder B',secs:someSecs(['strategy','output','track','req'])}],
  pasted:{},updates:[]},
-{id:'ea',name:'Benchmark My Words',hireDepends:'yes',people:12,focus:'Evaluations',months:24,inCompare:true,funderType:'existing',
+{id:'ea',country:'United States',legal:'charity',staffCountries:'United States',hireCountries:'United States, United Kingdom',name:'Benchmark My Words',hireDepends:'yes',people:12,focus:'Evaluations',months:24,inCompare:true,funderType:'existing',
  problem:'We run dangerous-capability evaluations for frontier labs before release and publish the methods.',
  changed:'Two more labs now release frontier models, and one government has proposed mandatory pre-release testing.',
  funding:[{funder:'Funder A',amount:1.1,year:2024},{funder:'Funder C',amount:0.9,year:2025},{funder:'Evaluation contracts with labs',amount:0.5,year:2025}],
@@ -410,7 +410,7 @@ function examples(){return withHist([
  pasted:{},
  updates:[{q:'Quarter 1',ms:{a1:{st:'on track',note:'First lab evaluation delivered'},a2:{st:'on track',note:'Draft method in review'}},rd:{leadership:'ready',management:'ready',ways:'ready',systems:'ready',hiring:'ready'},sup:[{type:'Recruiting search',provider:'Example recruiting firm',amount:0.04}],scen:'',change:''},
           {q:'Quarter 2',ms:{a1:{st:'behind',note:'Second lab moved its release; evaluation slips one quarter'},a2:{st:'done',note:'Method published'}},rd:{leadership:'ready',management:'partly',ways:'ready',systems:'ready',hiring:'ready'},sup:[{type:'Management coaching',provider:'Example coach',amount:0.03},{type:'Consultant days',provider:'Example growth consultant',amount:0.02}],scen:'0',change:'One evaluation slot moved to a regulator request.'}]},
-{id:'eb',name:'Test Case Scenario',people:8,focus:'Evaluations',months:24,inCompare:true,funderType:'new',
+{id:'eb',country:'United Kingdom',legal:'company',staffCountries:'United Kingdom',hireCountries:'United Kingdom',name:'Test Case Scenario',people:8,focus:'Evaluations',months:24,inCompare:true,funderType:'new',
  problem:'We evaluate frontier models for dangerous capabilities.',
  changed:'More labs release frontier models each year.',
  funding:[{funder:'Funder D',amount:0.8,year:2025},{funder:'Manifund regrantors',amount:0.15,year:2025}],
@@ -432,7 +432,7 @@ function examples(){return withHist([
  budget:{years:[4,4],staff:4.5,compute:1.5,ops:0.5,growth:1,hiring:0,other:0.5,otherNote:''},
  funders:[{name:'Funder B',secs:allSecs()}],
  pasted:{},updates:[]},
-{id:'pi',name:'Treaty Yourself Institute',people:14,focus:'Policy engagement',months:36,inCompare:true,funderType:'existing',
+{id:'pi',country:'United Kingdom',legal:'charity',lobbying:'yes',staffCountries:'United Kingdom, Belgium',hireCountries:'United Kingdom, Belgium, India, Brazil',name:'Treaty Yourself Institute',people:14,focus:'Policy engagement',months:36,inCompare:true,funderType:'existing',
  problem:'We brief officials on AI risk so that new rules include testing and incident reporting.',
  changed:'Six countries have opened consultations on frontier AI rules since our last grant.',
  funding:[{funder:'Funder A',amount:1.5,year:2023},{funder:'Funder C',amount:0.6,year:2024}],
@@ -456,7 +456,7 @@ function examples(){return withHist([
  budget:{years:[4.6,5,5],staff:10.5,compute:0.2,ops:1.8,growth:1.5,hiring:0.6,other:0,otherNote:''},
  funders:[{name:'Funder A',secs:allSecs()},{name:'Funder C',secs:allSecs()}],
  pasted:{},updates:[]},
-{id:'fb',name:'Safety in Numbers Fellowship',people:10,focus:'Field-building',months:36,inCompare:true,funderType:'existing',
+{id:'fb',country:'United States',legal:'sponsored',staffCountries:'United States, United Kingdom',hireCountries:'United States, United Kingdom',name:'Safety in Numbers Fellowship',people:10,focus:'Field-building',months:36,inCompare:true,funderType:'existing',
  problem:'We run three-month research fellowships that move strong researchers from other fields into AI safety roles.',
  changed:'Labs and AI security institutes now hire evaluators and control researchers in numbers they did not two years ago.',
  funding:[{funder:'Funder A',amount:2.1,year:2024},{funder:'Funder C',amount:0.7,year:2025}],
@@ -480,7 +480,7 @@ function examples(){return withHist([
  budget:{years:[4.5,5.5,6],staff:8.5,compute:0.8,ops:4.7,growth:1.5,hiring:0.5,other:0,otherNote:''},
  funders:[{name:'Funder A',secs:allSecs()},{name:'Funder B',secs:allSecs()}],
  pasted:{},updates:[]},
-{id:'io',name:'Sandbox Office',people:6,focus:'Tools and infrastructure',months:24,inCompare:true,funderType:'existing',
+{id:'io',country:'Germany',legal:'charity',staffCountries:'Germany',hireCountries:'Germany',name:'Sandbox Office',people:6,focus:'Tools and infrastructure',months:24,inCompare:true,funderType:'existing',
  problem:'We run a shared compute and tooling platform so small safety teams can experiment on large open-weight models.',
  changed:'Open-weight models now trail closed ones by months, so more teams could do useful safety work if they had compute.',
  funding:[{funder:'Funder B',amount:0.6,year:2025}],
@@ -634,6 +634,7 @@ function evalOrg(o,gs){
  const A=areas(o);
  f.ready=100*AREAS.reduce((a,[k])=>a+(A[k][0]==='ready'?1:A[k][0]==='funded'?0.5:0),0)/AREAS.length;
  if(!(o.ways||{}).roles&&!(o.ways||{}).workflows)flags.push({k:'ready',t:'New hires depend on the founder to learn the work'});
+ {const np=newPlaces(o);if(np.length)flags.push({k:'ready',t:`Plans hires in ${list(np)}, where it has no staff yet`})}
  const rr=rpResult(o);if(rr&&rr.done){for(const x of rr.late)flags.push({k:'ready',t:`${x.r.name}: up to speed around month ${r0(x.ready)}, too late for the 12-month goal`});for(const l of rr.load)flags.push({k:'ready',t:`${l.name} would manage ${l.n} new people, with room for ${l.room}`})}
  const t=total(o),l=linked(o);
  f.budget=t?Math.min(100,100*l/t):0;
@@ -670,7 +671,7 @@ function stepHTML(o,n){
  const gopts=[['','Choose a goal'],...o.goals.map(g=>[g.id,g.desc||'Untitled goal'])];
  const paste=`<details class="paste"><summary>Paste from an existing application</summary>${F(o,'pasted.s'+n,'Text from an earlier application',{t:'area',ph:'Paste text from another application.'})}</details>`;
  let h='';
- if(n===1)h=`${paste}<div class="fg">${F(o,'name','Organisation name',{w:1})}${F(o,'people','Staff today',{t:'number',u:'people'})}${F(o,'focus','Main area of work')}${F(o,'months','Grant length you are asking for',{t:'number',u:'months'})}${F(o,'funderType','This funder has',{t:'sel',o:[['existing','Funded you before'],['new','Never funded you']]})}${F(o,'problem','What problem you work on, and how your work helps',{t:'area',ph:'Up to three sentences'})}${F(o,'changed','What has changed in AI since your last grant',{t:'area'})}</div>
+ if(n===1)h=`${paste}<div class="fg">${F(o,'name','Organisation name',{w:1})}${F(o,'people','Staff today',{t:'number',u:'people'})}${F(o,'focus','Main area of work')}${F(o,'months','Grant length you are asking for',{t:'number',u:'months'})}${F(o,'funderType','This funder has',{t:'sel',o:[['existing','Funded you before'],['new','Never funded you']]})}${F(o,'country','Country where you are registered')}${F(o,'legal','Legal status',{t:'sel',o:LEGAL})}${isPolicy(o)?F(o,'lobbying','Is any of this work lobbying?',{t:'sel',o:[['','Choose one'],['no','No'],['yes','Yes'],['unsure','Not sure']]}):''}${F(o,'problem','What problem you work on, and how your work helps',{t:'area',ph:'Up to three sentences'})}${F(o,'changed','What has changed in AI since your last grant',{t:'area'})}</div>
  <h3 class="sh">Earlier grants</h3>${rep(o,'funding','funding','Add a grant',(it,i)=>`Grant ${i+1}`,(it,i,p)=>F(o,p+'.funder','Funder')+F(o,p+'.amount','Amount',{t:'number',u:'$M'})+F(o,p+'.year','Year',{t:'number'}))}`;
  if(n===2)h=`${paste}${rep(o,'goals','goals','Add a goal',(it,i)=>`Goal ${i+1}`,(it,i,p)=>F(o,p+'.desc','What you will make or do',{w:1,ph:'For example: evaluations for 4 frontier labs'})+F(o,p+'.type','Type',{t:'sel',o:TYPES.map(t=>[t,t[0].toUpperCase()+t.slice(1)])})+F(o,p+'.qty','How much',{t:'number'})+F(o,p+'.unit','Unit',{ph:'lab evaluations'})+F(o,p+'.deadline','By when',{t:'date'})+F(o,p+'.cost','Cost',{t:'number',u:'$M'})+F(o,p+'.milestone','Where you will be at 12 months')+F(o,p+'.mqty','Amount at 12 months',{t:'number'})+F(o,p+'.user','Who will use it, and what they will do differently',{w:1})+F(o,p+'.link','Link to proof (optional)',{t:'url',w:1,ph:'https://'}))}
  <div class="fg" style="margin-top:14px">${F(o,'whyLarger','Why your current team can’t reach these goals with more time',{t:'area'})}${F(o,'success','How you and your funder will know you succeeded',{t:'area'})}</div>`;
@@ -686,7 +687,7 @@ function stepHTML(o,n){
  <h3 class="sh">Systems in place</h3><div class="cg">${SYS.map(([k,l])=>F(o,'systems.'+k,l,{t:'chk'})).join('')}</div>
  <h3 class="sh">Would break if you doubled in size</h3><div class="cg">${SYS.map(([k,l])=>F(o,'breaks.'+k,l,{t:'chk'})).join('')}</div>
  <div class="fg">${F(o,'culture','How decisions get made, how staff raise concerns, and how new people learn the work',{t:'area'})}</div>
- <h3 class="sh">Hiring in the last 12 months</h3><div class="fg">${F(o,'hiring.tried','Roles you tried to fill',{t:'number'})}${F(o,'hiring.filled','Roles filled',{t:'number'})}${F(o,'hiring.weeks','Weeks from job post to signed contract',{t:'number'})}${F(o,'hiring.stages','Interview stages',{t:'number'})}${F(o,'hiring.owner','Who runs hiring',{ph:'Leave empty if nobody'})}${F(o,'hiring.trials','Trial periods or paid test projects',{t:'chk'})}</div>
+ <h3 class="sh">Hiring in the last 12 months</h3><div class="fg">${F(o,'hiring.tried','Roles you tried to fill',{t:'number'})}${F(o,'hiring.filled','Roles filled',{t:'number'})}${F(o,'hiring.weeks','Weeks from job post to signed contract',{t:'number'})}${F(o,'hiring.stages','Interview stages',{t:'number'})}${F(o,'hiring.owner','Who runs hiring',{ph:'Leave empty if nobody'})}${F(o,'hiring.trials','Trial periods or paid test projects',{t:'chk'})}${F(o,'staffCountries','Countries where your staff work now',{ph:'United States, United Kingdom'})}${F(o,'hireCountries','Countries where the new hires will work')}</div>
  <h3 class="sh">Tasks done by software or AI</h3>${rep(o,'tasks','tasks','Add a task',(it,i)=>it.task||`Task ${i+1}`,(it,i,p)=>F(o,p+'.task','Task you do often')+F(o,p+'.share','Share of staff time',{t:'number',u:'%'})+F(o,p+'.status','Status',{t:'sel',o:TASKST}))}
  <div class="fg" style="margin-top:14px">${F(o,'aiPolicy','Your rules for using AI tools, and why',{t:'area'})}</div>`;
  if(n===8)h=`${paste}<p class="hint">Your goals cost ${fm(goalCost(o))} in total.</p>
@@ -800,11 +801,13 @@ function facsHTML(s){return FACT.map(([k,l])=>{const v=s.f[k],na=v==null,none=k=
 function callQs(o,s,secs){const Q=[],nd=need(o),fl=num((o.hiring||{}).filled);
  if(secs.output)for(const f of s.flags.filter(f=>f.k==='out'))Q.push(`Your plan promises ${f.t}. What makes that possible?`);
  if(secs.ready){const R=rpResult(o);if(R&&R.done){for(const x of R.late)Q.push(`The ${x.r.name.toLowerCase()} would not be up to speed until ${mon(x.ready)}. How will you reach the 12-month goal${R.g&&R.g.milestone?` (${R.g.milestone})`:''} before then?`);for(const l of R.load)Q.push(`${l.name} would manage ${l.n} new people, with room for ${l.room}. Who else will manage them?`)}
+  {const np=newPlaces(o);if(np.length)Q.push(`You plan hires in ${list(np)}, where you have no staff yet. How will you employ people there?`)}
   if(fl&&nd>fl)Q.push(`You need ${nd} new people and filled ${fl} role${fl>1?'s':''} last year. What will change in how you hire?`);
   if(!(o.ways||{}).roles&&!(o.ways||{}).workflows)Q.push('New hires would learn the work from the founder. What will you write down first?')}
  if(secs.req){if(nd&&!o.hireDepends)Q.push('Do the new hires depend on this grant, or can hiring start before?');for(const p of o.projects)if(p.evidence==='own')Q.push(`Who outside your organisation has asked for “${p.name||'this project'}”?`)}
  if(secs.track)for(const t of o.track)if(num(t.projected)>0&&num(t.delivered)<num(t.projected)&&!t.reason)Q.push(`You delivered ${num(t.delivered)} of ${num(t.projected)} on “${t.goal}”. What happened?`);
  if(secs.scen)for(const f of s.flags.filter(f=>f.k==='adapt'))Q.push(`You say ${num(o.redirect)}% of your plan could change within months. What would that look like in practice?`);
+ if(secs.strategy&&(o.lobbying==='yes'||o.lobbying==='unsure'))Q.push('Which parts of the work count as lobbying, and how is that money kept separate?');
  if(secs.budget){const t=total(o),l=linked(o);if(t-l>0.0001)Q.push(`${fm(t-l)} of the request is not tied to a goal or grant term. What is it for?`)}
  return Q.slice(0,5)}
 function liveHTML(o,mode){
@@ -826,7 +829,8 @@ function liveHTML(o,mode){
  ${sec('strategy',1,'What it does',esc(cut(o.problem,64)),`
   <p class="kv">${esc(o.problem)||'<span class="small">Not filled in yet.</span>'}</p>
   <p class="kv"><b>What has changed in AI since the last grant:</b> ${esc(o.changed)||'–'}</p>
-  <p class="kv"><b>Earlier grants:</b> ${o.funding.length?esc(o.funding.map(f=>`${f.funder} ${fm(f.amount)} (${f.year})`).join('; ')):'none yet'}. This funder has ${o.funderType==='new'?'never funded it before':'funded it before'}.</p>`)}
+  <p class="kv"><b>Earlier grants:</b> ${o.funding.length?esc(o.funding.map(f=>`${f.funder} ${fm(f.amount)} (${f.year})`).join('; ')):'none yet'}. This funder has ${o.funderType==='new'?'never funded it before':'funded it before'}.</p>
+  ${o.country||o.legal?`<p class="kv"><b>Registered:</b> ${esc(o.country||'country not given')}${o.legal?`, ${esc((LEGAL.find(x=>x[0]===o.legal)||[0,''])[1].toLowerCase())}`:''}.${o.lobbying==='yes'?' Some of the work is lobbying.':o.lobbying==='unsure'?' Not sure whether some of the work is lobbying.':''}</p>`:''}`)}
  ${sec('output',2,'What it will deliver',`${o.goals.length} goal${o.goals.length===1?'':'s'}, ${fm(goalCost(o))}`,`<div class="scroll"><table class="stack"><thead><tr><th>Goal</th><th>Type</th><th>Amount</th><th>By</th><th>Cost</th><th>Cost per unit</th><th>At 12 months</th></tr></thead><tbody>
   ${o.goals.map(g=>`<tr><td>${esc(g.desc)} ${g.link?'':tag('self-reported')}</td><td>${esc(g.type)}</td><td>${esc(g.qty)} ${esc(g.unit)}</td><td>${esc(g.deadline)}</td><td>${fm(g.cost)}</td><td>${num(g.qty)?fm(num(g.cost)/num(g.qty)):'–'}</td><td>${esc(g.milestone)}</td></tr>`).join('')}</tbody></table></div>
   ${o.goals.filter(g=>g.user).map(g=>`<p class="small">${esc(g.desc)}: ${esc(g.user)}.</p>`).join('')}`)}
@@ -842,6 +846,7 @@ function liveHTML(o,mode){
   <h3 style="margin-top:14px">People</h3>
   ${hbar('New people the projects need',cap.nd,mx)}${hbar('More people the managers can take on',cap.rm,mx,cap.rm<=cap.fl?'tight':'')}${hbar('People hired in the last 12 months',cap.fl,mx,cap.fl<=cap.rm?'tight':'')}
   <p class="kv"><b>${esc(cap.text)}</b></p>
+  ${o.staffCountries||o.hireCountries?`<p class="kv"><b>Where people work:</b> staff now in ${esc(o.staffCountries||'not given')}; new hires in ${esc(o.hireCountries||'not given')}.</p>`:''}
   <p class="kv"><b>Done by software or AI:</b> ${o.tasks.length?esc(o.tasks.map(x=>`${x.task} (${num(x.share)}% of staff time, ${TASKST.find(s=>s[0]===x.status)?.[1].toLowerCase()})`).join('; ')):'no tasks listed'}.</p><p class="kv"><b>Rules for AI tools:</b> ${esc(o.aiPolicy)||'none given'}</p>`)}
  ${sec('budget',7,'Budget',`${fm(t)} over ${num(o.months)} months`,`
   ${[['Goal costs',goalCost(o)],['Help with growing',num(o.budget.growth)],['Hiring person',num(o.budget.hiring)],['Not tied to any of these',Math.max(0,t-linked(o))]].map(([l,v])=>`<div class="hb ${l.startsWith('Not tied')&&v>0?'tight':''}"><span>${l}</span><b>${fm(v)}${t?` · ${r0(100*v/t)}%`:''}</b><div class="bar"><i style="width:${maxB?100*v/maxB:0}%"></i></div></div>`).join('')}
@@ -850,17 +855,24 @@ function liveHTML(o,mode){
 
 // the guide: tips for the section you are on, and questions answered by Claude
 const FIX={leadership:'Funders look for a leader who spends half their time or less on research once you grow.',management:'Plan a new manager, or hire more slowly.',ways:'Write down role descriptions and workflows, or ask for help with this in your budget.',systems:'Fix the missing systems before you grow, or ask for help in your budget.',hiring:'Name someone who owns hiring, or ask for a hiring person in your budget.'};
+const LEGAL=[['','Choose one'],['charity','Registered charity or nonprofit'],['sponsored','Fiscally sponsored'],['company','Company'],['other','Other']];
+const places=t=>String(t||'').split(/,|;|\band\b/i).map(x=>x.trim()).filter(Boolean);
+const newPlaces=o=>{const have=places(o.staffCountries).map(x=>x.toLowerCase());return have.length?places(o.hireCountries).filter(x=>!have.includes(x.toLowerCase())):[]};
+const isPolicy=o=>/policy/i.test(o.focus||'')||(o.goals||[]).some(g=>g.type==='policy engagement');
 function hireTips(o){const T=[],nd=need(o),hi=o.hiring||{},wk=num(hi.weeks),fl=num(hi.filled),dep=o.hireDepends;if(!nd)return T;
  if(!dep)T.push(S.view==='apply'&&S.step===4?'Say whether these hires depend on the grant (the question at the bottom of this page). It changes when hiring can start.':{t:'Say whether these hires depend on the grant. It changes when hiring can start.',n:4});
  if(wk){const m=Math.max(1,Math.round(wk/4.35)),left=Math.max(0,12-m);
   T.push(`Your hiring takes ${wk} weeks from job post to signed contract. ${dep==='no'?'If you start hiring before the grant, new people could be in place when it begins.':`${dep==='yes'?'These hires depend on the grant, so hiring starts when the money arrives. ':'If hiring starts when the grant does, '}${dep==='yes'?'The':'the'} first new people arrive around month ${m}. That leaves about ${left} months before your 12-month goals.`}`)}
+ const np=newPlaces(o);if(np.length)T.push(`You plan hires in ${list(np)}, where you have no staff yet. Allow extra time to set up payroll and contracts there.`);
  if(fl&&nd>fl)T.push(`You need ${nd} new people, but you filled ${fl} role${fl>1?'s':''} in the last 12 months. At that pace, hiring them all takes about ${Math.ceil(nd/fl*12)} months. Ask for a hiring person or recruiting help, or spread the hires out.`);
  else if(!fl&&nd)T.push(`You need ${nd} new people, but you haven’t said how many roles you filled last year. Add it under Ready to grow.`);
  return T}
 function stepTips(o,n){const T=[],s=scoreOne(o),fl=k=>s.flags.filter(f=>f.k===k),cap=capacity(o),A=s.A,c=completion(o);
  if(n===1){if(!o.problem)T.push('Say in one or two sentences what problem you work on and how your work helps.');else if(o.problem.length>400)T.push('Funders read the first lines. Try to keep this to three sentences.');
   if(!o.changed)T.push('Say what has changed in AI since your last grant. A new funder reads this first.');
-  if(!o.funding.length)T.push('Add your earlier grants, even small ones. They help a new funder trust you.')}
+  if(!o.funding.length)T.push('Add your earlier grants, even small ones. They help a new funder trust you.');
+  if(!o.country||!o.legal)T.push('Add where you are registered and your legal status. Funders check early whether they can pay you.');
+  if(o.lobbying==='yes'||o.lobbying==='unsure')T.push('Some funders can’t pay for lobbying. Ask your funder what counts, and say which parts of your budget it covers.')}
  if(n===2){if(!o.goals.length)T.push('Add at least one goal.');
   for(const g of o.goals){const nm=g.desc||'A goal';if(!(num(g.qty)>0&&g.unit&&num(g.cost)>0&&g.deadline))T.push(`“${nm}” needs an amount, a unit, a cost, and a date.`);if(!g.milestone)T.push(`Add where “${nm}” will be at 12 months. Funders check this first.`);if(!g.link)T.push(`Add a link that backs up “${nm}”, such as a letter from a user or earlier results. Without one, it shows as self-reported.`)}
   for(const f of fl('out'))T.push(`${f.t}. Check the numbers, or explain why you can do more for the money.`)}
@@ -969,7 +981,8 @@ function viewReview(){const o=cur();if(!curFunder(o)&&o.funders.length)S.as='0';
  <aside class="review" aria-label="Your review"><h2>Your review</h2>
  <div class="tbb">${DEC.map(([k,l])=>`<button data-a="dec" data-d="${k}" aria-pressed="${d===k}">${l}</button>`).join('')}</div>
  ${note('size','Grant size you have in mind')}${note('length','Grant length')}${note('concern','Biggest concern')}${note('justify','What would make you give more')}
- <p class="small">Only you see your notes and decisions.</p>
+ <button class="p" data-a="dnote">Copy decision note</button>
+ <p class="small">Saved as you type, in this browser only. Nothing is sent to the applicant. A real version would send this to your own grants system.</p>
  <div class="xp noprint"><button data-a="csv">CSV</button><button data-a="copy">Copy summary</button>${canPrint?'<button data-a="print">PDF</button>':''}</div></aside></div></div>`}
 
 // applicant portal helpers
@@ -1051,13 +1064,13 @@ function viewAssumptions(){const R=S.rules;
 const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
 function secsFor(o){const v=viewerSecs(o);return SEC.map(x=>x[0]).filter(k=>v[k])}
 function rowsFor(o){const secs=secsFor(o),r=[],add=(s,f,v)=>{if(secs.includes(s))r.push([SECN[s],f,v])};
- add('strategy','Organisation',o.name);add('strategy','Staff',num(o.people));add('strategy','Problem it works on',o.problem);add('strategy','Changed in AI since the last grant',o.changed);
+ add('strategy','Organisation',o.name);add('strategy','Staff',num(o.people));if(o.country||o.legal)add('strategy','Registered',`${o.country||'country not given'}${o.legal?', '+(LEGAL.find(x=>x[0]===o.legal)||[0,''])[1].toLowerCase():''}`);if(o.lobbying)add('strategy','Any lobbying',o.lobbying);add('strategy','Problem it works on',o.problem);add('strategy','Changed in AI since the last grant',o.changed);
  o.funding.forEach(f=>add('strategy','Past grant',`${f.funder} ${fm(f.amount)} (${f.year})`));add('strategy','Request',`${fm(total(o))} over ${num(o.months)} months`);
  o.goals.forEach(g=>add('output',g.desc,`${g.type}; ${g.qty} ${g.unit}; by ${g.deadline}; ${fm(g.cost)}; 12-month milestone: ${g.milestone}; used by: ${g.user}${g.link?'':' (self-reported)'}`));
  o.track.forEach(t=>add('track',t.goal,`projected ${t.projected}, delivered ${t.delivered}. ${t.reason}`));if(!o.track.length)add('track','Track record','none yet');
  o.projects.forEach(p=>add('req',p.name,`${num(p.people)} new people; ${EVN[p.evidence]||''}`));if(o.hireDepends)add('req','New hires depend on the grant',o.hireDepends==='yes'?'yes':'no, hiring can start before');
  o.scenarios.forEach(s=>add('scen',s.dev,`${s.resp}; signal: ${s.signal||'none named'}`));add('scen','Who decides',o.decider||'none named');add('scen','Redirectable share',num(o.redirect)+'%');
- const A=areas(o);AREAS.forEach(([k,l])=>add('ready',l,`${STN[A[k][0]]}. ${A[k][1]}`));add('ready','Capacity',capacity(o).text);
+ const A=areas(o);AREAS.forEach(([k,l])=>add('ready',l,`${STN[A[k][0]]}. ${A[k][1]}`));add('ready','Capacity',capacity(o).text);if(o.staffCountries||o.hireCountries)add('ready','Where people work',`staff now in ${o.staffCountries||'not given'}; new hires in ${o.hireCountries||'not given'}`);
  {const R=rpResult(o);if(R&&R.done)R.rows.forEach(x=>add('ready',`Role for ${R.g?R.g.desc:'goal'}: ${x.r.name}`,`${x.r.isNew?`new, ${num(x.r.fte)||1} people`:'have now'}; impact ${x.imp.toFixed(1)}, risk ${x.risk.toFixed(1)}; ${GRP[x.g][0]}; fully effective ${x.r.isNew?mon(x.ready):'now'}`))}
  add('budget','Total request',fm(total(o)));add('budget','Tied to goals, help with growing, or hiring',fm(linked(o)));terms(o).forEach(t=>add('budget','Suggested term',t));
  return r}
@@ -1110,6 +1123,8 @@ document.addEventListener('click',e=>{for(const d of document.querySelectorAll('
  else if(a==='rpsug'){if(AI)rpSuggest(o);return}
  else if(a==='guide'){S.gOpen=!S.gOpen;renderGuide();if(S.gOpen)$('#g-ask')?.focus()}
  else if(a==='gask'){const q=($('#g-ask')?.value||'').trim();if(!q||!AI)return;gAsk(o,q);return}
+ else if(a==='dnote'){const n=S.notes[o.id]||{},d=(S.dec||{})[o.id],s2=scoreOne(o),rk=rankOf(o),q=callQs(o,s2,viewerSecs(o));
+  copy([`${o.name}: ${meta(o)}`,`Score ${r0(s2.total)} of 100${rk?`, rank ${rk.rank} of ${rk.n}`:''}`,`Decision: ${d?DECN[d]:'none yet'}`,`Grant size in mind: ${n.size||'–'}`,`Grant length: ${n.length||'–'}`,`Biggest concern: ${n.concern||'–'}`,`What would make us give more: ${n.justify||'–'}`,s2.flags.length?`Flags: ${s2.flags.map(f=>f.t).join('; ')}`:'',q.length?`Questions for the call:\n${q.map((x,i)=>`${i+1}. ${x}`).join('\n')}`:''].filter(Boolean).join('\n'),'Decision note copied')}
  else if(a==='gcheck'){if(!AI)return;gAsk(o,'Check my whole plan for mismatches',GCHECK);return}
  else if(a==='gostep'){S.step=+b.dataset.n;if(S.view==='apply')paint();else location.hash='apply'}
  else if(a==='rpask'){const q=($('#rp-ask')?.value||'').trim();if(!q||!AI)return;rpAsk(o,q);return}
