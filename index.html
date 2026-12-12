@@ -902,7 +902,7 @@ function helpContext(o){const keep=S.as;S.as='';let t;try{t=summaryText(o)}final
  const tips=[...new Set(STEPS.flatMap((x,i)=>stepTips(o,i+1).map(y=>typeof y==='string'?y:y.t)))];
  return (`Section the applicant is on: ${gTitle()}.\nMismatches the tool has found: ${tips.join(' ')||'none'}\n\n${t}`).slice(0,5800)}
 function gChatHTML(o){const H=(o.help||[]).slice(-3);
- return `<div class="gchat">${H.map(x=>`<p class="msg me"><span class="who">You</span>${esc(x.q)}</p><p class="msg ai"><span class="who">Guide (AI)</span>${esc(x.a||'Thinking…')}</p>`).join('')}
+ return `<div class="gchat">${H.map(x=>`<p class="msg me"><span class="who">You</span>${esc(x.q)}</p><p class="msg ai"><span class="who">Guide (AI)</span>${esc(x.a||'Thinking…').replace(/\*\*/g,'')}</p>`).join('')}
  ${AI?`<div class="gquick"><button data-a="gcheck">Check my whole plan for mismatches</button></div><div class="ask"><label class="sr" for="g-ask">Ask the guide</label><input id="g-ask" placeholder="Ask about this section"><button data-a="gask">Ask</button></div><p class="small">Your question and this profile go to Claude to answer.</p>`:'<p class="small">The AI part of the guide isn’t available right now. The tips above still work.</p>'}</div>`}
 function renderGuide(){const G=$('#guide');if(!G)return;if(SIDEOF[S.view]!=='org'){G.innerHTML='';return}
  const o=cur(),T=gTips(o),open=!!S.gOpen;
