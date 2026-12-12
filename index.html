@@ -198,6 +198,25 @@ ul.chk li button{min-height:36px;padding:4px 12px;font-size:14px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media print{.top,.banner,.formcol,.noprint,.side,.tools,.rowa,.lx,details.notes{display:none!important}.pg,.cmp{display:block}.live{position:static;max-height:none;overflow:visible;border:0;padding:0}.org{break-inside:avoid}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.chat{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 18px;display:grid;gap:10px;background:var(--soft)}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.45}
+.msg.bot{background:var(--bg);border:1px solid var(--line);justify-self:start;border-bottom-left-radius:4px}
+.msg.me{background:var(--ac);color:var(--on);justify-self:end;border-bottom-right-radius:4px}
+.msg.ai{background:var(--okb);border:1px solid var(--line);justify-self:start;border-bottom-left-radius:4px;white-space:pre-wrap}
+.msg .who{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:2px}
+.msg.me .who{color:inherit;opacity:.85}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:40px;font-size:14px;text-align:left;font-weight:500}
+.opts button b{margin-right:4px}
+.rpadd{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,.8fr) auto;gap:8px;align-items:end}
+.rpl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;background:var(--bg)}
+.grp{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.grp.critical{background:var(--badb);color:var(--bad)}.grp.specialist{background:var(--midb);color:var(--mid)}.grp.stable{background:var(--okb);color:var(--ok)}.grp.routine{border:1px solid var(--line);color:var(--mute)}
+.chatbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.qn{font-size:12px;color:var(--mute);display:block;margin-top:4px}
+.earlier summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ac);min-height:32px}
+@media(max-width:600px){.rpadd{grid-template-columns:1fr 1fr}.msg{max-width:100%}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -253,7 +272,7 @@ const MST=[['on track','On track'],['behind','Behind'],['done','Done']];
 const allSecs=()=>Object.fromEntries(SEC.map(s=>[s[0],true]));
 const someSecs=k=>Object.fromEntries(SEC.map(s=>[s[0],k.includes(s[0])]));
 
-function examples(){return [
+function examples(){return withHist([
 {id:'lab',name:'Example Research Lab',people:18,focus:'Alignment research',months:36,inCompare:true,funderType:'existing',
  problem:'We develop alignment methods for frontier models and train researchers to use them.',
  changed:'Models now complete multi-day agentic tasks, so oversight methods built for short tasks no longer hold.',
@@ -295,6 +314,11 @@ function examples(){return [
             {dev:'Labs build evaluations in-house',resp:'Shift to auditing lab evaluations',signal:'Two or more labs publish in-house results'}],
  decider:'Director',redirect:30,leaderResearch:40,
  managers:[{name:'Director',reports:3,room:1},{name:'Evaluations lead',reports:4,room:1},{name:'Methods lead',reports:2,room:1}],
+ rp:{goal:'a1',rolesDone:true,start:'0',mgr:{1:'1',2:'0',3:'0'},hist:[],ai:[],sug:[],roles:[
+  {id:'r1',name:'Evaluations lead',isNew:false,fte:1,s:{delivery:5,ops:4,strat:4,ext:4,comp:3,dep:4,spec:4,ramp:4,doc:2,backup:4,avail:4}},
+  {id:'r2',name:'Evaluation engineers',isNew:true,fte:3,s:{delivery:5,ops:3,strat:2,ext:2,comp:2,dep:3,spec:4,ramp:3,doc:2,backup:3,avail:4}},
+  {id:'r3',name:'Lab partnerships manager',isNew:true,fte:1,s:{delivery:4,ops:3,strat:4,ext:5,comp:3,dep:3,spec:3,ramp:3,doc:3,backup:4,avail:3}},
+  {id:'r4',name:'Security and compliance officer',isNew:true,fte:0.5,s:{delivery:3,ops:3,strat:2,ext:2,comp:5,dep:3,spec:4,ramp:2,doc:3,backup:5,avail:4}}]},
  ways:{roles:true,sow:true,onboarding:true,workflows:true},
  systems:{payroll:true,finance:true,compliance:true,legal:true,data:true},breaks:{},
  culture:'Decisions in a weekly leads meeting; anonymous concerns form reviewed by the director.',
@@ -399,7 +423,8 @@ function examples(){return [
  budget:{years:[3,4],staff:2.6,compute:3,ops:0.6,growth:0.5,hiring:0.3,other:0,otherNote:''},
  funders:[{name:'Funder B',secs:allSecs()}],
  pasted:{},updates:[]}
-]}
+])}
+const withHist=a=>{for(const o of a)if(o.rp&&!o.rp.hist.length)o.rp.hist=rpQs(o).filter(q=>q.k!=='done').map(q=>q.k);return a};
 
 function blankOrg(){return {id:uid(),status:'draft',name:'New organisation',people:'',focus:'',months:24,inCompare:false,funderType:'existing',problem:'',changed:'',funding:[],
  goals:[{id:uid(),desc:'',type:'evaluations',qty:'',unit:'',deadline:'',cost:'',milestone:'',mqty:'',user:'',link:''}],whyLarger:'',success:'',track:[],
@@ -413,7 +438,7 @@ const BLANK={funding:()=>({funder:'',amount:'',year:''}),goals:()=>({id:uid(),de
 
 function fresh(){return {v:1,orgs:examples(),sel:'lab',step:1,view:'home',mode:'org',as:'',
  weights:{output:1,track:1,evidence:1,adapt:1,ready:1,budget:1},
- rules:{leaderMax:50,mgmtShare:50,hireWeeks:12,hireStages:4,staffThreshold:10,growthShare:10,minMonths:24,flagMult:2,redirectFlag:80,neutral:50,
+ rules:{fteCost:0.2125,leaderMax:50,mgmtShare:50,hireWeeks:12,hireStages:4,staffThreshold:10,growthShare:10,minMonths:24,flagMult:2,redirectFlag:80,neutral:50,
   bench:[{unit:'lab evaluations',v:0.6},{unit:'papers',v:0.6},{unit:'fellows trained',v:20},{unit:'mentors',v:25},{unit:'teams supported',v:8},{unit:'countries briefed',v:1.2},{unit:'reports',v:2}]},
  notes:{ea:{size:'$8M',length:'24 months',concern:'Second lab evaluation slipped last cycle',justify:'Signed requests from two more labs'}}}}
 
@@ -462,6 +487,48 @@ function terms(o){const R=S.rules,t=total(o),wk=num((o.hiring||{}).weeks),nd=nee
  if(nd>0)out.push(`Grant length: at least ${R.minMonths} months (requested ${num(o.months)}${num(o.months)<R.minMonths?', too short':''}).`);
  return out}
 
+// readiness conversation: works back from one goal to the roles it needs
+// Scoring follows a critical role analysis: delivery impact x replacement risk, each question scored 1 to 5.
+const RUB={imp:[
+ ['delivery','Delivery impact','How much does this goal depend on the role?',['No direct effect on the goal','Minor contribution','Supports delivery indirectly','Leads a major part of delivery','The goal can’t be delivered without it']],
+ ['ops','Operational criticality','If the role sat empty for a month, what would happen?',['Nothing noticeable','Minor inconvenience','Some disruption, with workarounds','Major delays within days','Work stops immediately']],
+ ['strat','Strategic importance','How much does the role shape direction?',['Routine work','Carries out decisions made by others','Executes strategy, with some authority','Manages key strategic work','Sets direction and makes critical decisions']],
+ ['ext','External relationships','Does the role hold relationships outside the organisation?',['None','Minimal outside contact','Some contacts that could be handed over','Manages important relationships','Owns critical relationships that could be lost']],
+ ['comp','Compliance','Does the role carry legal or compliance duties?',['None','Minor compliance duties','Some compliance responsibilities','Manages critical compliance','Required by law, with severe consequences']],
+ ['dep','Dependency','How many other roles depend on this one?',['Work is mostly independent','A few roles depend on it','Some roles depend on it; manageable for a while','Several teams rely on it','Critical work stops without it']]],
+ risk:[
+ ['spec','Specialised knowledge','How rare are the skills?',['Basic skills, little training','Common skills, easy to find','Professional skills, learnable with training','Advanced expertise, years to develop','Highly specialised, rare skills']],
+ ['ramp','Time to competency','How long until a new person is fully effective?',['Under 1 month','1 to 3 months','3 to 6 months','6 to 12 months','12 months or more']],
+ ['doc','Work written down','Is the work of this role written down?',['Fully documented','Well documented, minor gaps','Some documentation, big gaps','Mostly in people’s heads','Only in one person’s head']],
+ ['backup','Internal backup','Could someone inside step in?',['Several people ready','Two or more could step in','One or two could cover with support','One person could cover the bare minimum','No one could step in, even briefly']],
+ ['avail','Talent outside','How hard is it to recruit for?',['Very easy','Fairly easy, many candidates','Moderate: a 3 to 6 month search','Hard: 6 months or more','Extremely hard to recruit']]]};
+const RPK=[...RUB.imp,...RUB.risk];
+const HIRE=[1,2,4.5,7.5,10],RAMP=[0.5,2,4.5,9,12];
+const GRP={critical:['Critical risk','Train a backup, write the work down, and plan succession.'],specialist:['Specialist role','Write the knowledge down and cross-train, so the work doesn’t rest on one person.'],stable:['Important but stable','Keep documentation and succession plans current.'],routine:['Routine role','Normal hiring and management.']};
+const RPSTART=[['-3','3 months before the grant starts'],['0','When the grant starts'],['3','3 months after the grant starts']];
+const rpBlank=()=>({goal:'',roles:[],rolesDone:false,start:'',mgr:{},hist:[],ai:[],sug:[]});
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+function rpRole(r,start){const s=r.s||{},imp=avg(RUB.imp.map(([k])=>num(s[k])).filter(Boolean)),risk=avg(RUB.risk.map(([k])=>num(s[k])).filter(Boolean)),full=RPK.every(([k])=>num(s[k])>0);
+ const g=imp>3&&risk>3?'critical':imp>3?'stable':risk>3?'specialist':'routine';
+ const ready=r.isNew&&num(s.avail)&&num(s.ramp)?num(start)+HIRE[num(s.avail)-1]+RAMP[num(s.ramp)-1]:null;
+ return {imp,risk,full,g,ready}}
+function rpQs(o){const rp=o.rp||rpBlank(),qs=[{k:'goal'}];if(!rp.goal)return qs;qs.push({k:'roles'});if(!rp.rolesDone)return qs;
+ rp.roles.forEach((r,i)=>RPK.forEach(([k],j)=>qs.push({k:`s.${i}.${k}`,i,key:k,j})));
+ const nw=rp.roles.map((r,i)=>[r,i]).filter(([r])=>r.isNew);
+ if(nw.length){qs.push({k:'start'});nw.forEach(([r,i])=>qs.push({k:`m.${i}`,i}))}
+ qs.push({k:'done'});return qs}
+function rpAns(rp,q){if(q.k==='goal')return rp.goal||'';if(q.k==='roles')return rp.rolesDone?'y':'';if(q.k==='start')return rp.start??'';if(q.k==='done')return '';
+ if(q.k.startsWith('s.'))return String(((rp.roles[q.i]||{}).s||{})[q.key]??'');if(q.k.startsWith('m.'))return String((rp.mgr||{})[q.i]??'');return ''}
+function rpLoad(o){const rp=o.rp,m={};rp.roles.forEach((r,i)=>{if(!r.isNew)return;const v=(rp.mgr||{})[i];if(v==null||v===''||v==='new')return;m[v]=(m[v]||0)+Math.ceil(num(r.fte)||1)});
+ return Object.entries(m).map(([k,n])=>{const mg=o.managers[+k]||{};return {name:mg.name||`Manager ${+k+1}`,n,room:num(mg.room)}})}
+function rpResult(o){const rp=o.rp;if(!rp||!rp.rolesDone||!rp.roles.length)return null;
+ const qs=rpQs(o),done=qs.every(q=>q.k==='done'||rpAns(rp,q)!=='');
+ const rows=rp.roles.map(r=>({r,...rpRole(r,rp.start)}));
+ const late=rows.filter(x=>x.ready!=null&&x.ready>=12&&num((x.r.s||{}).delivery)>=4);
+ const load=rpLoad(o).filter(x=>x.n>x.room);
+ const newFte=sum(rp.roles.filter(r=>r.isNew).map(r=>num(r.fte)||1));
+ return {g:o.goals.find(x=>x.id===rp.goal),rows,done,late,load,newFte,cost:newFte*(num(S.rules.fteCost)||0.2125)}}
+
 function groups(orgs){const g={};
  for(const o of orgs)for(const x of o.goals){const c=num(x.cost),q=num(x.qty),u=String(x.unit||'').trim().toLowerCase();if(!c||!q||!u)continue;(g[x.type+'|'+u]=g[x.type+'|'+u]||[]).push({o:o.id,g:x.id,v:q/c})}
  const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
@@ -487,6 +554,7 @@ function evalOrg(o,gs){
  const A=areas(o);
  f.ready=100*AREAS.reduce((a,[k])=>a+(A[k][0]==='ready'?1:A[k][0]==='funded'?0.5:0),0)/AREAS.length;
  if(!(o.ways||{}).roles&&!(o.ways||{}).workflows)flags.push({k:'ready',t:'New hires depend on the founder to learn the work'});
+ const rr=rpResult(o);if(rr&&rr.done){for(const x of rr.late)flags.push({k:'ready',t:`${x.r.name}: fully effective around month ${r0(x.ready)}, too late for the 12-month milestone`});for(const l of rr.load)flags.push({k:'ready',t:`${l.name} would take ${l.n} new reports, with room for ${l.room}`})}
  const t=total(o),l=linked(o);
  f.budget=t?Math.min(100,100*l/t):0;
  if(t-l>0.0001)flags.push({k:'budget',t:`${fm(t-l)} (${r0(100*(t-l)/t)}%) not tied to a goal or grant term`});
@@ -530,7 +598,8 @@ function stepHTML(o,n){
  if(n===4)h=`<h2>What the goals require</h2>${paste}${rep(o,'projects','projects','Add a project',(it,i)=>`Project ${i+1}`,(it,i,p)=>F(o,p+'.name','Project')+F(o,p+'.goal','Goal it serves',{t:'sel',o:gopts})+F(o,p+'.people','New people to hire',{t:'number'})+F(o,p+'.skills','Skills')+F(o,p+'.resources','Other resources, such as compute')+F(o,p+'.evidence','What shows it is needed',{t:'sel',o:EV})+F(o,p+'.spin','Could run outside the organisation as a spin-off',{t:'chk'}))}`;
  if(n===5)h=`<h2>Scenarios and willingness to change</h2>${paste}<p class="hint">Two or three.</p>${rep(o,'scenarios','scenarios','Add a scenario',(it,i)=>`Scenario ${i+1}`,(it,i,p)=>F(o,p+'.dev','Development',{w:1})+F(o,p+'.resp','What you would stop, start, or speed up',{w:1})+F(o,p+'.signal','Signal you watch for',{w:1}))}
  <div class="fg" style="margin-top:14px">${F(o,'decider','Who decides to change course')}${F(o,'redirect','Share of the plan that can be redirected within a few months',{t:'number',u:'%'})}</div>`;
- if(n===6)h=`<h2>Readiness to grow</h2>${paste}<div class="fg">${F(o,'leaderResearch','Leader’s time on research',{t:'number',u:'%'})}</div>
+ if(n===6)h=`<h2>Readiness to grow</h2><h3 class="sh" style="margin-top:4px">Plan the roles for one goal</h3><div class="chat" id="rpchat" aria-live="polite">${rpChatHTML(o)}</div>
+ <h3 class="sh">The rest of your readiness</h3>${paste}<div class="fg">${F(o,'leaderResearch','Leader’s time on research',{t:'number',u:'%'})}</div>
  <h3 class="sh">Managers</h3>${rep(o,'managers','managers','Add a manager',(it,i)=>it.name||`Manager ${i+1}`,(it,i,p)=>F(o,p+'.name','Role')+F(o,p+'.reports','Direct reports now',{t:'number'})+F(o,p+'.room','More they could take on',{t:'number'}))}
  <h3 class="sh">Written ways of working</h3><div class="cg">${WAYS.map(([k,l])=>F(o,'ways.'+k,l,{t:'chk'})).join('')}</div>
  <h3 class="sh">Systems in place</h3><div class="cg">${SYS.map(([k,l])=>F(o,'systems.'+k,l,{t:'chk'})).join('')}</div>
@@ -544,6 +613,86 @@ function stepHTML(o,n){
  <h3 class="sh">Split by category</h3><div class="fg">${F(o,'budget.staff','Staff',{t:'number',u:'$M'})}${F(o,'budget.compute','Compute',{t:'number',u:'$M'})}${F(o,'budget.ops','Operations',{t:'number',u:'$M'})}${F(o,'budget.growth','Growth support',{t:'number',u:'$M'})}${F(o,'budget.hiring','Hiring role',{t:'number',u:'$M'})}${F(o,'budget.other','Other',{t:'number',u:'$M'})}${F(o,'budget.otherNote','What “other” is for',{w:1})}</div>`;
  if(n===8)h=`<h2>Sharing</h2>${paste}<p class="hint">Exports for a funder include only its ticked sections.</p>${rep(o,'funders','funders','Add a funder',(it,i)=>it.name||`Funder ${i+1}`,(it,i,p)=>F(o,p+'.name','Funder',{w:1})+`<div class="cg f w">${SEC.map(([k,l])=>F(o,p+'.secs.'+k,l,{t:'chk'})).join('')}</div>`)}`;
  return h}
+
+// readiness conversation: rendering
+let AI=null;
+const grp=g=>`<span class="grp ${g}">${GRP[g][0]}</span>`;
+const mon=m=>m==null?'–':m<=0?'before the grant starts':`month ${r0(m)}`;
+function rpQText(o,q){const rp=o.rp;
+ if(q.k==='goal')return 'Let’s check whether your team can deliver one of your goals on time. Which goal should we start with?';
+ if(q.k==='roles'){const g=o.goals.find(x=>x.id===rp.goal);return `What roles does “${esc(g?g.desc:'this goal')}” need? List the roles you have now and the ones you’d hire. For each, say how many people’s time it takes.`}
+ if(q.k.startsWith('s.')){const r=rp.roles[q.i],[k,l,t]=RPK.find(x=>x[0]===q.key),imp=q.j<RUB.imp.length;
+  return `${q.j===0?`Now the <b>${esc(r.name)}</b>${r.isNew?' (a new hire)':''}. `:''}${esc(t)}<span class="qn">${imp?`Delivery impact ${q.j+1} of ${RUB.imp.length}`:`Replacement risk ${q.j-RUB.imp.length+1} of ${RUB.risk.length}`}: ${esc(l)}</span>`}
+ if(q.k==='start')return 'When could you start hiring for the new roles?';
+ if(q.k.startsWith('m.'))return `Who will manage the new <b>${esc(rp.roles[q.i].name)}</b>?`;
+ return ''}
+function rpAText(o,q,a){const rp=o.rp;
+ if(q.k==='goal'){const g=o.goals.find(x=>x.id===a);return g?g.desc:a}
+ if(q.k==='roles')return rp.roles.map(r=>`${r.name} (${num(r.fte)||1} ${(num(r.fte)||1)===1?'person':'people'}, ${r.isNew?'new hire':'have now'})`).join('; ');
+ if(q.k.startsWith('s.')){const it=RPK.find(x=>x[0]===q.key);return `${a} · ${it[3][+a-1]}`}
+ if(q.k==='start')return (RPSTART.find(x=>x[0]===a)||[0,a])[1];
+ if(q.k.startsWith('m.'))return a==='new'?'A manager we haven’t hired yet':(o.managers[+a]||{}).name||'Manager';
+ return a}
+function rpOpts(o,q){const rp=o.rp,B=(v,l)=>`<button type="button" data-a="rpa" data-q="${q.k}" data-v="${esc(v)}">${l}</button>`;
+ if(q.k==='goal')return o.goals.length?`<div class="opts">${o.goals.map(g=>B(g.id,`${esc(g.desc||'Untitled goal')}${g.deadline?` <span class="small">by ${esc(g.deadline)}</span>`:''}`)).join('')}</div>`:'<p class="small">Add a goal in step 2 first.</p>';
+ if(q.k==='roles')return `<div style="display:grid;gap:8px">${rp.roles.map((r,i)=>`<div class="rpl"><span>${esc(r.name)} · ${num(r.fte)||1} ${(num(r.fte)||1)===1?'person':'people'} · ${r.isNew?'new hire':'have now'}</span><button type="button" data-a="rpdel" data-i="${i}">Remove</button></div>`).join('')}
+  <div class="rpadd"><label class="f" for="rp-name"><span>Role</span><input id="rp-name" placeholder="Evaluation engineer"></label><label class="f" for="rp-new"><span>Status</span><select id="rp-new"><option value="new">New hire</option><option value="have">Have now</option></select></label><label class="f" for="rp-fte"><span>People</span><input id="rp-fte" type="number" inputmode="decimal" step="any" value="1"></label><button type="button" data-a="rpadd">Add role</button></div>
+  ${(rp.sug||[]).length?`<p class="small" style="margin:4px 0 0">Suggested by the guide. Add the ones that fit.</p><div class="opts">${rp.sug.map((x,i)=>`<button type="button" data-a="rpsugadd" data-i="${i}" title="${esc(x.why)}">+ ${esc(x.name)} <span class="small">${num(x.fte)||1} · ${x.isNew?'new':'have now'}</span></button>`).join('')}</div>`:''}
+  <div class="chatbar">${AI?'<button type="button" data-a="rpsug">Suggest roles</button>':''}<button type="button" class="p" data-a="rpdone"${rp.roles.length?'':' disabled'}>That’s all the roles</button></div></div>`;
+ if(q.k.startsWith('s.')){const it=RPK.find(x=>x[0]===q.key);return `<div class="opts">${it[3].map((l,i)=>B(i+1,`<b>${i+1}</b>${esc(l)}`)).join('')}</div>`}
+ if(q.k==='start')return `<div class="opts">${RPSTART.map(([v,l])=>B(v,l)).join('')}</div>`;
+ if(q.k.startsWith('m.'))return `<div class="opts">${o.managers.map((m,i)=>B(i,`${esc(m.name||`Manager ${i+1}`)} <span class="small">${num(m.reports)} reports, room for ${num(m.room)}</span>`)).join('')}${B('new','A manager we haven’t hired yet')}</div>`;
+ return ''}
+function rpResultHTML(o){const R=rpResult(o);if(!R)return '';
+ return `<p>Here’s what it takes to deliver <b>${esc(R.g?R.g.desc:'this goal')}</b>.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Status</th><th>Impact</th><th>Risk</th><th>Group</th><th>Fully effective</th></tr></thead><tbody>
+ ${R.rows.map(x=>`<tr><td>${esc(x.r.name)}</td><td>${x.r.isNew?`New, ${num(x.r.fte)||1}`:'Have now'}</td><td>${x.imp.toFixed(1)}</td><td>${x.risk.toFixed(1)}</td><td>${grp(x.g)}</td><td>${x.r.isNew?mon(x.ready):'now'}</td></tr>`).join('')}</tbody></table></div>
+ <ul class="pl">${R.rows.filter(x=>x.g!=='routine').map(x=>`<li><b>${esc(x.r.name)}:</b> ${x.g==='critical'&&x.r.isNew?'Start hiring early, and name who covers the work until the new person is up to speed.':GRP[x.g][1]}</li>`).join('')}
+ ${R.late.map(x=>`<li><b>Timing:</b> the ${esc(x.r.name.toLowerCase())} would be fully effective around ${mon(x.ready)}, but the 12-month milestone (${esc(R.g?R.g.milestone:'')}) depends on them. Start hiring earlier, contract the work for the first months, or move the milestone.</li>`).join('')}
+ ${R.load.map(l=>`<li><b>Management:</b> ${esc(l.name)} would take ${l.n} new reports, with room for ${l.room}. Add a team lead or spread the new roles.</li>`).join('')}
+ ${R.newFte?`<li><b>Cost:</b> ${fx(R.newFte)} new people, about ${fm(R.cost)} a year at ${fm(num(S.rules.fteCost)||0.2125)} per person.</li>`:''}</ul>
+ <p class="small">This is now part of your profile. Funders see a summary under Readiness to grow.</p>`}
+function rpChatHTML(o){if(!o.rp)o.rp=rpBlank();const rp=o.rp,qs=rpQs(o),out=[];
+ const bot=t=>`<div class="msg bot"><span class="who">Readiness guide</span>${t}</div>`,me=t=>`<div class="msg me"><span class="who">You</span>${t}</div>`;
+ const ai=n=>(rp.ai||[]).filter(x=>x.at===n).map(x=>me(esc(x.q))+`<div class="msg ai"><span class="who">Readiness guide (AI)</span>${esc(x.a||'Thinking…')}</div>`).join('');
+ const N=qs.filter(q=>q.k!=='done'&&rpAns(rp,q)!=='').length,aiB=k=>k<N?ai(k):'';
+ let n=0,now=null;const pairs=[aiB(0)];
+ for(const q of qs){const a=rpAns(rp,q);if(q.k==='done'||a===''){now=q;break}n++;
+  if(q.k.startsWith('s.')){const r=rp.roles[q.i],x=rpRole(r,rp.start);if(x.full){if(q.j===0)pairs.push(bot(`Scores for the <b>${esc(r.name)}</b>${r.isNew?' (a new hire)':''}.`)+me(`Impact ${x.imp.toFixed(1)} · risk ${x.risk.toFixed(1)} · ${GRP[x.g][0]}`)+aiB(n));else if(aiB(n))pairs.push(aiB(n));continue}}
+  pairs.push(bot(rpQText(o,q))+me(esc(rpAText(o,q,a)))+aiB(n))}
+ const keep=now&&now.k==='done'?0:4,old=pairs.slice(0,Math.max(0,pairs.length-keep)).join(''),recent=pairs.slice(Math.max(0,pairs.length-keep)).join('');
+ if(old)out.push(`<details class="earlier"><summary>${now&&now.k==='done'?'Show the conversation':'Show earlier answers'}</summary><div style="display:grid;gap:10px;margin-top:10px">${old}</div></details>`);
+ out.push(recent);
+ if(now&&now.k==='done')out.push(`<div class="msg bot now" style="max-width:100%"><span class="who">Readiness guide</span>${rpResultHTML(o)}</div>`);
+ else if(now)out.push(`<div class="msg bot now" style="max-width:100%"><span class="who">Readiness guide</span>${rpQText(o,now)}<div style="margin-top:10px">${rpOpts(o,now)}</div></div>`);
+ out.push(ai(N));
+ const bar=`<div class="chatbar">${(rp.hist||[]).length?'<button type="button" data-a="rpundo">Undo last answer</button>':''}${n||rp.roles.length?'<button type="button" data-a="rpreset">Start over</button>':''}</div>`;
+ const ask=AI?`<div class="ask"><label class="f" for="rp-ask"><span>Ask the guide in your own words</span><input id="rp-ask" placeholder="What should we fix first?"></label><button type="button" data-a="rpask" style="align-self:end">Ask</button></div>`:'<p class="small">The guide asks set questions here. On the claude.ai version of this page it can also answer questions in your own words.</p>';
+ return out.join('')+bar+ask}
+function rpSummaryHTML(o){const R=rpResult(o);if(!R||!R.done)return '';
+ return `<h3 style="margin-top:14px">Roles for ${esc(R.g?R.g.desc:'one goal')}</h3><div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Status</th><th>Group</th><th>Fully effective</th></tr></thead><tbody>
+ ${R.rows.map(x=>`<tr><td>${esc(x.r.name)}</td><td>${x.r.isNew?`New, ${num(x.r.fte)||1}`:'Have now'}</td><td>${grp(x.g)}</td><td>${x.r.isNew?mon(x.ready):'now'}</td></tr>`).join('')}</tbody></table></div>
+ <p class="kv">${R.newFte?`${fx(R.newFte)} new people, about ${fm(R.cost)} a year. `:''}${R.late.length?`${R.late.length} role${R.late.length>1?'s':''} would not be fully effective before the 12-month milestone. `:'New roles would be in place before the 12-month milestone. '}${R.load.length?`${list(R.load.map(l=>l.name))} would take more new reports than they have room for.`:''}</p>`}
+const RPSYS='You are an operations adviser inside a grant application tool for AI safety organisations. You help an organisation see which roles, people and systems it needs to deliver a goal it has promised a funder. You use critical role analysis: each role is scored 1 to 5 for delivery impact (delivery, operational criticality, strategic importance, external relationships, compliance, dependency) and replacement risk (specialised knowledge, time to competency, work written down, internal backup, talent outside). High impact and high risk means a critical-risk role. Write plain English in under 120 words, with concrete next steps such as hiring early, training a backup, writing the work down, contracting out, or automating. Use only the facts given. If something you need is missing, ask one short question.';
+function rpContext(o){const rp=o.rp,g=o.goals.find(x=>x.id===rp.goal),L=[`Organisation: ${o.name}, ${num(o.people)} staff. Focus: ${o.focus||'not given'}. Grant requested: ${fm(total(o))} over ${num(o.months)} months.`];
+ if(g)L.push(`Goal: ${g.desc} (${g.qty} ${g.unit} by ${g.deadline}, costs ${fm(g.cost)}). 12-month milestone: ${g.milestone}.`);
+ const pr=o.projects.filter(p=>p.goal===rp.goal);if(pr.length)L.push('Projects for this goal: '+pr.map(p=>`${p.name} (${num(p.people)} new people; skills: ${p.skills||'not given'})`).join('; ')+'.');
+ if(o.managers.length)L.push('Managers: '+o.managers.map(m=>`${m.name} (${num(m.reports)} reports, room for ${num(m.room)} more)`).join('; ')+'.');
+ const h=o.hiring||{};L.push(`Hiring in the last 12 months: ${num(h.filled)} of ${num(h.tried)} roles filled, ${num(h.weeks)} weeks from posting to contract, run by ${h.owner||'nobody named'}.`);
+ rp.roles.forEach(r=>{const x=rpRole(r,rp.start),s=r.s||{};L.push(`Role: ${r.name} (${r.isNew?'new hire':'have now'}, ${num(r.fte)||1} people). Scores: ${RPK.filter(([k])=>s[k]).map(([k,l])=>`${l} ${s[k]}`).join(', ')||'not scored yet'}.${x.full?` Group: ${GRP[x.g][0]}.`:''}${x.ready!=null?` Fully effective around ${mon(x.ready)} of the grant.`:''}`)});
+ return L.join('\n')}
+async function rpAsk(o,q){const rp=o.rp,x={at:rpQs(o).filter(z=>z.k!=='done'&&rpAns(rp,z)!=='').length,q,a:''};rp.ai=rp.ai||[];rp.ai.push(x);const redraw=()=>{const c=$('#rpchat');if(c)c.innerHTML=rpChatHTML(o)};redraw();
+ try{const r=await AI(`${RPSYS}\n\nWhat we know:\n${rpContext(o)}\n\nQuestion from the organisation: ${q}`,{cache:false,onText:({text})=>{x.a=text;redraw()}});x.a=r.text||x.a}
+ catch(e){if(e&&e.code==='not_granted'){AI=null;x.a='The AI guide isn’t available here.'}else x.a=e&&e.code==='rate_limited'?'The guide is busy. Try again in a minute.':'The guide couldn’t answer just now.'}
+ redraw();save()}
+async function rpSuggest(o){const rp=o.rp,p=`${RPSYS}\n\nWhat we know:\n${rpContext(o)}\n\nSuggest up to 6 roles this goal needs that are not already listed: roles the organisation probably has now, and new hires. Reply with JSON only, no other text, in this shape: {"roles":[{"name":"short role title","isNew":true,"fte":1,"why":"under 15 words"}]}`;
+ toast('Asking the guide for roles…');
+ try{let v;if(typeof AI.json==='function')v=await AI.json(p,{modelTier:'default'});else{const t=(await AI(p,{modelTier:'default'})).text;v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+  const have=new Set(rp.roles.map(r=>r.name.toLowerCase()));
+  rp.sug=((v&&v.roles)||[]).slice(0,6).map(x=>({name:String(x.name||'').slice(0,60),isNew:!!x.isNew,fte:num(x.fte)||1,why:String(x.why||'').slice(0,140)})).filter(x=>x.name&&!have.has(x.name.toLowerCase()));
+  if(!rp.sug.length)toast('No new roles suggested')}
+ catch(e){if(e&&e.code==='not_granted')AI=null;toast(e&&e.code==='rate_limited'?'The guide is busy. Try again in a minute.':'The guide couldn’t suggest roles just now.')}
+ paint();save()}
 
 // profile panel
 const badge=s=>`<span class="bd ${s}">${STN[s]}</span>`;
@@ -581,6 +730,7 @@ function liveHTML(o,mode){
   <p class="kv">${o.decider?`${esc(o.decider)} decides.`:'No named decision-maker.'} ${num(o.redirect)}% of the plan can be redirected within a few months.</p>`)}
  ${sec('ready',6,`Readiness to grow ${tag('assumption')}`,`
   ${AREAS.map(([k,l])=>`<div class="area"><b>${l}</b>${badge(A[k][0])}<p>${esc(A[k][1])}</p></div>`).join('')}
+  ${rpSummaryHTML(o)}
   <p class="kv" style="margin-top:8px"><b>Culture</b> (not scored): ${esc(o.culture)||'–'}</p>
   <h3 style="margin-top:14px">Capacity</h3>
   ${hbar('New people the projects need',cap.nd,Math.max(cap.nd,cap.rm,cap.fl))}${hbar('More people current managers can take on',cap.rm,Math.max(cap.nd,cap.rm,cap.fl),cap.rm<=cap.fl?'tight':'')}${hbar('Roles filled in the last 12 months',cap.fl,Math.max(cap.nd,cap.rm,cap.fl),cap.fl<=cap.rm?'tight':'')}
@@ -670,7 +820,7 @@ const INSTR=['Tell funders what you work on and what has changed in AI since you
  'Show what you promised in earlier grants, from any funder, and what you delivered. A new funder can’t see this anywhere else. Skip it only if this is your first grant.',
  'List the projects your goals need, the new people to hire for each, and what shows each project is needed.',
  'Name two or three developments in AI that would change your plan, and what you would do about each.',
- 'Funders look at whether you can absorb more money: your managers’ room for new people, how fast you hire, and your systems.',
+ 'Funders look at whether you can absorb more money. Start with the conversation: it works back from one goal to the roles you need and when they’d be ready. Then fill in your managers, hiring, and systems.',
  'Give the total by year and split it by category. Goal costs, growth support, and the hiring role should add up to the total.',
  'Choose which sections each funder may see. You can change this after you submit.'];
 function completion(o){const g=o.goals||[],pr=o.projects||[];return [
@@ -720,6 +870,7 @@ function viewAssumptions(){const R=S.rules;
  <h2>Readiness rules</h2><div class="fg">${rule('leaderMax','Leadership is ready if the leader spends at most','% on research')}${rule('mgmtShare','Management is ready if extra room covers at least','% of new people')}${rule('hireWeeks','Hiring is ready within','weeks')}${rule('hireStages','and at most','selection stages')}</div>
  <p class="hint" style="margin-top:10px">Written ways of working: both role descriptions and workflows is ready, one is partly ready. Systems: two or more missing is not ready. Culture is not scored.</p>
  <h2 class="sh">Grant terms</h2><div class="fg">${rule('staffThreshold','Full-time hiring role from','staff')}${rule('growthShare','Growth support share','% of request')}${rule('minMonths','Minimum grant length when new roles are planned','months')}</div>
+ <h2 class="sh">Readiness conversation</h2><p class="hint">Roles are scored with a critical role analysis: six delivery-impact questions and five replacement-risk questions, each 1 to 5. Above 3 on both is critical risk; above 3 on impact only is important but stable; above 3 on risk only is a specialist role. A new role is fully effective after the hiring time plus the time to competency. Hiring time from the talent score: ${HIRE.map((m,i)=>`${i+1} = ${m} months`).join(', ')}. Time to competency: ${RAMP.map((m,i)=>`${i+1} = ${m} months`).join(', ')}. The 12-month milestone is flagged when a role with delivery impact of 4 or 5 is not fully effective before month 12.</p><div class="fg">${rule('fteCost','Cost of one new person','$M a year')}</div><p class="hint" style="margin-top:10px">$212,500 a year is the median budget per staff member across 61 AI safety organisations on grantmaking.ai.</p>
  <h2 class="sh">Flags and scoring</h2><div class="fg">${rule('flagMult','Flag output promises above','× the benchmark')}${rule('redirectFlag','Flag a redirectable share above','%')}${rule('neutral','Track record score for first-time applicants','of 100')}</div>
  <h2 class="sh">Output benchmarks</h2><p class="hint">Usual output per $1M. Placeholders.</p>
  ${R.bench.map((b,i)=>`<div class="item"><div class="fg"><label class="f" for="b-${i}-u"><span>Unit</span><input id="b-${i}-u" data-b="${i}.unit" value="${esc(b.unit)}"></label><label class="f" for="b-${i}-v"><span>Per $1M</span><input id="b-${i}-v" type="number" inputmode="decimal" step="any" data-b="${i}.v" value="${esc(b.v)}"></label><div class="f"><span>&nbsp;</span><button data-a="delbench" data-i="${i}">Remove</button></div></div></div>`).join('')}
@@ -740,6 +891,7 @@ function rowsFor(o){const secs=secsFor(o),r=[],add=(s,f,v)=>{if(secs.includes(s)
  o.projects.forEach(p=>add('req',p.name,`${num(p.people)} new people; ${EVN[p.evidence]||''}`));
  o.scenarios.forEach(s=>add('scen',s.dev,`${s.resp}; signal: ${s.signal||'none named'}`));add('scen','Who decides',o.decider||'none named');add('scen','Redirectable share',num(o.redirect)+'%');
  const A=areas(o);AREAS.forEach(([k,l])=>add('ready',l,`${STN[A[k][0]]}. ${A[k][1]}`));add('ready','Capacity',capacity(o).text);
+ {const R=rpResult(o);if(R&&R.done)R.rows.forEach(x=>add('ready',`Role for ${R.g?R.g.desc:'goal'}: ${x.r.name}`,`${x.r.isNew?`new, ${num(x.r.fte)||1} people`:'have now'}; impact ${x.imp.toFixed(1)}, risk ${x.risk.toFixed(1)}; ${GRP[x.g][0]}; fully effective ${x.r.isNew?mon(x.ready):'now'}`))}
  add('budget','Total request',fm(total(o)));add('budget','Tied to goals, growth support, or hiring',fm(linked(o)));terms(o).forEach(t=>add('budget','Suggested term',t));
  return r}
 const fname=s=>String(s||'profile').replace(/[^A-Za-z0-9 ._-]+/g,'').trim().replace(/\s+/g,' ')||'profile';
@@ -778,6 +930,15 @@ document.addEventListener('input',e=>{const t=e.target;
  save()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,o=cur();
  if(a==='step'){S.step=+b.dataset.n;paint()}
+ else if(a==='rpa'){const rp=o.rp,k=b.dataset.q,v=b.dataset.v;if(k==='goal')rp.goal=v;else if(k==='start')rp.start=v;else if(k.startsWith('s.')){const [,i,key]=k.split('.');(rp.roles[+i].s=rp.roles[+i].s||{})[key]=+v}else if(k.startsWith('m.'))(rp.mgr=rp.mgr||{})[k.split('.')[1]]=v;(rp.hist=rp.hist||[]).push(k);paint();$('#rpchat .now')?.scrollIntoView({block:'nearest'})}
+ else if(a==='rpadd'){const nm=($('#rp-name')?.value||'').trim();if(!nm){toast('Name the role first');$('#rp-name')?.focus();return}o.rp.roles.push({id:uid(),name:nm.slice(0,60),isNew:$('#rp-new').value==='new',fte:num($('#rp-fte').value)||1,s:{}});paint();$('#rp-name')?.focus()}
+ else if(a==='rpdel'){o.rp.roles.splice(+b.dataset.i,1);paint()}
+ else if(a==='rpsugadd'){const x=o.rp.sug.splice(+b.dataset.i,1)[0];if(x)o.rp.roles.push({id:uid(),name:x.name,isNew:x.isNew,fte:x.fte,s:{}});paint()}
+ else if(a==='rpdone'){if(!o.rp.roles.length)return;o.rp.rolesDone=true;o.rp.sug=[];(o.rp.hist=o.rp.hist||[]).push('roles');paint();$('#rpchat .now')?.scrollIntoView({block:'nearest'})}
+ else if(a==='rpundo'){const rp=o.rp,k=(rp.hist||[]).pop();if(!k)return;if(k==='goal')rp.goal='';else if(k==='roles')rp.rolesDone=false;else if(k==='start')rp.start='';else if(k.startsWith('s.')){const [,i,key]=k.split('.');if(rp.roles[+i]&&rp.roles[+i].s)delete rp.roles[+i].s[key]}else if(k.startsWith('m.'))delete (rp.mgr||{})[k.split('.')[1]];paint()}
+ else if(a==='rpreset'){if(!arm(b,'rpreset','Click again to start over'))return;o.rp=rpBlank();paint()}
+ else if(a==='rpsug'){if(AI)rpSuggest(o);return}
+ else if(a==='rpask'){const q=($('#rp-ask')?.value||'').trim();if(!q||!AI)return;rpAsk(o,q);return}
  else if(a==='mode'){S.mode=b.dataset.m;paint()}
  else if(a==='otab'){S.otab=b.dataset.t;paint()}
  else if(a==='dec'){S.dec=S.dec||{};S.dec[o.id]=S.dec[o.id]===b.dataset.d?'':b.dataset.d;paint()}
@@ -806,11 +967,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='toweights'){e.preventDefault();$('#wh').scrollIntoView({block:'start'});return}
  else if(a==='closesheet'){$('#sheet').classList.remove('on');return}
  save()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on');if(e.key==='Enter'&&(e.target.id==='rp-name'||e.target.id==='rp-fte')){e.preventDefault();document.querySelector('[data-a=rpadd]')?.click()}if(e.key==='Enter'&&e.target.id==='rp-ask'){e.preventDefault();document.querySelector('[data-a=rpask]')?.click()}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){S.view=h;paint();window.scrollTo(0,0);save()}});
 
 function start(d){S=d&&d.orgs?d:(stored()||fresh());const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'home';if(!S.orgs.length)S=fresh();paint()}
-if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});window.claude.use('sample').then(x=>{AI=x||null;if(AI&&S&&S.view==='profile')paint()}).catch(()=>{})}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
