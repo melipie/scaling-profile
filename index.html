@@ -211,9 +211,9 @@ function examples(){return [
 {id:'lab',name:'Example Research Lab',people:18,focus:'Alignment research',months:36,inCompare:true,funderType:'existing',
  problem:'We develop alignment methods for frontier models and train researchers to use them.',
  changed:'Models now complete multi-day agentic tasks, so oversight methods built for short tasks no longer hold.',
- funding:[{funder:'Funder A',amount:1.8,year:2024}],
+ funding:[{funder:'Funder A',amount:1.8,year:2024},{funder:'Funder C',amount:1.2,year:2025},{funder:'Individual donors',amount:0.4,year:2025}],
  goals:[{id:'l1',desc:'10 papers or methods',type:'research papers or methods',qty:10,unit:'papers',deadline:'2029-12-31',cost:15,milestone:'3 papers published',mqty:3,user:'Alignment teams at frontier labs test the methods on their models',link:''},
-        {id:'l2',desc:'Train 50 researchers',type:'training or field-building',qty:50,unit:'researchers trained',deadline:'2029-12-31',cost:5,milestone:'15 researchers trained',mqty:15,user:'Graduates join safety teams at labs and nonprofits',link:''}],
+        {id:'l2',desc:'Train 50 fellows',type:'training or field-building',qty:50,unit:'fellows trained',deadline:'2029-12-31',cost:5,milestone:'15 fellows trained',mqty:15,user:'Graduates join safety teams at labs and nonprofits',link:''}],
  whyLarger:'Both agendas need a second team to run experiments in parallel.',
  success:'Methods tested by at least two lab safety teams; 40 of 50 trainees in safety roles a year later.',
  track:[],
@@ -237,7 +237,7 @@ function examples(){return [
 {id:'ea',name:'Example Evals Org A',people:12,focus:'Evaluations',months:24,inCompare:true,funderType:'existing',
  problem:'We run dangerous-capability evaluations for frontier labs before release and publish the methods.',
  changed:'Two more labs now release frontier models, and one government has proposed mandatory pre-release testing.',
- funding:[{funder:'Funder A',amount:3.2,year:2024}],
+ funding:[{funder:'Funder A',amount:1.1,year:2024},{funder:'Funder C',amount:0.9,year:2025},{funder:'Evaluation contracts with labs',amount:0.5,year:2025}],
  goals:[{id:'a1',desc:'Evaluations for 4 frontier labs',type:'evaluations',qty:4,unit:'lab evaluations',deadline:'2028-12-31',cost:6,milestone:'2 lab evaluations',mqty:2,user:'Lab safety teams set deployment safeguards',link:'https://example.org/letters'},
         {id:'a2',desc:'2 open evaluation methods',type:'research papers or methods',qty:2,unit:'papers',deadline:'2028-12-31',cost:2.5,milestone:'1 method published',mqty:1,user:'Other evaluators reuse the methods',link:''}],
  whyLarger:'Labs ask for more evaluations than the current team can run in a year.',
@@ -263,7 +263,7 @@ function examples(){return [
 {id:'eb',name:'Example Evals Org B',people:8,focus:'Evaluations',months:24,inCompare:true,funderType:'new',
  problem:'We evaluate frontier models for dangerous capabilities.',
  changed:'More labs release frontier models each year.',
- funding:[],
+ funding:[{funder:'Funder D',amount:0.8,year:2025},{funder:'Manifund regrantors',amount:0.15,year:2025}],
  goals:[{id:'b1',desc:'8 lab evaluations',type:'evaluations',qty:8,unit:'lab evaluations',deadline:'2028-12-31',cost:5,milestone:'1 lab evaluation',mqty:1,user:'Labs decide whether to release models',link:''},
         {id:'b2',desc:'1 open method',type:'research papers or methods',qty:1,unit:'papers',deadline:'2028-12-31',cost:1.5,milestone:'Method drafted',mqty:0,user:'Other evaluators',link:''}],
  whyLarger:'We want to cover every frontier lab.',success:'Evaluations delivered.',
@@ -286,13 +286,13 @@ function examples(){return [
  problem:'We brief officials on AI risk so that new rules include testing and incident reporting.',
  changed:'Six countries have opened consultations on frontier AI rules since our last grant.',
  funding:[{funder:'Funder A',amount:1.5,year:2023},{funder:'Funder C',amount:0.6,year:2024}],
- goals:[{id:'p1',desc:'Briefings for officials in 6 countries',type:'policy engagement',qty:6,unit:'countries briefed',deadline:'2029-12-31',cost:4,milestone:'2 countries briefed',mqty:2,user:'Officials draft AI rules using the briefings',link:'https://example.org/requests'},
-        {id:'p2',desc:'3 public reports',type:'policy engagement',qty:3,unit:'reports',deadline:'2029-12-31',cost:1.2,milestone:'1 report',mqty:1,user:'Policy staff cite the findings in consultations',link:''}],
+ goals:[{id:'p1',desc:'Briefings for officials in 6 countries',type:'policy engagement',qty:6,unit:'countries briefed',deadline:'2029-12-31',cost:10,milestone:'2 countries briefed',mqty:2,user:'Officials draft AI rules using the briefings',link:'https://example.org/requests'},
+        {id:'p2',desc:'3 public reports',type:'policy engagement',qty:3,unit:'reports',deadline:'2029-12-31',cost:2.5,milestone:'1 report',mqty:1,user:'Policy staff cite the findings in consultations',link:''}],
  whyLarger:'Each country needs a staff member who follows its process full time.',
  success:'Testing or incident reporting included in rules drafted in at least three countries.',
  track:[],
- projects:[{name:'Country briefings',goal:'p1',people:3,skills:'Policy, languages',resources:'Travel',evidence:'outside',spin:false},
-           {name:'Reports',goal:'p2',people:2,skills:'Research, writing',resources:'Editing',evidence:'results',spin:false}],
+ projects:[{name:'Country briefings',goal:'p1',people:8,skills:'Policy, languages',resources:'Travel',evidence:'outside',spin:false},
+           {name:'Reports',goal:'p2',people:3,skills:'Research, writing',resources:'Editing',evidence:'results',spin:false}],
  scenarios:[{dev:'A major AI incident',resp:'Brief officials on incident response first',signal:'Incident reports from labs or regulators'},
             {dev:'Rules stall in two target countries',resp:'Move briefings to countries with active processes',signal:'Bills withdrawn or delayed'}],
  decider:'Director',redirect:50,leaderResearch:30,
@@ -303,8 +303,55 @@ function examples(){return [
  hiring:{tried:6,filled:5,weeks:9,stages:3,owner:'Dedicated recruiter',trials:true},
  tasks:[{task:'Monitoring consultations',share:15,status:'ai'},{task:'Translation',share:10,status:'could'}],
  aiPolicy:'AI tools allowed for monitoring and translation; briefings reviewed by staff.',
- budget:{years:[2,2,2],staff:4,compute:0.2,ops:1,growth:0.5,hiring:0.3,other:0,otherNote:''},
+ budget:{years:[4.6,5,5],staff:10.5,compute:0.2,ops:1.8,growth:1.5,hiring:0.6,other:0,otherNote:''},
  funders:[{name:'Funder A',secs:allSecs()},{name:'Funder C',secs:allSecs()}],
+ pasted:{},updates:[]},
+{id:'fb',name:'Example Fellowship Programme',people:10,focus:'Field-building',months:36,inCompare:true,funderType:'existing',
+ problem:'We run three-month research fellowships that move strong researchers from other fields into AI safety roles.',
+ changed:'Labs and AI security institutes now hire evaluators and control researchers in numbers they did not two years ago.',
+ funding:[{funder:'Funder A',amount:2.1,year:2024},{funder:'Funder C',amount:0.7,year:2025}],
+ goals:[{id:'f1',desc:'240 fellows complete the programme',type:'training or field-building',qty:240,unit:'fellows trained',deadline:'2029-12-31',cost:11,milestone:'70 fellows trained',mqty:70,user:'Fellows join safety teams at labs, institutes, and nonprofits',link:'https://example.org/placements'},
+        {id:'f2',desc:'Mentor network of 60 senior researchers',type:'training or field-building',qty:60,unit:'mentors',deadline:'2029-12-31',cost:3,milestone:'25 mentors active',mqty:25,user:'Mentors supervise fellows’ projects',link:''}],
+ whyLarger:'Qualified applicants outnumber our places about four to one.',
+ success:'80% of fellows in safety roles a year after the programme.',
+ track:[{goal:'Fellows trained',projected:60,delivered:58,reason:'Two fellows left mid-cohort for lab jobs'}],
+ projects:[{name:'Fellowship cohorts',goal:'f1',people:6,skills:'Programme management, research mentoring',resources:'Office space, compute credits',evidence:'outside',spin:false},
+           {name:'Mentor programme',goal:'f2',people:2,skills:'Community management',resources:'Mentor stipends',evidence:'results',spin:false}],
+ scenarios:[{dev:'Much faster capability progress',resp:'Shorten cohorts and focus on evaluations and control',signal:'Labs ask for different skills in their hiring calls'},
+            {dev:'Labs cut hiring of junior researchers',resp:'Place more fellows at institutes and policy bodies',signal:'Placement rate below 60% for one cohort'}],
+ decider:'Programme director',redirect:35,leaderResearch:15,
+ managers:[{name:'Programme director',reports:4,room:2},{name:'Operations lead',reports:3,room:2},{name:'Research lead',reports:2,room:2}],
+ ways:{roles:true,sow:true,onboarding:true,workflows:true},
+ systems:{payroll:true,finance:true,compliance:true,legal:true,data:true},breaks:{},
+ culture:'Weekly team review; anonymous feedback after every cohort.',
+ hiring:{tried:7,filled:6,weeks:8,stages:3,owner:'Operations lead',trials:true},
+ tasks:[{task:'Screening applications',share:15,status:'ai'},{task:'Scheduling mentors',share:5,status:'could'}],
+ aiPolicy:'AI tools help sort applications; a person reads every one.',
+ budget:{years:[4.5,5.5,6],staff:8.5,compute:0.8,ops:4.7,growth:1.5,hiring:0.5,other:0,otherNote:''},
+ funders:[{name:'Funder A',secs:allSecs()},{name:'Funder B',secs:allSecs()}],
+ pasted:{},updates:[]},
+{id:'io',name:'Example Safety Tools Org',people:6,focus:'Tools and infrastructure',months:24,inCompare:true,funderType:'existing',
+ problem:'We run a shared compute and tooling platform so small safety teams can experiment on large open-weight models.',
+ changed:'Open-weight models now trail closed ones by months, so more teams could do useful safety work if they had compute.',
+ funding:[{funder:'Funder B',amount:0.6,year:2025}],
+ goals:[{id:'t1',desc:'Platform used by 40 research teams',type:'tools or infrastructure',qty:40,unit:'teams supported',deadline:'2028-12-31',cost:6.2,milestone:'15 teams supported',mqty:15,user:'Small safety teams run interpretability and evaluation experiments',link:''}],
+ whyLarger:'55 teams are on the waitlist and we can support 12.',
+ success:'40 teams active; 10 published results that used the platform.',
+ track:[{goal:'Teams supported',projected:10,delivered:12,reason:'Two teams shared one allocation'}],
+ projects:[{name:'Platform engineering',goal:'t1',people:4,skills:'Infrastructure engineering, security',resources:'GPU contracts',evidence:'results',spin:false},
+           {name:'User support',goal:'t1',people:2,skills:'Research engineering',resources:'Documentation',evidence:'own',spin:false}],
+ scenarios:[{dev:'Compute prices fall sharply',resp:'Support more teams on the same budget',signal:'GPU-hour prices drop 30% in a year'},
+            {dev:'A frontier lab opens its own access programme for researchers',resp:'Focus on teams that programme leaves out',signal:'Access programme announced'}],
+ decider:'Founder',redirect:60,leaderResearch:30,
+ managers:[{name:'Founder',reports:5,room:1}],
+ ways:{roles:true,sow:false,onboarding:false,workflows:false},
+ systems:{payroll:true,finance:true,compliance:false,legal:true,data:true},breaks:{finance:true},
+ culture:'The founder makes most decisions; daily stand-up.',
+ hiring:{tried:3,filled:2,weeks:20,stages:5,owner:'Founder',trials:true},
+ tasks:[{task:'Setting up compute for teams',share:25,status:'could'},{task:'Support tickets',share:15,status:'ai'}],
+ aiPolicy:'AI tools used for code and support drafts; users’ data stays on our systems.',
+ budget:{years:[3,4],staff:2.6,compute:3,ops:0.6,growth:0.5,hiring:0.3,other:0,otherNote:''},
+ funders:[{name:'Funder B',secs:allSecs()}],
  pasted:{},updates:[]}
 ]}
 
@@ -321,7 +368,7 @@ const BLANK={funding:()=>({funder:'',amount:'',year:''}),goals:()=>({id:uid(),de
 function fresh(){return {v:1,orgs:examples(),sel:'lab',step:1,view:'home',mode:'org',as:'',
  weights:{output:1,track:1,evidence:1,adapt:1,ready:1,budget:1},
  rules:{leaderMax:50,mgmtShare:50,hireWeeks:12,hireStages:4,staffThreshold:10,growthShare:10,minMonths:24,flagMult:2,redirectFlag:80,neutral:50,
-  bench:[{unit:'lab evaluations',v:0.6},{unit:'papers',v:0.6},{unit:'researchers trained',v:8},{unit:'countries briefed',v:1.2},{unit:'reports',v:2}]},
+  bench:[{unit:'lab evaluations',v:0.6},{unit:'papers',v:0.6},{unit:'fellows trained',v:20},{unit:'mentors',v:25},{unit:'teams supported',v:8},{unit:'countries briefed',v:1.2},{unit:'reports',v:2}]},
  notes:{ea:{size:'$8M',length:'24 months',concern:'Second lab evaluation slipped last cycle',justify:'Signed requests from two more labs'}}}}
 
 const KEY='scaling-profile-v1';
@@ -410,8 +457,8 @@ function sentence(s){const v=FACT.filter(([k])=>s.f[k]!=null&&!(k==='track'&&s.f
  if(v.length<2)return '';const ph=l=>({'Output per $1M':'output per $1M','Budget coherence':'budget coherence'}[l]||l.toLowerCase());return `Strongest: ${ph(v[0][0])} (${v[0][1]}). Weakest: ${ph(v[v.length-1][0])} (${v[v.length-1][1]}).`}
 function finding(sorted,sc){if(!sorted.length)return 'No profiles in the comparison yet.';
  const t=sorted[0];let s=`${esc(t.name)} ranks first (${r0(sc[t.id].total)}).`;
- const top=sorted.filter(o=>sc[o.id].f.output!=null).sort((a,b)=>sc[b.id].f.output-sc[a.id].f.output)[0];
- if(top&&sc[top.id].flags.some(f=>f.k==='out'))s+=` ${esc(top.name)}’s output promise is flagged.`;
+ const top=sorted.find(o=>sc[o.id].flags.some(f=>f.k==='out'));
+ if(top)s+=` ${esc(top.name)}’s output promise is flagged.`;
  return s}
 
 // form helpers
@@ -523,7 +570,7 @@ function viewHome(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort((a,
  <li>During the grant, the organisation updates its progress every three months. When it asks for money again, the funder can see whether it did what it said.</li></ol></section>
  <section><h2>What it can’t do</h2>
  <p>Organisations write their own profiles, so every score starts as a claim. Checking promises against results makes the claims more reliable over time. The tool doesn’t judge whether research is good. A grantmaker makes every decision.</p></section>
- <section><p class="small">A prototype by Juliane Frömmter and Melissa Pierce for Mangrove’s Grantmaking 50x hackathon (Track B). The four organisations in it are made up.</p></section>
+ <section><p class="small">A prototype by Juliane Frömmter and Melissa Pierce for Mangrove’s Grantmaking 50x hackathon (Track B). The six organisations in it are made up, with numbers sized like real ones.</p></section>
  </div>`}
 
 // compare
@@ -540,7 +587,7 @@ function viewCompare(){const orgs=inSet(),sc=scores(orgs),sorted=[...orgs].sort(
  <h1>Compare scaling grant requests</h1><p class="lede" id="finding">${finding(sorted,sc)}</p>
  <div class="tools noprint" style="margin-bottom:16px"><a class="skip" href="#wh" data-a="toweights">Adjust weights</a><button data-a="ccopy">Copy comparison</button><button data-a="ccsv">Export data (CSV)</button>${canPrint?'<button data-a="print">Download comparison (PDF)</button>':''}</div>
  <div id="list" class="rows">${listHTML(sorted,sc)}</div>
- <p class="small" style="margin-top:16px">Fictional organisations, invented numbers.</p></div>
+ <p class="small" style="margin-top:16px">Fictional organisations. Their numbers are invented but sized like real ones; see <a href="#assumptions">Assumptions</a>.</p></div>
  <aside class="side noprint" aria-labelledby="wh"><h2 id="wh">Weights</h2>
  ${FACT.map(([k,l])=>`<label class="wt" for="w-${k}"><span>${l} <b id="wv-${k}">${num(S.weights[k])}</b></span><input type="range" id="w-${k}" data-w="${k}" min="0" max="5" step="1" value="${num(S.weights[k])}"></label>`).join('')}
  <button data-a="eqw">Equal weights</button><a href="#assumptions" class="small">Thresholds and benchmarks</a></aside></div></div>`}
@@ -596,6 +643,8 @@ function viewAssumptions(){const R=S.rules;
  <h2 class="sh">Output benchmarks</h2><p class="hint">Usual output per $1M. Placeholders.</p>
  ${R.bench.map((b,i)=>`<div class="item"><div class="fg"><label class="f" for="b-${i}-u"><span>Unit</span><input id="b-${i}-u" data-b="${i}.unit" value="${esc(b.unit)}"></label><label class="f" for="b-${i}-v"><span>Per $1M</span><input id="b-${i}-v" type="number" inputmode="decimal" step="any" data-b="${i}.v" value="${esc(b.v)}"></label><div class="f"><span>&nbsp;</span><button data-a="delbench" data-i="${i}">Remove</button></div></div></div>`).join('')}
  <button data-a="addbench">Add a benchmark</button>
+ <h2 class="sh">Where the example numbers come from</h2>
+ <p class="hint">The six organisations are made up. Their sizes follow public data on 61 AI safety organisations with budgets of $0.5 million to $20 million in <a href="https://app.grantmaking.ai/resources/api">grantmaking.ai’s directory</a> (CC BY-SA, read 12 December 2026): a median of 12 staff, a median budget of $2.7 million, and about $212,500 a year per staff member. Real scaling grants in the same data run about 4 to 13 times the funder’s earlier grant. For example, Coefficient Giving gave BlueDot Impact $2.0 million in 2022 and $25.7 million in 2025, and MATS $3.4 million in 2024 and $26.9 million in 2025.</p>
  <h2 class="sh">How each factor is scored</h2><ul class="pl">${FACT.map(([k,l,d])=>`<li><b>${l}:</b> ${esc(d)}</li>`).join('')}</ul>
  <div class="tools" style="margin-top:16px"><button data-a="resetrules">Restore default assumptions</button></div></div>`}
 
