@@ -287,6 +287,7 @@ ul.chk li button{min-height:36px;padding:4px 12px;font-size:14px}
 .gpanel{width:min(380px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--ac);border-radius:14px;padding:12px 16px 14px;box-shadow:0 10px 30px rgb(0 0 0/.2);display:grid;gap:10px;overscroll-behavior:contain}
 .gh{display:flex;justify-content:space-between;align-items:center;gap:8px}.gh h2{font-size:17px;margin:0}.gh button{min-height:40px;padding:2px 12px;font-size:22px;line-height:1}
 ul.gt{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15px}
+.gmore summary{min-height:32px;font-size:14px;color:var(--ac)}
 ul.gt button{min-height:32px;padding:2px 10px;font-size:13px;margin-left:4px}
 .gchat{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .gchat .msg{margin:0;max-width:100%}
@@ -375,7 +376,7 @@ function examples(){return withHist([
  budget:{years:[7,7.5,7.5],staff:14.5,compute:3.5,ops:2,growth:1.2,hiring:0.8,other:0,otherNote:''},
  funders:[{name:'Funder A',secs:allSecs()},{name:'Funder B',secs:someSecs(['strategy','output','track','req'])}],
  pasted:{},updates:[]},
-{id:'ea',name:'Benchmark My Words',people:12,focus:'Evaluations',months:24,inCompare:true,funderType:'existing',
+{id:'ea',name:'Benchmark My Words',hireDepends:'yes',people:12,focus:'Evaluations',months:24,inCompare:true,funderType:'existing',
  problem:'We run dangerous-capability evaluations for frontier labs before release and publish the methods.',
  changed:'Two more labs now release frontier models, and one government has proposed mandatory pre-release testing.',
  funding:[{funder:'Funder A',amount:1.1,year:2024},{funder:'Funder C',amount:0.9,year:2025},{funder:'Evaluation contracts with labs',amount:0.5,year:2025}],
@@ -671,7 +672,8 @@ function stepHTML(o,n){
  if(n===2)h=`${paste}${rep(o,'goals','goals','Add a goal',(it,i)=>`Goal ${i+1}`,(it,i,p)=>F(o,p+'.desc','What you will make or do',{w:1,ph:'For example: evaluations for 4 frontier labs'})+F(o,p+'.type','Type',{t:'sel',o:TYPES.map(t=>[t,t[0].toUpperCase()+t.slice(1)])})+F(o,p+'.qty','How much',{t:'number'})+F(o,p+'.unit','Unit',{ph:'lab evaluations'})+F(o,p+'.deadline','By when',{t:'date'})+F(o,p+'.cost','Cost',{t:'number',u:'$M'})+F(o,p+'.milestone','Where you will be at 12 months')+F(o,p+'.mqty','Amount at 12 months',{t:'number'})+F(o,p+'.user','Who will use it, and what they will do differently',{w:1})+F(o,p+'.link','Link to proof (optional)',{t:'url',w:1,ph:'https://'}))}
  <div class="fg" style="margin-top:14px">${F(o,'whyLarger','Why your current team can’t reach these goals with more time',{t:'area'})}${F(o,'success','How you and your funder will know you succeeded',{t:'area'})}</div>`;
  if(n===3)h=`${paste}${rep(o,'track','track','Add a line',(it,i)=>`Line ${i+1}`,(it,i,p)=>F(o,p+'.funder','Funder')+F(o,p+'.goal','Goal')+F(o,p+'.projected','Promised',{t:'number'})+F(o,p+'.delivered','Delivered',{t:'number'})+F(o,p+'.reason','Why the difference',{w:1}))}`;
- if(n===4)h=`${paste}${rep(o,'projects','projects','Add a project',(it,i)=>`Project ${i+1}`,(it,i,p)=>F(o,p+'.name','Project')+F(o,p+'.goal','Goal it serves',{t:'sel',o:gopts})+F(o,p+'.people','New people to hire',{t:'number'})+F(o,p+'.skills','Skills')+F(o,p+'.resources','Other resources, such as compute')+F(o,p+'.evidence','What shows it is needed',{t:'sel',o:EV})+F(o,p+'.spin','Could run as its own organisation',{t:'chk'}))}`;
+ if(n===4)h=`${paste}${rep(o,'projects','projects','Add a project',(it,i)=>`Project ${i+1}`,(it,i,p)=>F(o,p+'.name','Project')+F(o,p+'.goal','Goal it serves',{t:'sel',o:gopts})+F(o,p+'.people','New people to hire',{t:'number'})+F(o,p+'.skills','Skills')+F(o,p+'.resources','Other resources, such as compute')+F(o,p+'.evidence','What shows it is needed',{t:'sel',o:EV})+F(o,p+'.spin','Could run as its own organisation',{t:'chk'}))}
+ <div class="fg" style="margin-top:14px">${F(o,'hireDepends','Do these hires depend on the grant?',{t:'sel',o:[['','Choose one'],['yes','Yes, we can’t hire until the money arrives'],['no','No, we can start hiring before']]})}</div>`;
  if(n===5)h=`${paste}${rep(o,'scenarios','scenarios','Add a scenario',(it,i)=>`Scenario ${i+1}`,(it,i,p)=>F(o,p+'.dev','What might happen in AI',{w:1})+F(o,p+'.resp','What you would stop, start, or speed up',{w:1})+F(o,p+'.signal','Sign you watch for',{w:1}))}
  <div class="fg" style="margin-top:14px">${F(o,'decider','Who decides to change the plan')}${F(o,'redirect','How much of the plan you could change within a few months',{t:'number',u:'%'})}</div>`;
  if(n===6)h=`<div class="chat" id="rpchat" aria-live="polite">${rpChatHTML(o)}</div>`;
@@ -834,6 +836,13 @@ function liveHTML(o,mode){
 
 // the guide: tips for the section you are on, and questions answered by Claude
 const FIX={leadership:'Funders look for a leader who spends half their time or less on research once you grow.',management:'Plan a new manager, or hire more slowly.',ways:'Write down role descriptions and workflows, or ask for help with this in your budget.',systems:'Fix the missing systems before you grow, or ask for help in your budget.',hiring:'Name someone who owns hiring, or ask for a hiring person in your budget.'};
+function hireTips(o){const T=[],nd=need(o),hi=o.hiring||{},wk=num(hi.weeks),fl=num(hi.filled),dep=o.hireDepends;if(!nd)return T;
+ if(!dep)T.push(S.view==='apply'&&S.step===4?'Say whether these hires depend on the grant (the question at the bottom of this page). It changes when hiring can start.':{t:'Say whether these hires depend on the grant. It changes when hiring can start.',n:4});
+ if(wk){const m=Math.max(1,Math.round(wk/4.35)),left=Math.max(0,12-m);
+  T.push(`Your hiring takes ${wk} weeks from job post to signed contract. ${dep==='no'?'If you start hiring before the grant, new people could be in place when it begins.':`${dep==='yes'?'These hires depend on the grant, so hiring starts when the money arrives. ':'If hiring starts when the grant does, '}${dep==='yes'?'The':'the'} first new people arrive around month ${m}. That leaves about ${left} months before your 12-month goals.`}`)}
+ if(fl&&nd>fl)T.push(`You need ${nd} new people, but you filled ${fl} role${fl>1?'s':''} in the last 12 months. At that pace, hiring them all takes about ${Math.ceil(nd/fl*12)} months. Ask for a hiring person or recruiting help, or spread the hires out.`);
+ else if(!fl&&nd)T.push(`You need ${nd} new people, but you haven’t said how many roles you filled last year. Add it under Ready to grow.`);
+ return T}
 function stepTips(o,n){const T=[],s=scoreOne(o),fl=k=>s.flags.filter(f=>f.k===k),cap=capacity(o),A=s.A,c=completion(o);
  if(n===1){if(!o.problem)T.push('Say in one or two sentences what problem you work on and how your work helps.');else if(o.problem.length>400)T.push('Funders read the first lines. Try to keep this to three sentences.');
   if(!o.changed)T.push('Say what has changed in AI since your last grant. A new funder reads this first.');
@@ -844,12 +853,12 @@ function stepTips(o,n){const T=[],s=scoreOne(o),fl=k=>s.flags.filter(f=>f.k===k)
  if(n===3){if(!o.track.length)T.push('First grant from anyone? You can skip this. Otherwise, add what you promised before and what you delivered.');
   for(const t of o.track)if(num(t.delivered)<num(t.projected)&&!t.reason)T.push(`Say in one sentence why “${t.goal||'a goal'}” fell short. Funders trust honest misses.`)}
  if(n===4){if(!o.projects.length)T.push('Add the projects your goals need.');for(const p of o.projects)if(p.evidence==='own')T.push(`“${p.name||'A project'}” rests only on your own view. If a lab, partner, or funder asked for it, say so.`);
-  if(cap.nd>cap.rm)T.push(`Your projects need ${cap.nd} new people, but your managers have room for ${cap.rm}. Plan a new manager, or hire more slowly.`)}
+  if(cap.nd>cap.rm)T.push(`Your projects need ${cap.nd} new people, but your managers have room for ${cap.rm}. Plan a new manager, or hire more slowly.`);T.push(...hireTips(o))}
  if(n===5){const sc=o.scenarios.filter(x=>x.dev);if(sc.length<2)T.push('Add two or three things that could happen in AI and change your plan.');
   if(sc.some(x=>!x.signal))T.push('Add the sign you would watch for in each one.');if(!o.decider)T.push('Name who decides to change the plan.');for(const f of fl('adapt'))T.push(`${f.t}. Funders may doubt that so much could change so fast.`)}
  if(n===6){const R=rpResult(o);if(!o.rp||!o.rp.goal)T.push('Pick one goal to start. It takes about ten minutes.');else if(!R||!R.done)T.push('Keep going. The guide needs a few more answers to show when each role would be ready.');
   else{for(const x of R.late)T.push(`The ${x.r.name.toLowerCase()} would not be up to speed until ${mon(x.ready)}. Start hiring earlier, or move the 12-month goal.`);for(const l of R.load)T.push(`${l.name} would manage ${l.n} new people, with room for ${l.room}. Add a team lead.`)}}
- if(n===7){for(const [k,l] of AREAS)if(A[k][0]!=='ready')T.push(`${l}: ${A[k][1]}${A[k][0]==='funded'?'':' '+FIX[k]}`)}
+ if(n===7){T.push(...hireTips(o).filter(x=>typeof x==='string'));for(const [k,l] of AREAS)if(A[k][0]!=='ready')T.push(`${l}: ${A[k][1]}${A[k][0]==='funded'?'':' '+FIX[k]}`)}
  if(n===8){for(const f of fl('budget'))T.push(f.t+'.');if(!num(o.budget.growth))T.push(`Think about asking for help with growing, such as coaching or recruiting. We suggest about ${S.rules.growthShare}% of the grant.`);if(cap.nd>0&&!num(o.budget.hiring))T.push(`You plan ${cap.nd} new people. Think about asking for a person whose job is hiring.`)}
  if(n===9){if(!o.funders.some(f=>f.name))T.push('Add at least one funder.');for(const f of o.funders)if(f.name&&f.secs&&!f.secs.budget)T.push(`${f.name} can’t see your budget. Most funders need it to decide.`)}
  if(n===STEPS.length+1)STEPS.forEach((x,i)=>{if(!c[i])T.push({t:`Finish “${x}” before you send.`,n:i+1})});
@@ -860,7 +869,8 @@ function gTips(o){if(S.view==='apply')return stepTips(o,S.step);
  for(const g of o.goals){const m=L.ms[g.id]||{};if(m.st==='behind'&&!m.note)T.push(`Say why “${g.desc}” is behind. One line is enough.`)}
  if(L.change===''&&o.goals.some(g=>(L.ms[g.id]||{}).st==='behind'))T.push('If a goal moved because of a change in AI, say so under Change of plan.');return T}
 function gTitle(){return S.view==='apply'?(S.step<=STEPS.length?STEPS[S.step-1]:'Check and send'):S.view==='preview'?'Before you send':'Progress report'}
-function gTipsHTML(T){return T.length?`<ul class="gt">${T.map(t=>typeof t==='string'?`<li>${esc(t)}</li>`:`<li>${esc(t.t)} <button data-a="gostep" data-n="${t.n}">Go there</button></li>`).join('')}</ul>`:'<p class="small">Nothing to fix here. Nice work.</p>'}
+function gTipsHTML(T){const li=t=>typeof t==='string'?`<li>${esc(t)}</li>`:`<li>${esc(t.t)} <button data-a="gostep" data-n="${t.n}">Go there</button></li>`,more=S.view==='apply'&&S.step<=STEPS.length?T.slice(3):[],top=more.length?T.slice(0,3):T;
+ return T.length?`<ul class="gt">${top.map(li).join('')}</ul>${more.length?`<details class="gmore"><summary>${more.length} more</summary><ul class="gt">${more.map(li).join('')}</ul></details>`:''}`:'<p class="small">Nothing to fix here. Nice work.</p>'}
 function helpContext(o){const keep=S.as;S.as='';let t;try{t=summaryText(o)}finally{S.as=keep}
  const tips=gTips(o).map(x=>typeof x==='string'?x:x.t);
  return (`Section the applicant is on: ${gTitle()}.\nTips the tool already shows: ${tips.join(' ')||'none'}\n\n${t}`).slice(0,5800)}
@@ -1028,7 +1038,7 @@ function rowsFor(o){const secs=secsFor(o),r=[],add=(s,f,v)=>{if(secs.includes(s)
  o.funding.forEach(f=>add('strategy','Past grant',`${f.funder} ${fm(f.amount)} (${f.year})`));add('strategy','Request',`${fm(total(o))} over ${num(o.months)} months`);
  o.goals.forEach(g=>add('output',g.desc,`${g.type}; ${g.qty} ${g.unit}; by ${g.deadline}; ${fm(g.cost)}; 12-month milestone: ${g.milestone}; used by: ${g.user}${g.link?'':' (self-reported)'}`));
  o.track.forEach(t=>add('track',t.goal,`projected ${t.projected}, delivered ${t.delivered}. ${t.reason}`));if(!o.track.length)add('track','Track record','none yet');
- o.projects.forEach(p=>add('req',p.name,`${num(p.people)} new people; ${EVN[p.evidence]||''}`));
+ o.projects.forEach(p=>add('req',p.name,`${num(p.people)} new people; ${EVN[p.evidence]||''}`));if(o.hireDepends)add('req','New hires depend on the grant',o.hireDepends==='yes'?'yes':'no, hiring can start before');
  o.scenarios.forEach(s=>add('scen',s.dev,`${s.resp}; signal: ${s.signal||'none named'}`));add('scen','Who decides',o.decider||'none named');add('scen','Redirectable share',num(o.redirect)+'%');
  const A=areas(o);AREAS.forEach(([k,l])=>add('ready',l,`${STN[A[k][0]]}. ${A[k][1]}`));add('ready','Capacity',capacity(o).text);
  {const R=rpResult(o);if(R&&R.done)R.rows.forEach(x=>add('ready',`Role for ${R.g?R.g.desc:'goal'}: ${x.r.name}`,`${x.r.isNew?`new, ${num(x.r.fte)||1} people`:'have now'}; impact ${x.imp.toFixed(1)}, risk ${x.risk.toFixed(1)}; ${GRP[x.g][0]}; fully effective ${x.r.isNew?mon(x.ready):'now'}`))}
