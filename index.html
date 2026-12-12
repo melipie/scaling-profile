@@ -273,7 +273,7 @@ const allSecs=()=>Object.fromEntries(SEC.map(s=>[s[0],true]));
 const someSecs=k=>Object.fromEntries(SEC.map(s=>[s[0],k.includes(s[0])]));
 
 function examples(){return withHist([
-{id:'lab',name:'Example Research Lab',people:18,focus:'Alignment research',months:36,inCompare:true,funderType:'existing',
+{id:'lab',name:'Fine Align Research',people:18,focus:'Alignment research',months:36,inCompare:true,funderType:'existing',
  problem:'We develop alignment methods for frontier models and train researchers to use them.',
  changed:'Models now complete multi-day agentic tasks, so oversight methods built for short tasks no longer hold.',
  funding:[{funder:'Funder A',amount:1.8,year:2024},{funder:'Funder C',amount:1.2,year:2025},{funder:'Individual donors',amount:0.4,year:2025}],
@@ -299,7 +299,7 @@ function examples(){return withHist([
  budget:{years:[7,7.5,7.5],staff:14.5,compute:3.5,ops:2,growth:1.2,hiring:0.8,other:0,otherNote:''},
  funders:[{name:'Funder A',secs:allSecs()},{name:'Funder B',secs:someSecs(['strategy','output','track','req'])}],
  pasted:{},updates:[]},
-{id:'ea',name:'Example Evals Org A',people:12,focus:'Evaluations',months:24,inCompare:true,funderType:'existing',
+{id:'ea',name:'Benchmark My Words',people:12,focus:'Evaluations',months:24,inCompare:true,funderType:'existing',
  problem:'We run dangerous-capability evaluations for frontier labs before release and publish the methods.',
  changed:'Two more labs now release frontier models, and one government has proposed mandatory pre-release testing.',
  funding:[{funder:'Funder A',amount:1.1,year:2024},{funder:'Funder C',amount:0.9,year:2025},{funder:'Evaluation contracts with labs',amount:0.5,year:2025}],
@@ -330,7 +330,7 @@ function examples(){return withHist([
  pasted:{},
  updates:[{q:'Quarter 1',ms:{a1:{st:'on track',note:'First lab evaluation delivered'},a2:{st:'on track',note:'Draft method in review'}},rd:{leadership:'ready',management:'ready',ways:'ready',systems:'ready',hiring:'ready'},sup:[{type:'Recruiting search',provider:'Example recruiting firm',amount:0.04}],scen:'',change:''},
           {q:'Quarter 2',ms:{a1:{st:'behind',note:'Second lab moved its release; evaluation slips one quarter'},a2:{st:'done',note:'Method published'}},rd:{leadership:'ready',management:'partly',ways:'ready',systems:'ready',hiring:'ready'},sup:[{type:'Management coaching',provider:'Example coach',amount:0.03},{type:'Consultant days',provider:'Example growth consultant',amount:0.02}],scen:'0',change:'One evaluation slot moved to a regulator request.'}]},
-{id:'eb',name:'Example Evals Org B',people:8,focus:'Evaluations',months:24,inCompare:true,funderType:'new',
+{id:'eb',name:'Test Case Scenario',people:8,focus:'Evaluations',months:24,inCompare:true,funderType:'new',
  problem:'We evaluate frontier models for dangerous capabilities.',
  changed:'More labs release frontier models each year.',
  funding:[{funder:'Funder D',amount:0.8,year:2025},{funder:'Manifund regrantors',amount:0.15,year:2025}],
@@ -352,7 +352,7 @@ function examples(){return withHist([
  budget:{years:[4,4],staff:4.5,compute:1.5,ops:0.5,growth:1,hiring:0,other:0.5,otherNote:''},
  funders:[{name:'Funder B',secs:allSecs()}],
  pasted:{},updates:[]},
-{id:'pi',name:'Example Policy Institute',people:14,focus:'Policy engagement',months:36,inCompare:true,funderType:'existing',
+{id:'pi',name:'Treaty Yourself Institute',people:14,focus:'Policy engagement',months:36,inCompare:true,funderType:'existing',
  problem:'We brief officials on AI risk so that new rules include testing and incident reporting.',
  changed:'Six countries have opened consultations on frontier AI rules since our last grant.',
  funding:[{funder:'Funder A',amount:1.5,year:2023},{funder:'Funder C',amount:0.6,year:2024}],
@@ -376,7 +376,7 @@ function examples(){return withHist([
  budget:{years:[4.6,5,5],staff:10.5,compute:0.2,ops:1.8,growth:1.5,hiring:0.6,other:0,otherNote:''},
  funders:[{name:'Funder A',secs:allSecs()},{name:'Funder C',secs:allSecs()}],
  pasted:{},updates:[]},
-{id:'fb',name:'Example Fellowship Programme',people:10,focus:'Field-building',months:36,inCompare:true,funderType:'existing',
+{id:'fb',name:'Safety in Numbers Fellowship',people:10,focus:'Field-building',months:36,inCompare:true,funderType:'existing',
  problem:'We run three-month research fellowships that move strong researchers from other fields into AI safety roles.',
  changed:'Labs and AI security institutes now hire evaluators and control researchers in numbers they did not two years ago.',
  funding:[{funder:'Funder A',amount:2.1,year:2024},{funder:'Funder C',amount:0.7,year:2025}],
@@ -400,7 +400,7 @@ function examples(){return withHist([
  budget:{years:[4.5,5.5,6],staff:8.5,compute:0.8,ops:4.7,growth:1.5,hiring:0.5,other:0,otherNote:''},
  funders:[{name:'Funder A',secs:allSecs()},{name:'Funder B',secs:allSecs()}],
  pasted:{},updates:[]},
-{id:'io',name:'Example Safety Tools Org',people:6,focus:'Tools and infrastructure',months:24,inCompare:true,funderType:'existing',
+{id:'io',name:'Sandbox Office',people:6,focus:'Tools and infrastructure',months:24,inCompare:true,funderType:'existing',
  problem:'We run a shared compute and tooling platform so small safety teams can experiment on large open-weight models.',
  changed:'Open-weight models now trail closed ones by months, so more teams could do useful safety work if they had compute.',
  funding:[{funder:'Funder B',amount:0.6,year:2025}],
@@ -977,7 +977,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on');if(e.key==='Enter'&&(e.target.id==='rp-name'||e.target.id==='rp-fte')){e.preventDefault();document.querySelector('[data-a=rpadd]')?.click()}if(e.key==='Enter'&&e.target.id==='rp-ask'){e.preventDefault();document.querySelector('[data-a=rpask]')?.click()}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){S.view=h;paint();window.scrollTo(0,0);save()}});
 
-function start(d){S=d&&d.orgs?d:(stored()||fresh());const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'home';if(!S.orgs.length)S=fresh();paint()}
+const RENAMED={lab:['Example Research Lab','Fine Align Research'],ea:['Example Evals Org A','Benchmark My Words'],eb:['Example Evals Org B','Test Case Scenario'],pi:['Example Policy Institute','Treaty Yourself Institute'],fb:['Example Fellowship Programme','Safety in Numbers Fellowship'],io:['Example Safety Tools Org','Sandbox Office']};
+function start(d){S=d&&d.orgs?d:(stored()||fresh());(S.orgs||[]).forEach(o=>{const r=RENAMED[o.id];if(r&&o.name===r[0])o.name=r[1]});const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'home';if(!S.orgs.length)S=fresh();paint()}
 if(window.claude&&window.claude.use){window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});window.claude.use('sample').then(x=>{if(x){AI=aiSample(x);if(S&&S.view==='profile')paint()}}).catch(()=>{})}
 else{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);fetch(RELAY,{signal:ac.signal}).then(r=>r.json()).then(j=>{if(j&&j.ok&&!AI){AI=aiRelay;if(S&&S.view==='profile')paint()}}).catch(()=>{})}
 window.claude?.hot?.snapshot?.(()=>S);
