@@ -1,4 +1,6 @@
-# Scaling Profile
+# FiftyFold
+
+A scale-up grant planner (earlier working name: Scaling Profile).
 
 A prototype for Track B (Evaluate) of Mangrove's Grantmaking 50x hackathon, by Juliane Frömmter and Melissa Pierce.
 
