@@ -340,7 +340,7 @@ const FACT=[
  ['output','Output per $1M','How much work it promises for each $1 million. It is compared only with organisations that make the same kind of thing. The middle one scores 50.'],
  ['track','Track record','How much of what it promised in earlier grants it delivered. A first-time applicant gets 50, shown as “none yet”.'],
  ['evidence','Evidence','How many of its projects have proof they are needed: someone outside asked for them, or earlier results back them up.'],
- ['adapt','Plan for change','Whether it could change course if AI changes. It gets up to 60 points for how much of the plan could move, 20 for naming the signs it watches, and 20 for naming who decides.'],
+ ['adapt','Plan for change','Whether it could change course if AI changes. It gets up to 60 points for the share of the plan, by cost, that its scenarios cover, 20 for naming the signs it watches, and 20 for saying who signs off a change.'],
  ['ready','Ready to grow','How many of five areas are ready: leadership, managers, written ways of working, systems, and hiring. An area the grant would fix counts as half.'],
  ['budget','Budget adds up','How much of the money is tied to a goal, help with growing, or a hiring person.']];
 const FN=Object.fromEntries(FACT.map(f=>[f[0],f[1]]));
@@ -356,6 +356,12 @@ const HOW=[['','Choose one'],['memory','From memory'],['sheet','A spreadsheet or
 const SKILLS=[['research','Research','Researcher',/\bml research|\bresearch\b(?! engineer)|interpretab/i],['reng','Research engineering','Research engineer',/research engineer|infrastructure engineer/i],['evals','Evaluations and red teaming','Evaluation engineer',/evaluat|red team/i],['sec','Security','Security lead',/security/i],['policy','Policy and government','Policy analyst',/policy|languages/i],['comms','Writing and communications','Writer or communications lead',/writing|communic/i],['prog','Programme management','Programme manager',/programme management|community management/i],['ops','Operations and finance','Operations lead',/operations|finance/i],['people','People management','Team lead',/people management|team lead/i],['teach','Teaching and mentoring','Mentor or teaching lead',/teaching|mentor/i],['legal','Legal and compliance','Legal and compliance officer',/legal|compliance/i]];
 const skillList=p=>[...SKILLS.filter(([k])=>(p.sk||{})[k]).map(x=>x[1].toLowerCase()),...(String(p.skills||'').trim()?[String(p.skills).trim()]:[])];
 const skillRoles=o=>{const have=new Set(((o.rp||{}).roles||[]).map(r=>r.name.toLowerCase())),seen=new Set(),out=[];for(const p of o.projects)for(const [k,,role] of SKILLS)if((p.sk||{})[k]&&![...have].some(n=>n.includes(role.toLowerCase()))&&!seen.has(role)){seen.add(role);out.push({k,role,goal:p.goal||''})}return out};
+const SIGN=[['','Choose one'],['leader','The leader alone'],['team','The leadership team'],['board','The board'],['funder','Needs the funder’s approval']];
+const SIGNN={leader:'the leader alone',team:'the leadership team',board:'the board',funder:'the funder'};
+const scnGoals=(o,x)=>o.goals.filter(g=>(x.g||{})[g.id]);
+function cover(o){const tot=goalCost(o),sc=o.scenarios.filter(x=>String(x.dev||'').trim()),ids=new Set(sc.flatMap(x=>scnGoals(o,x).map(g=>g.id))),cov=sum(o.goals.filter(g=>ids.has(g.id)).map(g=>g.cost));
+ return {share:tot?cov/tot:0,pct:tot?r0(100*cov/tot):0,missing:sc.length?o.goals.filter(g=>!ids.has(g.id)):[],per:x=>{const c=sum(scnGoals(o,x).map(g=>g.cost));return tot?r0(100*c/tot):0}}}
+const coverLine=o=>{const c=cover(o),sc=o.scenarios.some(x=>String(x.dev||'').trim());return !sc||!o.goals.length?'Tick the goals each scenario would change. Funders see which goals have a plan and which don’t.':c.missing.length?`No scenario covers ${list(c.missing.map(g=>`“${g.desc}”`))} yet.`:'Every goal is covered by a scenario.'};
 const FUND=[['grant','Only with this grant'],['either','Planned either way'],['hiring','Already hiring']];
 const FUNDN={grant:'This grant',either:'Other money',hiring:'Other money, hiring now'};
 const EV=[['outside','Requested by an outside party'],['results','Supported by earlier results'],['own','Own assessment so far']];
@@ -528,7 +534,7 @@ function blankOrg(){return {id:uid(),status:'draft',name:'New organisation',peop
  budget:{years:['',''],staff:'',compute:'',ops:'',growth:'',hiring:'',other:'',otherNote:''},funders:[{name:'Funder A',secs:allSecs()}],pasted:{},updates:[]}}
 const BLANK={funding:()=>({funder:'',amount:'',year:''}),goals:()=>({id:uid(),desc:'',type:'evaluations',qty:'',unit:'',deadline:'',cost:'',milestone:'',mqty:'',user:'',link:''}),
  track:()=>({funder:'',goal:'',projected:'',delivered:'',reason:''}),projects:()=>({name:'',goal:'',people:'',sk:{},skills:'',resources:'',evidence:'own',spin:false}),
- scenarios:()=>({dev:'',resp:'',signal:''}),managers:()=>({name:'',reports:'',room:''}),tasks:()=>({task:'',share:'',status:'manual'}),
+ scenarios:()=>({dev:'',resp:'',signal:'',g:{}}),managers:()=>({name:'',reports:'',room:''}),tasks:()=>({task:'',share:'',status:'manual'}),
  years:()=>'',funders:()=>({name:'',secs:allSecs()}),sup:()=>({type:'',provider:'',amount:''})};
 
 function fresh(){return {v:1,ux:3,orgs:examples(),sel:'ea',step:1,view:'home',mode:'org',as:'',
@@ -583,6 +589,8 @@ function migrateOrg(o){
  if(o.rp){o.rp.hist=(o.rp.hist||[]).filter(k=>k!=='goal');for(const r of o.rp.roles||[]){if(!r.goal&&o.rp.goal)r.goal=o.rp.goal;if(r.isNew&&!r.fund)r.fund=o.hireDepends==='no'?'either':'grant'}}
  else if((o.projects||[]).some(p=>num(p.people)>0)){o.rp=rpBlank();o.rp.roles=o.projects.filter(p=>num(p.people)>0).map(p=>({id:uid(),name:`${p.name||'Project'} team`,isNew:true,fte:num(p.people),goal:p.goal||'',fund:o.hireDepends==='no'?'either':'grant',s:{}}))}
  for(const p of o.projects||[])if(!p.sk){p.sk={};const t=String(p.skills||'');for(const [k,,,re] of SKILLS)if(re.test(t))p.sk[k]=true;if(RENAMED[o.id]&&Object.keys(p.sk).length)p.skills=''}
+ if(!o.signoff&&String(o.decider||'').trim())o.signoff='leader';
+ if(RENAMED[o.id])(o.scenarios||[]).forEach((x,i,a)=>{if(!x.g&&x.dev){x.g={};if(o.goals[0])x.g[o.goals[0].id]=true;if(o.id==='lab'&&i===a.length-1&&o.goals[1])x.g[o.goals[1].id]=true}});
  if(o.budgetNow==null&&RENAMED[o.id])o.budgetNow=Math.round(num(o.people)*2.125)/10;
  return o}
 const room=o=>sum(o.managers.map(m=>m.room));
@@ -682,8 +690,9 @@ function evalOrg(o,gs){
  f.track=tr.length?100*tr.reduce((a,t)=>a+Math.min(1,num(t.delivered)/num(t.projected)),0)/tr.length:num(R.neutral);
  f.evidence=o.projects.length?100*o.projects.filter(p=>p.evidence!=='own').length/o.projects.length:0;
  const sc=o.scenarios.filter(s=>String(s.dev||'').trim());
- f.adapt=Math.min(num(o.redirect),80)/80*60+(sc.length&&sc.every(s=>String(s.signal||'').trim())?20:0)+(String(o.decider||'').trim()?20:0);
- if(num(o.redirect)>R.redirectFlag)flags.push({k:'adapt',t:`Says ${num(o.redirect)}% of its plan could change within months (flag above ${R.redirectFlag}%)`});
+ const cv=cover(o);
+ f.adapt=60*cv.share+(sc.length&&sc.every(s=>String(s.signal||'').trim())?20:0)+(o.signoff?20:0);
+ for(const g of cv.missing)flags.push({k:'adapt',t:`No plan for “${g.desc}” if AI changes`,g:g.desc});
  const A=areas(o);
  f.ready=100*AREAS.reduce((a,[k])=>a+(A[k][0]==='ready'?1:A[k][0]==='funded'?0.5:0),0)/AREAS.length;
  if(!(o.ways||{}).roles&&!(o.ways||{}).workflows)flags.push({k:'ready',t:'New hires depend on the founder to learn the work'});
@@ -732,8 +741,9 @@ function stepHTML(o,n){
  if(k===3)h=`${paste}${rep(o,'track','track','Add a line',(it,i)=>`Line ${i+1}`,(it,i,p)=>F(o,p+'.funder','Funder')+F(o,p+'.goal','Goal')+F(o,p+'.projected','Promised',{t:'number'})+F(o,p+'.delivered','Delivered',{t:'number'})+F(o,p+'.reason','Why the difference',{w:1}))}`;
  if(k===4)h=`${paste}${rep(o,'projects','projects','Add a project',(it,i)=>`Project ${i+1}`,(it,i,p)=>F(o,p+'.name','Project')+F(o,p+'.goal','Goal it serves',{t:'sel',o:gopts})+`<fieldset class="cg f w skl"><legend>Skills this project needs (tick any)</legend>${SKILLS.map(([a,l])=>F(o,p+'.sk.'+a,l,{t:'chk'})).join('')}</fieldset>`+F(o,p+'.skills','Other skills',{ph:'Anything the list misses'})+F(o,p+'.resources','Other resources, such as compute')+F(o,p+'.evidence','What shows it is needed',{t:'sel',o:EV})+F(o,p+'.spin','Could run as its own organisation',{t:'chk'}))}
  <p class="hint" style="margin-top:14px">People come later. The skills you tick here become role suggestions under “How you envision scaling”.</p>`;
- if(k===5)h=`${paste}${rep(o,'scenarios','scenarios','Add a scenario',(it,i)=>`Scenario ${i+1}`,(it,i,p)=>F(o,p+'.dev','What might happen in AI',{w:1})+F(o,p+'.resp','What you would stop, start, or speed up',{w:1})+F(o,p+'.signal','Sign you watch for',{w:1}))}
- <div class="fg" style="margin-top:14px">${F(o,'decider','Who decides to change the plan')}${F(o,'redirect','How much of the plan you could change within a few months',{t:'number',u:'%'})}</div>`;
+ if(k===5)h=`${paste}${rep(o,'scenarios','scenarios','Add a scenario',(it,i)=>`Scenario ${i+1}`,(it,i,p)=>F(o,p+'.dev','What might happen in AI',{w:1})+F(o,p+'.resp','What you would stop, start, or speed up',{w:1})+F(o,p+'.signal','Sign you watch for',{w:1})+(o.goals.length?`<fieldset class="cg f w skl"><legend>Which goals would this change?</legend>${o.goals.map(g=>F(o,p+'.g.'+g.id,esc(g.desc||'Untitled goal'),{t:'chk'})).join('')}</fieldset>`:''))}
+ <p class="hint" id="coverline" style="margin-top:14px">${esc(coverLine(o))}</p>
+ <div class="fg">${F(o,'signoff','Who has to sign off a change of plan?',{t:'sel',o:SIGN})}</div>`;
  if(k===67)h=`${paste}<nav class="jump" aria-label="On this page"><span>On this page</span>${[['sc-roles','Roles'],['sc-size','Size'],['sc-strain','What would strain'],['sc-lead','Leaders and managers'],['sc-hire','Hiring'],['sc-auto','Software and AI']].map(([i,l])=>`<button type="button" data-a="jump" data-j="${i}">${l}</button>`).join('')}</nav>
  <h3 class="sh" id="sc-roles">1. Roles your goals need</h3><p class="hint">This is the only place you list people. Anything a goal needs counts as part of your ask, unless you mark a hire as planned either way.</p>
  <div class="chat" id="rpchat" aria-live="polite">${rpChatHTML(o)}</div>
@@ -885,7 +895,7 @@ function callQs(o,s,secs){const Q=[],nd=need(o),fl=num((o.hiring||{}).filled);
  if(secs.ready)for(const r of newRoles(o))if((r.fund||'grant')!=='grant')Q.push(`You marked the ${r.name.toLowerCase()} as ${r.fund==='hiring'?'already being hired':'planned either way'}. What pays for it?`);
  if(secs.req){for(const p of o.projects)if(p.evidence==='own')Q.push(`Who outside your organisation has asked for “${p.name||'this project'}”?`)}
  if(secs.track)for(const t of o.track)if(num(t.projected)>0&&num(t.delivered)<num(t.projected)&&!t.reason)Q.push(`You delivered ${num(t.delivered)} of ${num(t.projected)} on “${t.goal}”. What happened?`);
- if(secs.scen)for(const f of s.flags.filter(f=>f.k==='adapt'))Q.push(`You say ${num(o.redirect)}% of your plan could change within months. What would that look like in practice?`);
+ if(secs.scen)for(const f of s.flags.filter(f=>f.k==='adapt'))Q.push(`What would you do with “${f.g}” if AI changed?`);
  if(secs.strategy&&(o.lobbying==='yes'||o.lobbying==='unsure'))Q.push('Which parts of the work count as lobbying, and how is that money kept separate?');
  if(secs.budget){const t=total(o),l=linked(o);if(t-l>0.0001)Q.push(`${fm(t-l)} of the request is not tied to a goal or grant term. What is it for?`)}
  return Q.slice(0,5)}
@@ -916,8 +926,8 @@ function liveHTML(o,mode){
   ${o.goals.filter(g=>g.user).map(g=>`<p class="small">${esc(g.desc)}: ${esc(g.user)}.</p>`).join('')}`)}
  ${sec('req',4,'What’s needed to reach the goals',`${o.projects.length} project${o.projects.length===1?'':'s'}, ${fx(need(o))} new people`,`<ul class="pl">${o.projects.map(p=>{const g=o.goals.find(x=>x.id===p.goal);return `<li><b>${esc(p.name||'Untitled')}</b>, for ${esc(g?g.desc:'no goal chosen')}${skillList(p).length?`: ${esc(list(skillList(p)))}`:''}. <span class="bd ${p.evidence==='own'?'partly':'ready'}">${esc(EVN[p.evidence]||'')}</span></li>`}).join('')}</ul>
   <p class="kv">${own?`${own} of ${o.projects.length} projects rest only on the organisation’s own view.`:'Every project has outside evidence or earlier results.'}</p>`)}
- ${sec('scen',5,'What happens if AI changes',`${nsc} scenario${nsc===1?'':'s'}, ${num(o.redirect)}% of the plan can change`,`<ul class="pl">${o.scenarios.filter(x=>x.dev).map(x=>`<li><b>${esc(x.dev)}:</b> ${esc(x.resp)||'no response named'}. ${x.signal?`Sign: ${esc(x.signal)}.`:'No sign named.'}</li>`).join('')}</ul>
-  <p class="kv">${o.decider?`${esc(o.decider)} decides.`:'Nobody is named to decide.'} ${num(o.redirect)}% of the plan could change within a few months.</p>`)}
+ ${sec('scen',5,'What happens if AI changes',`${nsc} scenario${nsc===1?'':'s'}, ${(m=>m?`${m} goal${m===1?'':'s'} not covered`:'every goal covered')(cover(o).missing.length)}`,`<ul class="pl">${o.scenarios.filter(x=>x.dev).map(x=>`<li><b>${esc(x.dev)}:</b> ${esc(x.resp)||'no response named'}. ${x.signal?`Sign: ${esc(x.signal)}.`:'No sign named.'}${scnGoals(o,x).length?` Changes ${esc(list(scnGoals(o,x).map(g=>`“${g.desc}”`)))}.`:''}</li>`).join('')}</ul>
+  <p class="kv">${esc(coverLine(o).replace(' yet.','.'))} ${o.signoff?`A change of plan is signed off by ${SIGNN[o.signoff]}.`:'Nobody is named to sign off a change of plan.'}</p>`)}
  ${sec('ready',6,'Ready to grow',`${nReady} of ${AREAS.length} areas ready`,`
   ${AREAS.map(([k,l])=>`<div class="area"><b>${l}</b>${badge(A[k][0])}<p>${esc(A[k][1])}</p></div>`).join('')}
   <h3 style="margin-top:14px">How much bigger this grant makes it</h3>${sizeInner(o,1)}
@@ -962,7 +972,7 @@ function stepTips(o,n){const T=[],s=scoreOne(o),fl=k=>s.flags.filter(f=>f.k===k)
   if(o.projects.some(p=>!skillList(p).length))T.push('Tick the skills each project needs. They become role suggestions in the scaling step.');
   if(o.projects.some(p=>(p.sk||{}).ops||(p.sk||{}).people))T.push('You ticked operations or people management. AI safety organisations say these are the hardest roles to fill (80,000 Hours), so plan extra hiring time.')}
  if(k===5){const sc=o.scenarios.filter(x=>x.dev);if(sc.length<2)T.push('Add two or three things that could happen in AI and change your plan.');
-  if(sc.some(x=>!x.signal))T.push('Add the sign you would watch for in each one.');if(!o.decider)T.push('Name who decides to change the plan.');for(const f of fl('adapt'))T.push(`${f.t}. Funders may doubt that so much could change so fast.`)}
+  if(sc.some(x=>!x.signal))T.push('Add the sign you would watch for in each one.');if(sc.some(x=>!scnGoals(o,x).length))T.push('Tick which goals each scenario would change.');if(!o.signoff)T.push('Say who has to sign off a change of plan.');for(const f of fl('adapt'))T.push(`${f.t}. Add a scenario for it, or tick it under one you have.`)}
  if(k===67){const R=rpResult(o),z=size(o);if(!o.rp||!o.rp.roles.length)T.push('List the roles your goals need. Start with the ones you would hire.');else if(!R||!R.done)T.push('Keep answering the questions about each role. They show when each one would be ready.');
   else{for(const x of R.late)T.push(`The ${x.r.name.toLowerCase()} would not be up to speed until ${mon(x.ready)}. Start hiring earlier, or move the 12-month goal.`);for(const l of R.load)T.push(`${l.name} would manage ${l.n} new people, with room for ${l.room}. Add a team lead.`)}
   if(cap.nd>cap.rm)T.push(`Your plan needs ${fx(cap.nd)} new people, but your managers have room for ${cap.rm}. Plan a new manager, or hire more slowly.`);
@@ -1087,7 +1097,7 @@ function completion(o){const g=o.goals||[],pr=o.projects||[],rp=o.rp;return [
  (o.track||[]).every(t=>t.goal&&num(t.projected)>0),
  g.length>0&&g.every(x=>x.desc&&num(x.qty)>0&&x.unit&&num(x.cost)>0),
  pr.length>0&&pr.every(x=>x.name&&x.goal),
- (o.scenarios||[]).some(x=>x.dev&&x.resp)&&String(o.redirect??'')!=='',
+ (o.scenarios||[]).some(x=>x.dev&&x.resp)&&!!o.signoff,
  !!(rp&&rp.roles.length)&&String(o.leaderResearch??'')!==''&&(o.managers||[]).length>0&&String((o.hiring||{}).weeks??'')!=='',
  total(o)>0&&Math.abs(catSum(o)-total(o))<0.0001,
  (o.funders||[]).some(f=>f.name)]}
@@ -1134,13 +1144,13 @@ function viewAssumptions(){const R=S.rules;
  <li><b>The six scores</b> come from our theory of change. Funders pay for output, so we score output for the money. Big grants usually follow several smaller ones (<a href="https://www.bridgespan.org/insights/ten-ways-to-make-a-big-bet-on-social-change">Bridgespan</a>), so we score whether earlier promises were kept. AI changes fast, so we score whether a plan could change.</li>
  <li><b>Ready to grow</b> checks skills and structures (leadership, managers, written ways of working, systems) and enough people (hiring). Juliane Frömmter makes similar checks in her work helping more than 200 European companies grow. <a href="https://nlctb.org/core-capacity-assessment-tool-ccat">TCC Group’s Core Capacity Assessment Tool</a>, used by many US nonprofits, looks at similar areas. This is version 1, and it checks only a few measures of operational readiness. We plan to look at readiness on several levels, such as governance, finances, culture, and how teams work together. Hiring counts because AI safety organisations say senior and operations roles are the hardest to fill (<a href="https://80000hours.org/career-reviews/scaling-organisations/">80,000 Hours</a>).</li>
  <li><b>The roles guide</b> uses critical role analysis: it scores each role on how much the work depends on it and how hard it is to replace. We adapted the questions from public guides by <a href="https://ourpeople.carmarthenshire.gov.wales/our-people/hr/workforce-and-succession-planning/critical-role-analysis/">Carmarthenshire County Council</a> and the <a href="https://www.opm.gov/services-for-agencies/talent-management-services/strategic-consulting/workforce-and-succession-planning/succession-planning/">US Office of Personnel Management</a>.</li>
- <li><b>The Guide chatbot</b> may only quote figures from a short list of sources we give it, and it names the source each time. Besides the sources above, the list has hiring times (<a href="https://www.shrm.org/topics-tools/research/2025-recruiting-benchmarking">SHRM, 2025</a>), how long new staff take to get up to speed (<a href="https://shrm.org/topics-tools/news/talent-acquisition/survey-onboarding-programs-short">SHRM, 2018</a>), team sizes and manager time (<a href="https://www.gallup.com/workplace/700718/span-control-optimal-team-size-managers.aspx">Gallup, 2026</a>), and how nonprofits fill top roles (<a href="https://www.bridgespan.org/insights/the-nonprofit-leadership-development-deficit">Bridgespan, 2015</a>). Most of these describe general employers or nonprofits, and the Guide says so. When no source covers a point, it tells the applicant and gives its own suggestion without numbers.</li> <li><b>The output benchmarks and every limit</b> (twice the benchmark, 80% of a plan, 12 weeks to hire, and the rest) are our own guesses, made so the tool works. Grantmakers should replace them. The skills list and the “what would strain” readings are ours too.</li></ul>
+ <li><b>The Guide chatbot</b> may only quote figures from a short list of sources we give it, and it names the source each time. Besides the sources above, the list has hiring times (<a href="https://www.shrm.org/topics-tools/research/2025-recruiting-benchmarking">SHRM, 2025</a>), how long new staff take to get up to speed (<a href="https://shrm.org/topics-tools/news/talent-acquisition/survey-onboarding-programs-short">SHRM, 2018</a>), team sizes and manager time (<a href="https://www.gallup.com/workplace/700718/span-control-optimal-team-size-managers.aspx">Gallup, 2026</a>), and how nonprofits fill top roles (<a href="https://www.bridgespan.org/insights/the-nonprofit-leadership-development-deficit">Bridgespan, 2015</a>). Most of these describe general employers or nonprofits, and the Guide says so. When no source covers a point, it tells the applicant and gives its own suggestion without numbers.</li> <li><b>The output benchmarks and every limit</b> (twice the benchmark, 12 weeks to hire, and the rest) are our own guesses, made so the tool works. Grantmakers should replace them. The skills list and the “what would strain” readings are ours too.</li></ul>
  <details class="adv"><summary>Change the rules</summary>
  <h3 class="sh">Ready to grow</h3><div class="fg">${rule('leaderMax','Leadership is ready if the leader spends at most','% on research')}${rule('mgmtShare','Managers are ready if they have room for at least','% of new people')}${rule('hireWeeks','Hiring is ready within','weeks')}${rule('hireStages','and at most','interview stages')}</div>
  <p class="hint" style="margin-top:10px">Written ways of working: role descriptions and workflows means ready, and one of them means partly ready. Systems: each area gets a reading from who handles it and how. Two or more “likely to break” means not ready, and the readings get stricter when the plan grows the team by half or more. Culture isn’t scored.</p>
  <h3 class="sh">Grant terms</h3><div class="fg">${rule('staffThreshold','Full-time hiring person from','staff')}${rule('growthShare','Share for help with growing','% of request')}${rule('minMonths','Shortest grant when new roles are planned','months')}</div>
  <h3 class="sh">Roles guide</h3><p class="hint">Each role gets six questions about how much the goal depends on it and five about how hard it is to replace. Each answer is 1 to 5. Above 3 on both means critical risk. Above 3 on the first set only means important but stable. Above 3 on the second set only means a specialist role. A new person is fully effective after the time to hire plus the time to learn the job. Time to hire, from easiest to hardest to recruit: ${HIRE.map(m=>`${m}`).join(', ')} months. Time to learn the job: ${RAMP.map(m=>`${m}`).join(', ')} months. A role gets flagged when the goal depends on it a lot (4 or 5) and it won’t be fully effective before month 12.</p><div class="fg">${rule('fteCost','Cost of one new person','$M a year')}</div>
- <h3 class="sh">Flags</h3><div class="fg">${rule('flagMult','Flag output promises above','× the benchmark')}${rule('redirectFlag','Flag a share of the plan that can change above','%')}${rule('neutral','Track record score for first-time applicants','of 100')}</div>
+ <h3 class="sh">Flags</h3><div class="fg">${rule('flagMult','Flag output promises above','× the benchmark')}${rule('neutral','Track record score for first-time applicants','of 100')}</div>
  <h3 class="sh">Output benchmarks</h3><p class="hint">Example output for each $1 million. We made these up as placeholders. Real ones could come from funders’ past grants.</p>
  ${R.bench.map((b,i)=>`<div class="item"><div class="fg"><label class="f" for="b-${i}-u"><span>Unit</span><input id="b-${i}-u" data-b="${i}.unit" value="${esc(b.unit)}"></label><label class="f" for="b-${i}-v"><span>Per $1M</span><input id="b-${i}-v" type="number" inputmode="decimal" step="any" data-b="${i}.v" value="${esc(b.v)}"></label><div class="f"><span>&nbsp;</span><button data-a="delbench" data-i="${i}">Remove</button></div></div></div>`).join('')}
  <button data-a="addbench">Add a benchmark</button>
@@ -1155,7 +1165,7 @@ function rowsFor(o){const secs=secsFor(o),r=[],add=(s,f,v)=>{if(secs.includes(s)
  o.goals.forEach(g=>add('output',g.desc,`${g.type}; ${g.qty} ${g.unit}; by ${g.deadline}; ${fm(g.cost)}; 12-month milestone: ${g.milestone}; used by: ${g.user}${g.link?'':' (self-reported)'}`));
  o.track.forEach(t=>add('track',t.goal,`projected ${t.projected}, delivered ${t.delivered}. ${t.reason}`));if(!o.track.length)add('track','Track record','none yet');
  o.projects.forEach(p=>add('req',p.name,`${skillList(p).length?`skills: ${skillList(p).join(', ')}; `:''}${EVN[p.evidence]||''}`));
- o.scenarios.forEach(s=>add('scen',s.dev,`${s.resp}; signal: ${s.signal||'none named'}`));add('scen','Who decides',o.decider||'none named');add('scen','Redirectable share',num(o.redirect)+'%');
+ o.scenarios.forEach(s=>add('scen',s.dev,`${s.resp}; signal: ${s.signal||'none named'}${scnGoals(o,s).length?`; changes: ${scnGoals(o,s).map(g=>g.desc).join(', ')}`:''}`));add('scen','Who signs off a change',o.signoff?SIGNN[o.signoff]:'none named');add('scen','Goals with no scenario',cover(o).missing.map(g=>g.desc).join(', ')||'none');
  const A=areas(o);AREAS.forEach(([k,l])=>add('ready',l,`${STN[A[k][0]]}. ${A[k][1]}`));add('ready','Capacity',capacity(o).text);{const z=size(o);add('ready','Size after the grant',`${xt(z.mf)} the money, ${xt(z.pf)} the people (${z.staff} now, ${fx(z.after)} planned)`);STRESS.forEach(([k,l])=>{const r=stressRead(o,k),st=(o.stress||{})[k]||{};if(r)add('ready','At that size: '+l,`${SRN[r[0]][1]}. ${r[1]}${st.note?` Applicant disagrees: ${st.note}`:''}`)})}if(o.staffCountries||o.hireCountries)add('ready','Where people work',`staff now in ${o.staffCountries||'not given'}; new hires in ${o.hireCountries||'not given'}`);
  {const R=rpResult(o);if(R&&R.done)R.rows.forEach(x=>add('ready',`Role${x.goal?` for ${x.goal.desc}`:''}: ${x.r.name}`,`${x.r.isNew?`new, ${num(x.r.fte)||1} people, paid by ${FUNDN[x.r.fund||'grant'].toLowerCase()}`:'have now'}; impact ${x.imp.toFixed(1)}, risk ${x.risk.toFixed(1)}; ${GRP[x.g][0]}; fully effective ${x.r.isNew?mon(x.ready):'now'}`))}
  add('budget','Total request',fm(total(o)));add('budget','Tied to goals, help with growing, or hiring',fm(linked(o)));terms(o).forEach(t=>add('budget','Suggested term',t));
@@ -1183,7 +1193,7 @@ function after(p){
  if(p==='name'){const op=$('#orgsel option:checked');if(op)op.textContent=cur().name||'Untitled';const h=$('.apphead h1');if(h)h.textContent=cur().name||'Untitled'}
  if(S.view==='preview'||S.view==='review'){const L=$('#live');if(L)L.innerHTML=liveHTML(cur(),S.view==='review'?'funder':'org')}
  if((S.view==='progress'||S.view==='growth')&&$('#tsum'))$('#tsum').innerHTML=trackSum(cur());
- {const k=$('#staffcheck');if(k)k.innerHTML=staffCheck(cur())}
+ {const k=$('#staffcheck');if(k)k.innerHTML=staffCheck(cur());const c=$('#coverline');if(c)c.textContent=coverLine(cur())}
  {const z=$('#sizecard');if(z){const o=cur();z.innerHTML=sizeInner(o);document.querySelectorAll('[data-sr]').forEach(e=>{e.innerHTML=srHTML(o,e.dataset.sr)});const sh=$('#strainhead');if(sh)sh.textContent=strainHead(o)}}
  guideTips()}
 const val=el=>el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':parseFloat(el.value)):el.value;
