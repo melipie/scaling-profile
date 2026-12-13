@@ -46,3 +46,21 @@ Across all 24 versions, 20 to 38 percent came from a new funder, and Coefficient
 - Grants are compared as single amounts. A three-year grant after a one-year grant looks three times bigger than it is.
 - 198 grants carry only a year, which the API dates to 1 January.
 - Think tanks such as RAND and the Wilson Center stay in, although their grants may also fund separate projects.
+
+## First grants by funder (added 13 December 2026)
+
+For the first-grant preview we ran one more count on the same data, pulled again on 13 December 2026.
+
+1. Same filters as above: a visible amount in US dollars, an award date, and no universities or catch-all recipients. That left 2,853 grants to 945 recipients.
+2. A **first grant** is any grant made on the first date a recipient appears in the data. Recipients can be organisations, projects, or people.
+3. We kept first grants dated 1 January 2023 or later: 1,245 grants. Their median size was $3,000, because many are small donations on Manifund. 13 percent were $150,000 or more.
+
+| Funder | First grants since 2023 | Median | Middle half |
+|---|---|---|---|
+| Long-Term Future Fund | 179 | $36,000 | $12,800 to $60,000 |
+| Survival and Flourishing Fund | 122 | $168,000 | $79,250 to $370,750 |
+| Coefficient Giving | 113 | $250,087 | $100,000 to $775,000 |
+| grantmaking.ai | 28 | $25,000 | $18,750 to $42,500 |
+| AISTOF | 21 | $76,621 | $30,000 to $128,000 |
+
+The table leaves out individual donors and regrantors. A recipient's first grant in this data may not be its first grant anywhere, since the data only holds grants that funders have made public.

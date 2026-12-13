@@ -154,6 +154,13 @@ section.hid h3{color:var(--mute)}
 .sidetag[hidden]{display:none}
 :root[data-side=funder] .sidetag{background:#5cc3cc;color:#062024}
 :root[data-side=org] .sidetag{background:var(--ac);color:var(--on)}
+:root[data-side=first]{--ac:light-dark(#c2410c,#fdba74);--on:light-dark(#ffffff,#2a1205);--soft:light-dark(#fff4ec,#2a1a12)}
+:root[data-side=first] .top{background:#7c2d12;border-bottom-color:#7c2d12}
+:root[data-side=first] .top .brand{color:#fff!important}
+:root[data-side=first] .sidetag{background:#fdba74;color:#2a1205}
+:root[data-side=first] main{padding-bottom:72px}
+.why{border:1px solid var(--line);border-left:5px solid var(--ac);background:var(--soft);border-radius:12px;padding:12px 16px;margin:0 0 18px}.why h2{font-size:18px;margin:0 0 6px}.why ul{margin:0;padding-left:20px}.why li{margin:3px 0}
+.ffit td,.ffit th{padding:6px 10px;text-align:left;vertical-align:top}.ffit .in{font-weight:700}
 .apphead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:center;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);margin:0 0 16px}
 .ahn{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
 .apphead h1{font-size:clamp(20px,2.4vw,24px);margin:0}
@@ -330,8 +337,8 @@ const list=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.l
 const uid=()=>'g'+Math.random().toString(36).slice(2,8);
 
 const VIEWS=['home','apply','preview','progress','first','requests','review','growth','scoring'];
-const SIDEOF={home:'home',apply:'org',preview:'org',progress:'org',first:'org',requests:'funder',review:'funder',growth:'funder',scoring:'funder'};
-const NAVS={home:[['apply','Apply'],['requests','Review']],org:[['apply','Application'],['preview','Preview'],['progress','Progress'],['first','First grant']],funder:[['requests','Requests'],['review','Profile'],['growth','Progress'],['scoring','Scoring']]};
+const SIDEOF={home:'home',apply:'org',preview:'org',progress:'org',first:'first',requests:'funder',review:'funder',growth:'funder',scoring:'funder'};
+const NAVS={home:[['apply','Apply'],['requests','Review']],org:[['apply','Application'],['preview','Preview'],['progress','Progress']],first:[],funder:[['requests','Requests'],['review','Profile'],['growth','Progress'],['scoring','Scoring']]};
 function route(h){if(VIEWS.includes(h))return h;const f=typeof S!=='undefined'&&S&&S.mode==='funder';return {compare:'requests',assumptions:'scoring',profile:f?'review':'apply',track:f?'growth':'progress'}[h]||null}
 const SEC=[['strategy','What it does'],['track','Track record'],['output','What it will deliver'],['req','What’s needed to reach the goals'],['scen','What happens if AI changes'],['ready','Ready to grow'],['budget','Budget']];
 const SECN=Object.fromEntries(SEC);
@@ -993,7 +1000,7 @@ function gTipsHTML(T){const li=t=>typeof t==='string'?`<li>${esc(t)}</li>`:`<li>
  const hi=S.view==='preview'?'Hi! I read your whole plan.':S.view==='progress'?'Hi! I read your latest update.':`Hi! I read your “${esc(gTitle())}” section.`;
  return T.length?`<p class="gi">${hi} ${T.length===1?'One thing doesn’t':'A few things don’t'} line up yet:</p><ul class="gt">${top.map(li).join('')}</ul>${more.length?`<details class="gmore"><summary>${more.length} more</summary><ul class="gt">${more.map(li).join('')}</ul></details>`:''}`:`<p class="gi">${hi} It all lines up. Nice work.</p>`}
 function helpContext(o){const keep=S.as;S.as='';let t;try{t=summaryText(o)}finally{S.as=keep}
- if(S.view==='first')return (`This applicant is asking for their first grant. Help them think, and do not write their case for them. Help them state which catastrophic risk they reduce, the step-by-step way their work lowers it, who would act differently because of it, why they expect that, and what others already do. Point to the weakest link in plain words and ask one question at a time.\nGaps the tool has found: ${firstTips(o).join(' ')||'none'}\n${(o.help||[]).filter(x=>x.a).slice(-3).map(x=>`Applicant: ${x.q}\nGuide: ${cut(x.a,300)}`).join('\n')}\n\n${firstPlan(o)}`).slice(0,5800);
+ if(S.view==='first')return (`This applicant is asking for their first grant. Help them think, and do not write their case for them. Help them state which catastrophic risk they reduce, the step-by-step way their work lowers it, who would act differently because of it, why they expect that, and what others already do. Point to the weakest link in plain words and ask one question at a time.\nFirst grants by funder since 2023, from public grantmaking.ai data (funder, number, typical size, middle half): ${FIRSTF.map(([f,n,m,a,b])=>`${f} ${n}, ${usd(m)}, ${usd(a)} to ${usd(b)}`).join('; ')}. You may compare the size of the ask with these figures and name the source as [grantmaking.ai data]. Do not say which funder would like the idea.\nGaps the tool has found: ${firstTips(o).join(' ')||'none'}\n${(o.help||[]).filter(x=>x.a).slice(-3).map(x=>`Applicant: ${x.q}\nGuide: ${cut(x.a,300)}`).join('\n')}\n\n${firstPlan(o)}`).slice(0,5800);
  const tips=[...new Set(STEPS.flatMap((x,i)=>stepTips(o,i+1).map(y=>typeof y==='string'?y:y.t)))];
  const past=(o.help||[]).filter(x=>x.a).slice(-3).map(x=>`Applicant: ${x.q}\nGuide: ${cut(x.a,300)}`).join('\n');
  return (`Section the applicant is on: ${gTitle()}.\nMismatches the tool has found: ${tips.join(' ')||'none'}${past?`\nEarlier in this chat:\n${past}`:''}\nThe sections are numbered: ${STEPS.map((x,i)=>`${i+1} ${x}`).join(', ')}. When the applicant asks to go to a section, or your advice is about one other section, you may end your reply with one last line in exactly this form, with nothing after it: ACTION {"do":"go_section","n":8}\n\n${t}`).slice(0,5800)}
@@ -1002,7 +1009,7 @@ function gChatHTML(o){const H=(o.help||[]).slice(-3);
  ${AI?`<div class="gquick">${S.view==='first'?'<button data-a="gfirst">Help me sharpen my case</button>':'<button data-a="gcheck">Check my whole plan for mismatches</button>'}${gRoles()?'<button data-a="gstrain">Help me think through what would strain</button>':''}</div><div class="ask"><label class="sr" for="g-ask">Ask the guide</label><input id="g-ask" placeholder="${gRoles()?'Ask, or say “add an operations lead”':'Ask about this section'}"><button data-a="gask">Ask</button></div><p class="small">Your question and this profile go to Claude to answer.</p>`:'<p class="small">The AI part of the guide isn’t available right now. The tips above still work.</p>'}</div>`}
 const gDock=()=>matchMedia('(min-width:1240px)').matches;
 const gRoles=()=>S.view==='apply'&&OLD[S.step]===67;
-function renderGuide(){const G=$('#guide'),D=document.documentElement;if(!G)return;if(SIDEOF[S.view]!=='org'){G.innerHTML='';D.dataset.gdock='';return}
+function renderGuide(){const G=$('#guide'),D=document.documentElement;if(!G)return;if(!['org','first'].includes(SIDEOF[S.view])){G.innerHTML='';D.dataset.gdock='';return}
  const o=cur(),T=gTips(o),dock=gDock(),open=dock?!S.gHide:!!S.gOpen;D.dataset.gdock=dock&&open?'1':'';
  G.innerHTML=`${open?`<section class="gpanel" id="gpanel" aria-label="Guide"><div class="gh"><h2>Guide: ${esc(gTitle())}</h2><button data-a="guide" aria-label="Close the guide">×</button></div><div class="msg bot" style="max-width:100%"><span class="who">Guide</span><div id="gtips">${gTipsHTML(T)}</div></div>${gChatHTML(o)}</section>`:''}
  <button class="gbtn" data-a="guide" aria-expanded="${open}" aria-controls="gpanel">Guide <b id="gcount"${T.length?'':' hidden'}>${T.length}</b></button>`}
@@ -1024,6 +1031,11 @@ function firstOrg(){let o=S.orgs.find(x=>x.id==='ft');if(!o){o={...blankOrg(),id
   projects:[{name:'Tripwire tests',goal:'ft1',people:'',sk:{evals:true,reng:true},skills:'',resources:'Compute credits',evidence:'own',spin:false}],asker:'',priorWork:'Two workshop papers on detecting hidden capabilities.',
   stress:{legal:{who:'nobody',how:''},finance:{who:'leader',how:'sheet'},payroll:{who:'nobody',how:''}}};S.orgs.push(o)}
  if(!o.goals.length)o.goals.push(BLANK.goals());if(!o.projects.length)o.projects.push(BLANK.projects());if(!o.theory)o.theory={};return o}
+// First grants by funder since 2023, from grantmaking.ai's public data (CC BY-SA), pulled 13 Dec 2026. A first grant is one made on the first date a recipient appears in the data.
+const FIRSTF=[['Long-Term Future Fund',179,36000,12800,60000],['Survival and Flourishing Fund',122,168000,79250,370750],['Coefficient Giving',113,250087,100000,775000],['grantmaking.ai',28,25000,18750,42500],['AISTOF',21,76621,30000,128000]];
+const usd=n=>n>=1e6?'$'+(Math.round(n/1e5)/10)+'M':'$'+Math.round(n/1000)+'k';
+function fitHTML(o){const ask=num((o.goals[0]||{}).cost)*1e6;
+ return `<div class="scroll"><table class="stack ffit"><thead><tr><th>Funder</th><th>First grants since 2023</th><th>Typical size</th><th>Middle half</th><th>Your ask${ask?` of ${usd(ask)}`:''}</th></tr></thead><tbody>${FIRSTF.map(([f,n,m,a,b])=>`<tr><td>${f}</td><td>${n}</td><td>${usd(m)}</td><td>${usd(a)} to ${usd(b)}</td><td class="${ask>=a&&ask<=b?'in':''}">${!ask?'–':ask<a?'Smaller than usual':ask>b?'Larger than usual':'Inside the usual range'}</td></tr>`).join('')}</tbody></table></div>`}
 function firstTips(o){const T=[],g=o.goals[0]||{},pr=o.projects[0]||{},th=o.theory||{},st=o.stress||{};
  if(!o.risk)T.push('Choose which catastrophic risk your work reduces.');
  if(String(o.problem||'').trim().length<80)T.push('Say what could go wrong and for whom, in two or three sentences. “AI could be dangerous” is too broad for a funder to judge.');
@@ -1031,18 +1043,25 @@ function firstTips(o){const T=[],g=o.goals[0]||{},pr=o.projects[0]||{},th=o.theo
  if(!th.because)T.push('Add the “Because…”. It is your reason to expect the result, and funders will test it.');
  if(!String(o.others||'').trim())T.push('Say who else works on this and what you add. Funders will already know the others.');
  if(!(g.desc&&num(g.qty)>0&&g.unit&&num(g.cost)>0&&g.deadline))T.push('Give your first goal an amount, a unit, a cost, and a date.');
+ if(num(g.cost)>=0.15)T.push(`Your first ask is ${fm(g.cost)}. Meta Charity Funders say they hesitate to give about $150,000 or more to a new project without a track record, and in public data only 13% of first grants since 2023 were that large. A smaller first step may land better.`);
  if(!g.user)T.push('Name who will use what you make, and what they will do differently.');
+ if(!String(o.otherFunders||'').trim())T.push('Say which other funders you are asking. Meta Charity Funders list relying on a single funder as a common reason they say no.');
  if(pr.evidence==='own'&&!String(o.asker||'').trim())T.push('So far this rests on your own view. If a lab, a researcher, or a funder has asked for it, name them.');
  if(!String(o.priorWork||'').trim())T.push('Add earlier work that shows you can do this. It stands in for a track record.');
  if((st.legal||{}).who==='nobody'||!(st.legal||{}).who)T.push('You need a legal entity or a fiscal sponsor before a funder can pay you.');
  if((st.finance||{}).who==='nobody'||!(st.finance||{}).who)T.push('Decide who will keep the books. Funders ask for a simple budget report.');
  return T}
 function firstPlan(o){const g=o.goals[0]||{},th=o.theory||{},rk=(RISKS.find(x=>x[0]===o.risk)||[0,''])[1];
- return [`${o.name}: first grant request`,`Risk: ${rk||'not chosen'}`,`The problem: ${o.problem||'–'}`,`If we ${th.if||'…'}, then ${th.then||'…'}, because ${th.because||'…'}.`,`Who else works on this, and what we add: ${o.others||'–'}`,`First goal: ${g.desc||'–'} (${g.qty||'?'} ${g.unit||''} by ${g.deadline||'?'}, ${fm(g.cost)})`,`Who will use it: ${g.user||'–'}`,`Who asked for it: ${o.asker||'nobody yet'}`,`Earlier work: ${o.priorWork||'–'}`,`Basics: ${FBASICS.map(([k,l])=>{const r=stressRead(o,k);return `${l.toLowerCase()} ${r?SRN[r[0]][1].toLowerCase():'not answered'}`}).join('; ')}`].join('\n')}
+ return [`${o.name}: first grant request`,`Risk: ${rk||'not chosen'}`,`The problem: ${o.problem||'–'}`,`If we ${th.if||'…'}, then ${th.then||'…'}, because ${th.because||'…'}.`,`Who else works on this, and what we add: ${o.others||'–'}`,`First goal: ${g.desc||'–'} (${g.qty||'?'} ${g.unit||''} by ${g.deadline||'?'}, ${fm(g.cost)})`,`Who will use it: ${g.user||'–'}`,`Who asked for it: ${o.asker||'nobody yet'}`,`Earlier work: ${o.priorWork||'–'}`,`Other funders being asked: ${o.otherFunders||'none named'}`,`Basics: ${FBASICS.map(([k,l])=>{const r=stressRead(o,k);return `${l.toLowerCase()} ${r?SRN[r[0]][1].toLowerCase():'not answered'}`}).join('; ')}`].join('\n')}
 function firstOut(o){const T=firstTips(o);
  return `<div class="msg bot" style="max-width:100%"><span class="who">Before you apply</span>${T.length?`<p style="margin:0 0 6px"><b>${T.length} thing${T.length===1?'':'s'} to fix first</b></p><ul class="gt">${T.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p style="margin:0"><b>Ready to send.</b> Your case, your first goal, and the basics all line up.</p>'}</div>`}
-function viewFirst(){const o=firstOrg();S.sel='ft';
- return `<div class="wrap"><div class="pbanner"><b>Proposed next step.</b> A working preview of FiftyFold set up for an organisation’s first grant. It reuses the scale-up planner’s parts (goals, outside evidence, the basics check, and the Guide) and leaves out what a new organisation can’t answer yet. The example is made up.</div>
+function viewFirst(){const o=firstOrg();if(S.sel!=='ft')S.prevSel=S.sel;S.sel='ft';
+ return `<div class="wrap"><p style="margin:0 0 14px"><button data-a="firstback">← Take me back to the demo home page</button></p>
+ <div class="why"><h2>Proposed next step: FiftyFold for a first grant</h2><p style="margin:0 0 6px">This page is a working preview. It shows that the scale-up planner can be reconfigured for an organisation making its first ask. Why we think it belongs:</p>
+ <ul><li><b>New ideas often fail for fixable reasons.</b> In its first round, Meta Charity Funders funded 6 of 101 applications. Among its common reasons for saying no: a theory of change that was “unclear, unfocused, or seemed implausible”, and “going too big too early”.</li>
+ <li><b>The parts already exist.</b> Goals, outside evidence, the basics check, and the Guide all come from the scale-up planner. Only the first section is new.</li>
+ <li><b>It starts the track record.</b> What an organisation promises here is on file when it comes back for scale capital.</li></ul>
+ <p class="small" style="margin:8px 0 0">The example organisation is made up. Sources: <a href="https://forum.effectivealtruism.org/posts/sbiHDSTpAib5aZpzy/meta-charity-funders-summary-of-our-first-grant-round-and">Meta Charity Funders, first round</a> and <a href="https://forum.effectivealtruism.org/posts/5FXFrCe2PvXBdQbTX/meta-charity-funders-what-you-need-to-know-when-applying">applying guide</a>; first-grant sizes from <a href="https://app.grantmaking.ai">grantmaking.ai</a> data (CC BY-SA).</p></div>
  <div class="formcol" style="max-width:780px"><h2 class="steph">Your first ask</h2><p class="hint">About 20 minutes. You leave with a list of what to fix before you apply, and a one-page plan you can send to any funder.</p>
  <form id="form" novalidate>
  <div class="fg">${F(o,'name','Organisation or project name',{w:1})}</div>
@@ -1051,12 +1070,13 @@ function viewFirst(){const o=firstOrg();S.sel='ft';
  ${F(o,'theory.if','If we…',{w:1,ph:'build, test, publish, or teach what?'})}${F(o,'theory.then','Then…',{w:1,ph:'who does what differently?'})}${F(o,'theory.because','Because…',{w:1,ph:'why do you expect that?'})}
  ${F(o,'others','Who else works on this, and what you add',{t:'area'})}</div>
  <h3 class="sh">2. Your first goal</h3><div class="fg">${F(o,'goals.0.desc','What you will make or do',{w:1})}${F(o,'goals.0.qty','How much',{t:'number'})}${F(o,'goals.0.unit','Unit',{ph:'test suites'})}${F(o,'goals.0.deadline','By when',{t:'date'})}${F(o,'goals.0.cost','Cost',{t:'number',u:'$M'})}${F(o,'goals.0.user','Who will use it, and what they will do differently',{w:1})}</div>
- <h3 class="sh">3. Who is asking for it</h3><div class="fg">${F(o,'projects.0.evidence','What shows it is needed',{t:'sel',o:EV})}${F(o,'asker','Who asked for it, or would use it first')}${F(o,'priorWork','Earlier work that shows you can do this',{t:'area',ph:'Papers, prototypes, or a pilot'})}</div>
+ <h3 class="sh">3. Who is asking for it</h3><div class="fg">${F(o,'projects.0.evidence','What shows it is needed',{t:'sel',o:EV})}${F(o,'asker','Who asked for it, or would use it first')}${F(o,'otherFunders','Other funders you are asking, or plan to ask')}${F(o,'priorWork','Earlier work that shows you can do this',{t:'area',ph:'Papers, prototypes, or a pilot'})}</div>
  <h3 class="sh">4. The basics, before money can arrive</h3>
  ${FBASICS.map(([a,l])=>`<div class="item"><div class="ih"><b>${l}</b><span class="srd" data-sr="${a}">${srHTML(o,a)}</span></div><div class="fg two">${F(o,`stress.${a}.who`,'Who handles it today?',{t:'sel',o:WHO})}${F(o,`stress.${a}.how`,'How is it done?',{t:'sel',o:HOW})}</div></div>`).join('')}
  </form>
- <h3 class="sh">5. Where you stand</h3><div id="firstout">${firstOut(o)}</div>
- <div class="tools" style="margin-top:12px"><button class="p" data-a="firstcopy">Copy one-page plan</button><button data-a="firstfull">Carry this into the full planner</button></div>
+ <h3 class="sh">5. Which funders make first grants this size</h3><p class="hint">From public grant data. Size is the only match we can make today. Matching your idea to each funder’s stated priorities, and sharpening the case for that funder, is the step after this one.</p><div id="firstfit">${fitHTML(o)}</div>
+ <h3 class="sh">6. Where you stand</h3><div id="firstout">${firstOut(o)}</div>
+ <div class="tools" style="margin-top:12px"><button class="p" data-a="firstcopy">Copy one-page plan</button><button data-a="firstfull">Carry this into the full planner</button><button data-a="firstback">← Take me back to the demo home page</button></div>
  <p class="small" style="margin-top:8px">First asks aren’t scored or ranked against established organisations. What you promise here becomes the start of your track record when you later ask for scale capital.</p></div></div>`}
 
 // home view
@@ -1231,9 +1251,9 @@ async function dl(name,text){
 // painting
 function paint(){
  const side=SIDEOF[S.view]||'home';if(side!=='home')S.mode=side==='funder'?'funder':'org';
- document.documentElement.dataset.side=side;const tg=$('#sidetag');tg.hidden=side==='home';tg.textContent=side==='org'?'Applicant':'Funder';
+ document.documentElement.dataset.side=side;const tg=$('#sidetag');tg.hidden=side==='home';tg.textContent=side==='org'?'Applicant':side==='first'?'Proposed next step':'Funder';
  $('#mainnav').innerHTML=NAVS[side].map(([v,l])=>v.endsWith('/')?`<a href="${v}">${l}</a>`:`<a href="#${v}" data-v="${v}"${v===S.view?' aria-current="page"':''}>${l}</a>`).join('');
- const sw=$('#swap');sw.hidden=side==='home';sw.href=side==='org'?'#requests':'#apply';sw.textContent=side==='org'?'Switch to funder view':'Switch to applicant view';
+ const sw=$('#swap');sw.hidden=side==='home'||side==='first';sw.href=side==='org'?'#requests':'#apply';sw.textContent=side==='org'?'Switch to funder view':'Switch to applicant view';
  const v={home:viewHome,first:viewFirst,apply:viewApply,preview:viewPreview,progress:viewTrack,requests:viewCompare,review:viewReview,growth:viewTrack,scoring:viewAssumptions}[S.view]||viewHome;
  $('#app').innerHTML=v();renderGuide()}
 function after(p){
@@ -1242,7 +1262,7 @@ function after(p){
  if(S.view==='preview'||S.view==='review'){const L=$('#live');if(L)L.innerHTML=liveHTML(cur(),S.view==='review'?'funder':'org')}
  if((S.view==='progress'||S.view==='growth')&&$('#tsum'))$('#tsum').innerHTML=trackSum(cur());
  {const k=$('#staffcheck');if(k)k.innerHTML=staffCheck(cur());const c=$('#coverline');if(c)c.textContent=coverLine(cur())}
- {const o=cur(),z=$('#sizecard'),fo=$('#firstout');if(z)z.innerHTML=sizeInner(o);if(fo)fo.innerHTML=firstOut(o);if(z||fo)document.querySelectorAll('[data-sr]').forEach(e=>{e.innerHTML=srHTML(o,e.dataset.sr)});const sh=$('#strainhead');if(sh)sh.textContent=strainHead(o)}
+ {const o=cur(),z=$('#sizecard'),fo=$('#firstout');if(z)z.innerHTML=sizeInner(o);if(fo){fo.innerHTML=firstOut(o);const ff=$('#firstfit');if(ff)ff.innerHTML=fitHTML(o)}if(z||fo)document.querySelectorAll('[data-sr]').forEach(e=>{e.innerHTML=srHTML(o,e.dataset.sr)});const sh=$('#strainhead');if(sh)sh.textContent=strainHead(o)}
  guideTips()}
 const val=el=>el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':parseFloat(el.value)):el.value;
 function arm(btn,key,label){if(armed===key){armed='';return true}armed=key;const old=btn.textContent;btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{armed='';if(btn.isConnected)btn.textContent=old},4000);return false}
@@ -1280,6 +1300,7 @@ document.addEventListener('click',e=>{for(const d of document.querySelectorAll('
  else if(a==='gfirst'){if(!AI)return;gAsk(o,'Help me sharpen my case',GFIRST);return}
  else if(a==='firstcopy'){copy(firstPlan(o),'One-page plan copied');return}
  else if(a==='firstfull'){S.step=1;location.hash='apply';return}
+ else if(a==='firstback'){S.sel=S.orgs.some(x=>x.id===S.prevSel)?S.prevSel:(S.orgs.find(x=>x.id!=='ft')||S.orgs[0]).id;save();location.hash='home';return}
  else if(a==='gstrain'){if(!AI)return;gAsk(o,'Help me think through what would strain',GSTRAIN);return}
  else if(a==='gostep'){S.step=+b.dataset.n;if(S.view==='apply')paint();else location.hash='apply'}
  else if(a==='mode'){S.mode=b.dataset.m;paint()}
