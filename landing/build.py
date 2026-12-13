@@ -57,12 +57,12 @@ def page(slug,title,th,eyebrow,h1,lede,cta,cta_href,note,sec1,cards,how,facts,fa
 <header class="top"><div class="wrap"><a class="brand" href="/">{LOGO.replace('width="28" height="28"','width="30" height="30"')}FiftyFold</a><nav aria-label="Who it is for">{nav}</nav></div></header>
 <main>
 <div class="hero"><div class="wrap"><p class="eyebrow">{e(eyebrow)}</p><h1>{e(h1)}</h1><p class="lede">{e(lede)}</p>
-<div class="cta"><a class="btn p" href="{cta_href}">{e(cta)}</a><a class="btn" href="mailto:CONTACT_EMAIL?subject=FiftyFold">Talk to us</a></div><p class="note">{e(note)}</p></div></div>
+<div class="cta"><a class="btn p" href="{cta_href}">{e(cta)}</a><a class="btn" href="mailto:team@fiftyfold.app?subject=FiftyFold">Talk to us</a></div><p class="note">{e(note)}</p></div></div>
 <section><div class="wrap"><h2>{e(sec1[0])}</h2><p class="sub">{e(sec1[1])}</p><div class="grid">{cardh}</div></div></section>
 <section><div class="wrap"><h2>How it works</h2><p class="sub"></p><ol class="steps">{howh}</ol></div></section>
 <section><div class="wrap"><h2>Why this, why now</h2><p class="sub">{factsrc}</p><div class="facts">{facth}</div></div></section>
 <section><div class="wrap"><div class="honest"><h2>What FiftyFold is today</h2><ul>{honh}</ul></div></div></section>
-<section class="band"><div class="wrap"><h2>{e(band_h)}</h2><p>{e(band_p)}</p><div class="cta"><a class="btn p" href="{cta_href}">{e(cta)}</a><a class="btn" href="mailto:CONTACT_EMAIL?subject=FiftyFold">Talk to us</a></div></div></section>
+<section class="band"><div class="wrap"><h2>{e(band_h)}</h2><p>{e(band_p)}</p><div class="cta"><a class="btn p" href="{cta_href}">{e(cta)}</a><a class="btn" href="mailto:team@fiftyfold.app?subject=FiftyFold">Talk to us</a></div></div></section>
 </main>
 <footer><div class="wrap">FiftyFold is a scale-up grant planner by Juliane Fr&ouml;mmter and Melissa Pierce, first built for Mangrove&rsquo;s Grantmaking 50x. Grant figures come from our analysis of public data on <a href="https://app.grantmaking.ai/resources/api">grantmaking.ai</a> (CC BY-SA).</div></footer>
 </body></html>"""
