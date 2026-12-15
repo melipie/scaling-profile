@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FiftyFold: a scale-up grant planner</title>
-<meta name="claude:search" content="A prototype that helps funders decide on much bigger grants to AI safety organisations. Organisations fill in one standard plan and send it to the funders they pick. Funders see requests ranked side by side on six scores, open a one-page profile with a decision summary, and follow progress every three months. Two sides: an applicant side in purple and a funder side in dark teal.">
+<meta name="claude:search" content="A grant-readiness tool for AI safety, now in private beta. Organisations fill in one standard plan and send it to the funders they pick. Funders see requests ranked side by side on six scores, open a one-page profile with a decision summary, and follow progress every three months. Two sides: an applicant side in purple and a funder side in dark teal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -323,6 +323,7 @@ ul.gt button{min-height:32px;padding:2px 10px;font-size:13px;margin-left:4px}
   <a class="swap" id="swap" href="#requests" hidden></a>
 </header>
 <main id="app"><div class="wrap"><p>Loading the profiles…</p></div></main>
+<script>(function(){function fail(){var a=document.getElementById('app');if(a&&a.dataset.ok!=='1')a.innerHTML='<div class="wrap"><p><b>The profiles didn’t load.</b> Reload the page to try again. If it keeps happening, write to <a href="mailto:team@fiftyfold.app">team@fiftyfold.app</a>.</p></div>'}window.addEventListener('error',function(){setTimeout(fail,0)});setTimeout(fail,8000)})()</script>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h"><div><h2 id="sheet-h">Copy this text</h2><p class="small">Copying is blocked in this view. Select the text and copy it yourself.</p><textarea id="sheet-t" readonly></textarea><div class="tools"><button class="p" data-a="closesheet">Close</button></div></div></div>
 <div id="guide"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1011,7 +1012,7 @@ function gChatHTML(o){const H=(o.help||[]).slice(-3);
  ${AI?`<div class="gquick">${S.view==='first'?'<button data-a="gfirst">Help me sharpen my case</button>':'<button data-a="gcheck">Check my whole plan for mismatches</button>'}${gRoles()?'<button data-a="gstrain">Help me think through what would strain</button>':''}</div><div class="ask"><label class="sr" for="g-ask">Ask the guide</label><input id="g-ask" placeholder="${gRoles()?'Ask, or say “add an operations lead”':'Ask about this section'}"><button data-a="gask">Ask</button></div><p class="small">Your question and this profile go to Claude to answer.</p>`:'<p class="small">The AI part of the guide isn’t available right now. The tips above still work.</p>'}</div>`}
 const gDock=()=>matchMedia('(min-width:1240px)').matches;
 const gRoles=()=>S.view==='apply'&&OLD[S.step]===67;
-function renderGuide(){const G=$('#guide'),D=document.documentElement;if(!G)return;if(!['org','first'].includes(SIDEOF[S.view])){G.innerHTML='';D.dataset.gdock='';return}
+function renderGuide(){const G=$('#guide'),D=document.documentElement;if(!G)return;if(!['org','first'].includes(SIDEOF[S.view])||(S.view==='first'&&!betaOpen())){G.innerHTML='';D.dataset.gdock='';return}
  const o=cur(),T=gTips(o),dock=gDock(),open=dock?!S.gHide:!!S.gOpen;D.dataset.gdock=dock&&open?'1':'';
  G.innerHTML=`${open?`<section class="gpanel" id="gpanel" aria-label="Guide"><div class="gh"><h2>Guide: ${esc(gTitle())}</h2><button data-a="guide" aria-label="Close the guide">×</button></div><div class="msg bot" style="max-width:100%"><span class="who">Guide</span><div id="gtips">${gTipsHTML(T)}</div></div>${gChatHTML(o)}</section>`:''}
  <button class="gbtn" data-a="guide" aria-expanded="${open}" aria-controls="gpanel">Guide <b id="gcount"${T.length?'':' hidden'}>${T.length}</b></button>`}
@@ -1023,6 +1024,19 @@ async function gAsk(o,q,full){o.help=o.help||[];const x={q,a:''};o.help.push(x);
  try{const t=AI.help&&!gRoles()?await AI.help(o,full||q,text=>{x.a=text;renderGuide()}):await AI.ask(o,full||q,text=>{x.a=text;renderGuide()});x.a=t||x.a||'The guide had no answer.';takeAct(x);if(!x.a)x.a='Here you go.'}
  catch(e){if(e&&e.code==='not_granted'){AI=null;x.a='The AI guide isn’t available here.'}else x.a=e&&e.code==='rate_limited'?'The guide is busy. Try again in a minute.':'The guide couldn’t answer just now.'}
  renderGuide();save();$('#g-ask')?.focus()}
+
+// private beta: one shared password in front of the first-ask preview, on fiftyfold.app only.
+// Only the SHA-256 hash is stored here. To change the password, replace BETA_HASH with the hash of 'fiftyfold:' + the new password.
+const BETA_ON=/(^|\.)fiftyfold\.app$/.test(location.hostname)||new URLSearchParams(location.search).has('beta'),BETA_HASH='4320ce9ed5be37bfea86b65f28a5b09a62280d07d21830e2d25ac791fbb3e903',BETA_KEY='fiftyfold-beta';let betaOk=false;
+function betaOpen(){if(!BETA_ON||betaOk)return true;try{return localStorage.getItem(BETA_KEY)===BETA_HASH}catch(e){return false}}
+async function betaTry(pw){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fiftyfold:'+pw.trim())),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ if(h===BETA_HASH){betaOk=true;try{localStorage.setItem(BETA_KEY,h)}catch(e){}paint();window.scrollTo(0,0)}else{const m=$('#betamsg');if(m)m.textContent='That password didn’t match. Check it and try again.';$('#betapw')?.select()}}
+function viewGate(){return `<div class="wrap"><div class="why" style="max-width:560px;margin:28px auto"><h2>FiftyFold for founders is in private beta</h2>
+ <p style="margin:0 0 10px">Private beta: we’re inviting a small group of founders. Write to <a href="mailto:team@fiftyfold.app?subject=FiftyFold%20private%20beta">team@fiftyfold.app</a> to join.</p>
+ <form id="betaform"><label for="betapw" style="display:block;font-weight:600;margin:0 0 4px">Beta password</label>
+ <div class="tools"><input id="betapw" type="password" autocomplete="current-password" required style="flex:1;min-width:180px"><button class="p" type="submit">Open the preview</button></div>
+ <p id="betamsg" class="small" role="alert" style="margin:8px 0 0;min-height:1.2em"></p></form>
+ <p style="margin:6px 0 0"><a href="#home">← Back to the home page</a></p></div></div>`}
 
 // first ask: a proposed next step, built from the same parts as the scale-up planner
 const RISKS=[['','Choose one'],['control','Losing control of advanced AI systems'],['misuse','Misuse, such as biological or cyber attacks'],['power','Dangerous concentration of power'],['conflict','AI-driven conflict or accidents between states'],['society','Harm to how society reasons and decides'],['other','Another catastrophic risk']];
@@ -1260,8 +1274,8 @@ function paint(){
  document.documentElement.dataset.side=side;const tg=$('#sidetag');tg.hidden=side==='home';tg.textContent=side==='org'?'Applicant':side==='first'?'Proposed next step':'Funder';
  $('#mainnav').innerHTML=NAVS[side].map(([v,l])=>v.endsWith('/')?`<a href="${v}">${l}</a>`:`<a href="#${v}" data-v="${v}"${v===S.view?' aria-current="page"':''}>${l}</a>`).join('');
  const sw=$('#swap');sw.hidden=side==='home'||side==='first';sw.href=side==='org'?'#requests':'#apply';sw.textContent=side==='org'?'Switch to funder view':'Switch to applicant view';
- const v={home:viewHome,first:viewFirst,apply:viewApply,preview:viewPreview,progress:viewTrack,requests:viewCompare,review:viewReview,growth:viewTrack,scoring:viewAssumptions}[S.view]||viewHome;
- $('#app').innerHTML=v();renderGuide()}
+ const v={home:viewHome,first:betaOpen()?viewFirst:viewGate,apply:viewApply,preview:viewPreview,progress:viewTrack,requests:viewCompare,review:viewReview,growth:viewTrack,scoring:viewAssumptions}[S.view]||viewHome;
+ const A=$('#app');A.innerHTML=v();A.dataset.ok='1';renderGuide()}
 function after(p){
  if(S.view==='apply'&&$('.apphead')){const c=completion(cur()),N=STEPS.length,d=c.filter(Boolean).length;$('.ahs .small').textContent=`${d} of ${N} sections done`;$('.ahs .bar i').style.width=d/N*100+'%';document.querySelectorAll('.secnav .ck').forEach((k,i)=>{if(i<N){k.classList.toggle('y',c[i]);k.textContent=c[i]?'✓':i+1}})}
  if(p==='name'){const op=$('#orgsel option:checked');if(op)op.textContent=cur().name||'Untitled';const h=$('.apphead h1');if(h)h.textContent=cur().name||'Untitled'}
@@ -1273,7 +1287,7 @@ function after(p){
 const val=el=>el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':parseFloat(el.value)):el.value;
 function arm(btn,key,label){if(armed===key){armed='';return true}armed=key;const old=btn.textContent;btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{armed='';if(btn.isConnected)btn.textContent=old},4000);return false}
 
-document.addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='betaform')betaTry($('#betapw').value)});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.p){setP(cur(),t.dataset.p,val(t));if(/^stress\.\w+\.(who|how)$/.test(t.dataset.p)){const id=t.id;paint();document.getElementById(id)?.focus()}else after(t.dataset.p)}
  else if(t.dataset.w){S.weights[t.dataset.w]=num(t.value);$('#wv-'+t.dataset.w).textContent=num(t.value);paintList()}

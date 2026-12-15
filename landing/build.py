@@ -37,11 +37,12 @@ ol.steps b{display:block}ol.steps span{color:#2f3837}
 .honest h2{font-size:21px}.honest ul{margin:8px 0 0;padding-left:20px}.honest li{margin:4px 0}
 .band{background:var(--deep);color:#fff}.band h2{color:#fff}.band p{max-width:60ch;margin:0 0 20px;opacity:.92}
 .band .btn{border-color:#fff;color:#fff;background:transparent}.band .btn.p{background:#fff;color:var(--deep)}
+.beta{margin:14px 0 0;font-size:15px;font-weight:600;color:var(--deep);max-width:60ch}.beta a{color:var(--deep)}
 footer{padding:26px 0 40px;font-size:14px;color:var(--mute)}footer a{color:var(--mute)}
 @media(max-width:600px){nav{margin-left:0}.hero .wrap{padding-top:36px;padding-bottom:36px}section{padding:36px 0}}
 """
 NAV=[('funders','Funders'),('organisations','Organisations'),('founders','Founders')]
-def page(slug,title,th,eyebrow,h1,lede,cta,cta_href,note,sec1,cards,how,facts,factsrc,honest,band_h,band_p):
+def page(slug,title,th,eyebrow,h1,lede,cta,cta_href,note,sec1,cards,how,facts,factsrc,honest,band_h,band_p,beta=''):
     e=html.escape
     nav=''.join(f'<a href="/{s}"{" aria-current=\"page\"" if s==slug else ""}>{n}</a>' for s,n in NAV)+'<a href="/">Prototype</a>'
     cardh=''.join(f'<div class="card"><h3>{e(a)}</h3><p>{e(b)}</p></div>' for a,b in cards)
@@ -57,7 +58,7 @@ def page(slug,title,th,eyebrow,h1,lede,cta,cta_href,note,sec1,cards,how,facts,fa
 <header class="top"><div class="wrap"><a class="brand" href="/">{LOGO.replace('width="28" height="28"','width="30" height="30"')}FiftyFold</a><nav aria-label="Who it is for">{nav}</nav></div></header>
 <main>
 <div class="hero"><div class="wrap"><p class="eyebrow">{e(eyebrow)}</p><h1>{e(h1)}</h1><p class="lede">{e(lede)}</p>
-<div class="cta"><a class="btn p" href="{cta_href}">{e(cta)}</a><a class="btn" href="mailto:team@fiftyfold.app?subject=FiftyFold">Talk to us</a></div><p class="note">{e(note)}</p></div></div>
+<div class="cta"><a class="btn p" href="{cta_href}">{e(cta)}</a><a class="btn" href="mailto:team@fiftyfold.app?subject=FiftyFold">Talk to us</a></div><p class="note">{e(note)}</p>{beta}</div></div>
 <section><div class="wrap"><h2>{e(sec1[0])}</h2><p class="sub">{e(sec1[1])}</p><div class="grid">{cardh}</div></div></section>
 <section><div class="wrap"><h2>How it works</h2><p class="sub"></p><ol class="steps">{howh}</ol></div></section>
 <section><div class="wrap"><h2>Why this, why now</h2><p class="sub">{factsrc}</p><div class="facts">{facth}</div></div></section>
@@ -109,7 +110,7 @@ P['organisations']=page('organisations','FiftyFold for funded organisations',dic
 P['founders']=page('founders','FiftyFold for founders',dict(ac='#c2410c',deep='#7c2d12',tint='#fdf1ea'),
  'For founders · preview','Get grant-ready before you ask',
  'New ideas often fail for fixable reasons. FiftyFold walks you through the questions a funder will ask and leaves you with a list of what to fix before you apply.',
- 'Try the first-ask preview','/#first','About 20 minutes. Opens the working preview with our own pilot as the example.',
+ 'Try the first-ask preview','/#first','About 20 minutes. Opens the working preview with our own pilot as the example. You will need the beta password.',
  ('What you leave with','A short list of fixes and a one-page plan you can send to any funder.'),
  [('The risk, and how your work lowers it','If we do this, then that changes, because of this. The link funders test first.'),
   ('Who is asking for it','Whether a lab, a researcher, or a funder wants this, or so far only you do.'),
@@ -124,7 +125,8 @@ P['founders']=page('founders','FiftyFold for founders',dict(ac='#c2410c',deep='#
   ('13%','of first grants since 2023 in public data were $150,000 or more.'),
   ('3','things to fix: what this page found when we ran FiftyFold’s own pilot through it.')],
  'From Meta Charity Funders’ published round summary and our analysis of grantmaking.ai data.',
- ['A preview, built from parts of the scale-up planner. It is our proposed next step.','It does not score or rank first asks, and it cannot tell you whether a funder will say yes.','Meta Charity Funders is one group of funders for a wider field than AI safety.'],
- 'Find the gaps before a funder does','Twenty minutes now can save a round of applications.')
+ ['The first-ask preview works today. It is built from parts of the scale-up planner, and the wider tool for founders comes later.','It does not score or rank first asks, and it cannot tell you whether a funder will say yes.','Meta Charity Funders is one group of funders for a wider field than AI safety.'],
+ 'Find the gaps before a funder does','Twenty minutes now can save a round of applications.',
+ beta='<p class="beta">Private beta: we&rsquo;re inviting a small group of founders. Write to <a href="mailto:team@fiftyfold.app?subject=FiftyFold%20private%20beta">team@fiftyfold.app</a> to join.</p>')
 for k,v in P.items(): pathlib.Path(k+'.html').write_text(v)
 print({k:len(v) for k,v in P.items()})
