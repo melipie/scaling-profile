@@ -110,7 +110,7 @@ P['organisations']=page('organisations','FiftyFold for funded organisations',dic
 P['founders']=page('founders','FiftyFold for founders',dict(ac='#c2410c',deep='#7c2d12',tint='#fdf1ea'),
  'For founders · preview','Get grant-ready before you ask',
  'New ideas often fail for fixable reasons. FiftyFold walks you through the questions a funder will ask and leaves you with a list of what to fix before you apply.',
- 'Try the first-ask preview','/#first','About 20 minutes. Opens the working preview with our own pilot as the example. You will need the beta password.',
+ 'Try the first-ask preview','/#first','About 20 minutes. Opens the working preview with our own pilot as the example.',
  ('What you leave with','A short list of fixes and a one-page plan you can send to any funder.'),
  [('The risk, and how your work lowers it','If we do this, then that changes, because of this. The link funders test first.'),
   ('Who is asking for it','Whether a lab, a researcher, or a funder wants this, or so far only you do.'),

@@ -1025,9 +1025,10 @@ async function gAsk(o,q,full){o.help=o.help||[];const x={q,a:''};o.help.push(x);
  catch(e){if(e&&e.code==='not_granted'){AI=null;x.a='The AI guide isn’t available here.'}else x.a=e&&e.code==='rate_limited'?'The guide is busy. Try again in a minute.':'The guide couldn’t answer just now.'}
  renderGuide();save();$('#g-ask')?.focus()}
 
-// private beta: one shared password in front of the first-ask preview, on fiftyfold.app only.
+// private beta: one shared password in front of the first-ask preview. Switched off for now: it only shows when the address has ?beta in it.
+// To switch it on for the live site, set BETA_ON to /(^|\.)fiftyfold\.app$/.test(location.hostname).
 // Only the SHA-256 hash is stored here. To change the password, replace BETA_HASH with the hash of 'fiftyfold:' + the new password.
-const BETA_ON=/(^|\.)fiftyfold\.app$/.test(location.hostname)||new URLSearchParams(location.search).has('beta'),BETA_HASH='4320ce9ed5be37bfea86b65f28a5b09a62280d07d21830e2d25ac791fbb3e903',BETA_KEY='fiftyfold-beta';let betaOk=false;
+const BETA_ON=new URLSearchParams(location.search).has('beta'),BETA_HASH='4320ce9ed5be37bfea86b65f28a5b09a62280d07d21830e2d25ac791fbb3e903',BETA_KEY='fiftyfold-beta';let betaOk=false;
 function betaOpen(){if(!BETA_ON||betaOk)return true;try{return localStorage.getItem(BETA_KEY)===BETA_HASH}catch(e){return false}}
 async function betaTry(pw){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fiftyfold:'+pw.trim())),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
  if(h===BETA_HASH){betaOk=true;try{localStorage.setItem(BETA_KEY,h)}catch(e){}paint();window.scrollTo(0,0)}else{const m=$('#betamsg');if(m)m.textContent='That password didn’t match. Check it and try again.';$('#betapw')?.select()}}
